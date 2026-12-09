@@ -86,7 +86,27 @@ onAuthStateChanged(auth, async (user) => {
         profileContent.classList.remove("hidden");
 
         // -- Populate Student Info --
-        document.getElementById("pfAvatar").src = user.photoURL || "";
+        const pfAvatarEl = document.getElementById("pfAvatar");
+        const pfAvatarFallback = document.getElementById("pfAvatarFallback");
+        const fullName = (profile.studentName || user.displayName || "Student").trim();
+        const initials = fullName.split(/\s+/).map(w => w[0]).join("").substring(0, 2).toUpperCase() || "S";
+        if (pfAvatarFallback) pfAvatarFallback.textContent = initials;
+        if (pfAvatarEl) {
+            if (user.photoURL) {
+                pfAvatarEl.onload = () => {
+                    pfAvatarEl.style.display = "block";
+                    if (pfAvatarFallback) pfAvatarFallback.style.display = "none";
+                };
+                pfAvatarEl.onerror = () => {
+                    pfAvatarEl.style.display = "none";
+                    if (pfAvatarFallback) pfAvatarFallback.style.display = "flex";
+                };
+                pfAvatarEl.src = user.photoURL;
+            } else {
+                pfAvatarEl.style.display = "none";
+                if (pfAvatarFallback) pfAvatarFallback.style.display = "flex";
+            }
+        }
         document.getElementById("pfName").textContent = profile.studentName || "--";
         document.getElementById("pfEmail").textContent = user.email || "--";
         document.getElementById("pfBranch").textContent = profile.branch || "--";
@@ -669,3 +689,27 @@ window.promptUpdateProfileBadge = (quizIdOrBadgeId) => {
     };
     input.click();
 };
+
+// Quick section nav active state
+document.querySelectorAll(".pf-snav-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+        document.querySelectorAll(".pf-snav-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+    });
+});
+
+// Interactive Workspace Filter Tabs
+document.querySelectorAll(".pf-wtab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        document.querySelectorAll(".pf-wtab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const filter = tab.dataset.filter;
+        document.querySelectorAll(".pf-filter-panel").forEach(panel => {
+            if (filter === "all" || panel.dataset.panel === filter) {
+                panel.style.display = "";
+            } else {
+                panel.style.display = "none";
+            }
+        });
+    });
+});

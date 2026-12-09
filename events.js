@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let allQuizzes = [];
     let currentUser = null;
     let joinName = '';
+    let currentActivityFilter = 'all';
     let currentOrganizeBadgeBase64 = null;
     let targetQuizForBadgeUpload = null;
 
@@ -221,12 +222,64 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    
+    // --- TWO-TYPE PICKER IN MODAL ---
+    const typeCards = document.querySelectorAll('.event-type-card');
+    const inputEventType = document.getElementById('inputEventType');
+    const specialExtraFields = document.getElementById('specialEventExtraFields');
+    const lblEventName = document.getElementById('lblEventName');
+    const inputEventName = document.getElementById('inputEventName');
+
+    typeCards.forEach(card => {
+        card.addEventListener('click', () => {
+            typeCards.forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            const selectedType = card.dataset.type;
+            if (inputEventType) inputEventType.value = selectedType;
+
+            if (selectedType === 'special_event') {
+                if (specialExtraFields) specialExtraFields.style.display = 'block';
+                if (lblEventName) lblEventName.textContent = 'Special Event / Challenge Name';
+                if (inputEventName) inputEventName.placeholder = 'e.g. Annual CodeFest 2026, AI Workshop, Campus Hackathon';
+            } else {
+                if (specialExtraFields) specialExtraFields.style.display = 'none';
+                if (lblEventName) lblEventName.textContent = 'Quiz Name';
+                if (inputEventName) inputEventName.placeholder = 'e.g. Mid-term Data Structures Quiz, DBMS Unit 3 Test';
+            }
+        });
+    });
+
+    // Special category chips
+    const scChips = document.querySelectorAll('.sc-chip');
+    const inputSpecialCategory = document.getElementById('inputSpecialCategory');
+    scChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            scChips.forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            if (inputSpecialCategory) inputSpecialCategory.value = chip.dataset.cat;
+        });
+    });
+
+    // --- ACTIVITY FILTER BAR (ALL / COLLEGE SEM / SPECIAL EVENT) ---
+    const filterTabs = document.querySelectorAll('.ef-tab');
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            filterTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentActivityFilter = tab.dataset.filter || 'all';
+            renderQuizzes(allQuizzes);
+        });
+    });
+
     formAddEvent.addEventListener('submit', async (e) => {
         e.preventDefault();
         const eventName = document.getElementById('inputEventName').value.trim();
         const eventDesc = document.getElementById('inputEventDesc').value.trim();
         const orgName = document.getElementById('inputOrgName').value.trim();
         const quizSemester = document.getElementById('inputQuizSemester').value;
+        const eventType = document.getElementById('inputEventType')?.value || 'college_sem';
+        const specialCategory = document.getElementById('inputSpecialCategory')?.value || '🏆 Hackathon';
+        const eventDate = document.getElementById('inputEventDate')?.value.trim() || '';
 
         const qBlocks = document.querySelectorAll('.q-block');
         if (qBlocks.length === 0) {
@@ -256,6 +309,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const newQuiz = {
             name: eventName,
             desc: eventDesc,
+            eventType: eventType,
+            specialCategory: eventType === 'special_event' ? specialCategory : null,
+            eventDate: eventType === 'special_event' ? eventDate : null,
             questions: questions,
             organizer: orgName,
             semester: quizSemester,
@@ -290,6 +346,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             closeAllModals();
             formAddEvent.reset();
+            currentOrganizeBadgeBase64 = null;
+            // Reset to College Sem Quiz
+            const defaultTypeBtn = document.getElementById('typeBtnCollegeSem');
+            if (defaultTypeBtn) defaultTypeBtn.click();
             questionsContainer.innerHTML = '';
             questionCount = 0;
             
@@ -320,9 +380,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- 3. RENDER GRID ---
+    // --- 3. RENDER GRID (WITH TWO TYPES & TABS) ---
     const renderQuizzes = (events) => {
         eventsContainer.innerHTML = '';
+
+        // Update counts in filter bar
+        const totalAll = allQuizzes.length;
+        const totalSem = allQuizzes.filter(q => q.eventType !== 'special_event').length;
+        const totalSpecial = allQuizzes.filter(q => q.eventType === 'special_event').length;
+
+        const elCountAll = document.getElementById('countAll');
+        const elCountSem = document.getElementById('countCollegeSem');
+        const elCountSpecial = document.getElementById('countSpecialEvent');
+
+        if (elCountAll) elCountAll.textContent = totalAll;
+        if (elCountSem) elCountSem.textContent = totalSem;
+        if (elCountSpecial) elCountSpecial.textContent = totalSpecial;
+
+        // Filter events
+        let displayList = events;
+        if (currentActivityFilter === 'college_sem') {
+            displayList = events.filter(q => q.eventType !== 'special_event');
+        } else if (currentActivityFilter === 'special_event') {
+            displayList = events.filter(q => q.eventType === 'special_event');
+        }
 
         // Add Card
         const addCardHTML = `
@@ -330,8 +411,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="add-icon-wrap">
                     <span class="add-icon">+</span>
                 </div>
-                <div class="add-title">Organize New Quiz</div>
-                <div class="add-desc">Click here to create a quiz and challenge your peers.</div>
+                <div class="add-title">${currentActivityFilter === 'special_event' ? 'Create Special Event' : 'Organize Event / Quiz'}</div>
+                <div class="add-desc">Click here to plan a College Sem Quiz or Special Campus Event.</div>
             </div>
         `;
         eventsContainer.insertAdjacentHTML('beforeend', addCardHTML);
@@ -343,7 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Custom Quizzes
-        events.forEach(evt => {
+        displayList.forEach(evt => {
             let orgInitials = evt.organizer ? evt.organizer.charAt(0).toUpperCase() : 'S';
             let orgName = evt.organizer || 'Student';
             
@@ -356,15 +437,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `<span class="ec-sem-badge">Sem ${semVal}</span>` 
                 : `<span class="ec-sem-badge ec-sem-all">All Sem</span>`;
             
+            const isSpecial = (evt.eventType === 'special_event');
+            const typeBadge = isSpecial 
+                ? `<span class="ec-badge ec-badge-special">${evt.specialCategory || '🌟 SPECIAL EVENT'}</span>`
+                : `<span class="ec-badge ec-badge-sem">📚 Sem Quiz</span>`;
+
+            const datePill = (isSpecial && evt.eventDate) 
+                ? `<div class="ec-date-row">📅 ${evt.eventDate}</div>`
+                : '';
+
             const cardHTML = `
-                <div class="event-card">
+                <div class="event-card ${isSpecial ? 'special-event-card' : ''}">
                     <div class="ec-header">
-                        <span class="ec-badge">Community Quiz</span>
+                        ${typeBadge}
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            ${semBadge}
-                            <span class="ec-date">${evt.questions.length} Qs</span>
+                            ${!isSpecial ? semBadge : ''}
+                            <span class="ec-date">${evt.questions ? evt.questions.length : 0} Qs</span>
                         </div>
                     </div>
+                    ${datePill}
                     ${evt.badgeImage ? `
                         <div class="ec-badge-preview-banner">
                             <img src="${evt.badgeImage}" class="ec-card-badge-img" alt="Badge Reward">
@@ -392,6 +483,17 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
             eventsContainer.insertAdjacentHTML('beforeend', cardHTML);
         });
+
+        if (displayList.length === 0) {
+            const emptyHTML = `
+                <div class="events-empty-filter">
+                    <div style="font-size: 2.2rem; margin-bottom: 8px;">${currentActivityFilter === 'special_event' ? '🌟' : '📚'}</div>
+                    <h3 style="margin: 0 0 4px; font-weight: 800;">No ${currentActivityFilter === 'special_event' ? 'Special Events' : 'College Sem Quizzes'} found</h3>
+                    <p style="margin: 0; font-size: 0.85rem; color: rgba(28,61,53,0.7);">Click "+ Organize" above to create the very first one!</p>
+                </div>
+            `;
+            eventsContainer.insertAdjacentHTML('beforeend', emptyHTML);
+        }
 
         // Join Buttons
         document.querySelectorAll('.join-btn').forEach(btn => {

@@ -1289,3 +1289,194 @@
     background: #d67459;
     transform: translateY(-1px);
 }
+
+/* ============================================================
+   HOME DASHBOARD UI POLISH OVERRIDES
+   ============================================================ */
+.home-grid {
+    grid-template-columns: 1fr 320px;
+    gap: 26px;
+    margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+    .home-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.community-main-tabs {
+    background: rgba(28, 61, 53, 0.045);
+    padding: 5px;
+    border-radius: 16px;
+    border: 1px solid rgba(28, 61, 53, 0.07);
+}
+
+.community-main-tab {
+    border-radius: 12px;
+    padding: 10px 16px;
+}
+
+.community-main-tab.active {
+    box-shadow: 0 4px 14px rgba(28, 61, 53, 0.08);
+}
+
+.create-post-card {
+    border-radius: 18px;
+    padding: 18px 20px;
+    border: 1px solid rgba(28, 61, 53, 0.08);
+    box-shadow: 0 6px 22px rgba(28, 61, 53, 0.04);
+}
+
+.create-post-avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+    box-shadow: 0 2px 8px rgba(28, 61, 53, 0.15);
+}
+
+.post-card {
+    border-radius: 18px;
+    padding: 20px 22px;
+    border: 1px solid rgba(28, 61, 53, 0.07);
+    box-shadow: 0 4px 16px rgba(28, 61, 53, 0.03);
+}
+
+.post-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(28, 61, 53, 0.07);
+}
+
+/* Enhanced Quick Links */
+.quick-links {
+    gap: 12px;
+}
+
+.quick-link-btn {
+    border-radius: 18px;
+    padding: 18px 14px;
+    border: 1px solid rgba(28, 61, 53, 0.07);
+    box-shadow: 0 6px 20px rgba(28, 61, 53, 0.04);
+    gap: 6px;
+}
+
+.quick-link-btn:hover {
+    background: #FFFFFF;
+    transform: translateY(-3px);
+    border-color: rgba(232, 133, 106, 0.35);
+    box-shadow: 0 12px 28px rgba(28, 61, 53, 0.08);
+    color: var(--teal);
+}
+
+.quick-link-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    margin-bottom: 4px;
+    transition: transform 0.2s ease;
+}
+
+.quick-link-btn:hover .quick-link-icon {
+    transform: scale(1.06);
+}
+
+.ql-icon-study {
+    background: var(--coral-lt);
+    color: var(--coral);
+}
+
+.ql-icon-quiz {
+    background: var(--yellow-lt);
+    color: #D97706;
+}
+
+.ql-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--teal);
+}
+
+.ql-sub {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--gray-500);
+}
+
+/* Enhanced Mini Leaderboard */
+.leaderboard-mini {
+    border-radius: 18px;
+    padding: 20px;
+    border: 1px solid rgba(28, 61, 53, 0.07);
+    box-shadow: 0 6px 20px rgba(28, 61, 53, 0.04);
+}
+
+.lm-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--teal);
+    margin-bottom: 14px;
+}
+
+.lm-item {
+    padding: 10px 8px;
+    border-radius: 12px;
+    border-bottom: none;
+    transition: background 0.15s ease;
+}
+
+.lm-item:hover {
+    background: rgba(28, 61, 53, 0.03);
+}
+
+.lm-rank {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: rgba(28, 61, 53, 0.05);
+}
+
+.lm-rank.gold {
+    background: var(--yellow-lt);
+    color: #B45309;
+}
+
+.lm-rank.silver {
+    background: #F3F4F6;
+    color: #4B5563;
+}
+
+.lm-rank.bronze {
+    background: #FEF2EC;
+    color: #B45309;
+}
+
+.lm-avatar {
+    width: 32px;
+    height: 32px;
+    font-weight: 700;
+    font-size: 0.76rem;
+    background: linear-gradient(135deg, #1C3D35, #2D5A4A);
+}
+
+.lm-score {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--teal);
+    background: rgba(28, 61, 53, 0.06);
+    padding: 3px 9px;
+    border-radius: 10px;
+}
+
+/* Enhanced Badges Mini */
+.badges-mini {
+    border-radius: 18px;
+    padding: 20px;
+    border: 1px solid rgba(28, 61, 53, 0.07);
+    box-shadow: 0 6px 20px rgba(28, 61, 53, 0.04);
+}

@@ -266,9 +266,10 @@ function renderPosts() {
         const commentsCount = Array.isArray(post.comments) ? post.comments.length : 0;
         const isExpanded = expandedComments.has(post.id);
 
+        const fallbackInitials = post.initials || (post.author ? post.author.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() : 'S');
         const avatarContent = post.authorPhoto
-            ? `<img src="${post.authorPhoto}" alt="${post.author}">`
-            : `<span>${post.initials || (post.author ? post.author.charAt(0).toUpperCase() : 'S')}</span>`;
+            ? `<img src="${post.authorPhoto}" alt="" onerror="this.outerHTML='<span>${fallbackInitials}</span>'">`
+            : `<span>${fallbackInitials}</span>`;
 
         const imageBlock = post.image ? `
             <div class="post-image-container" onclick="openPostImageModal('${post.id}')" title="Click to view full image">
@@ -652,11 +653,13 @@ async function resolveStudentSemester(user) {
         studentName = user.displayName || 'Student';
         try {
             const userDoc = await getDoc(doc(db, "users", user.uid));
-            if (userDoc.exists() && userDoc.data().profile) {
-                const prof = userDoc.data().profile;
-                if (prof.semester) studentSemester = prof.semester.toString();
-                if (prof.branch) studentBranch = prof.branch;
-                if (prof.studentName) studentName = prof.studentName;
+            if (userDoc.exists()) {
+                const data = userDoc.data();
+                const prof = data.profile || data;
+                const semVal = prof.semester || data.semester;
+                if (semVal) studentSemester = semVal.toString();
+                if (prof.branch || data.branch) studentBranch = prof.branch || data.branch;
+                if (prof.studentName || data.studentName) studentName = prof.studentName || data.studentName;
                 localStorage.setItem('studentSemester', studentSemester);
                 localStorage.setItem('studentBranch', studentBranch);
             }
@@ -1017,10 +1020,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const displayName = user.displayName || 'Student';
             if (nameEl) nameEl.textContent = displayName;
             if (avatarEl) {
+                const initials = displayName.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'S';
                 if (user.photoURL) {
-                    avatarEl.innerHTML = `<img src="${user.photoURL}" alt="${displayName}">`;
+                    avatarEl.innerHTML = `<img src="${user.photoURL}" alt="" onerror="this.remove(); document.getElementById('postCreatorAvatar').textContent='${initials}'">`;
                 } else {
-                    avatarEl.textContent = displayName.charAt(0).toUpperCase();
+                    avatarEl.textContent = initials;
                 }
             }
         }

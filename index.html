@@ -255,15 +255,32 @@
                 </div>
 
                 <div class="hero-right">
-                    <div class="hero-chart-container" style="position: relative; height: 180px; width: 180px; margin-bottom: 10px;">
-                        <canvas id="growthChart"></canvas>
-                        <div class="chart-center-overlay">
-                            <span class="circle-pct" id="overallPercentage" style="font-size: 20px;">0%</span>
+                    <div class="hero-progress-card">
+                        <div class="hero-progress-header">
+                            <span class="hero-progress-eyebrow">Semester Progress</span>
                         </div>
-                    </div>
-                    <div class="hero-progress-bar-wrap">
-                        <div class="progress-bar">
-                            <div class="progress-fill" id="overallProgress" style="width: 0%;"></div>
+                        <div class="hero-chart-container">
+                            <canvas id="growthChart"></canvas>
+                            <div class="chart-center-overlay">
+                                <span class="circle-pct" id="overallPercentage">0%</span>
+                                <span class="circle-label">Complete</span>
+                            </div>
+                        </div>
+                        <div class="hero-progress-bar-wrap">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="overallProgress" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="hero-progress-stats">
+                            <div class="hp-stat">
+                                <span class="hp-stat-val" id="completedTopics">0</span>
+                                <span class="hp-stat-lbl">Topics Done</span>
+                            </div>
+                            <div class="hp-stat-divider"></div>
+                            <div class="hp-stat">
+                                <span class="hp-stat-val" id="remainingTopics">0</span>
+                                <span class="hp-stat-lbl">Remaining</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -444,16 +461,18 @@
                     <!-- Quick Links -->
                     <div class="quick-links">
                         <a href="study.html" class="quick-link-btn">
-                            <span class="quick-link-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                            <span class="quick-link-icon ql-icon-study">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                             </span>
-                            Study Plan
+                            <span class="ql-title">Study Plan</span>
+                            <span class="ql-sub">Track syllabus</span>
                         </a>
                         <a href="#" class="quick-link-btn" onclick="openQuizModal()">
-                            <span class="quick-link-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                            <span class="quick-link-icon ql-icon-quiz">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
                             </span>
-                            Take Quiz
+                            <span class="ql-title">Take Quiz</span>
+                            <span class="ql-sub">Earn badges</span>
                         </a>
                     </div>
 
@@ -647,8 +666,6 @@
 
     <!-- Fallback elements for script.js to not crash -->
     <div style="display:none;">
-        <p id="completedTopics"></p>
-        <p id="remainingTopics"></p>
         <p id="totalSubjects"></p>
         <section id="subjectsContainer"></section>
         <section id="subjectView"></section>
