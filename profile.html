@@ -405,6 +405,62 @@
 
     </footer>
 
+    <!-- ===== INTERACTIVE VIEW MEDAL & CLAIM ANIMATION MODAL ===== -->
+    <div class="pf-medal-modal-overlay hidden" id="pfBadgeViewModalOverlay" role="dialog" aria-modal="true">
+        <div class="pf-medal-backdrop" id="pfBadgeModalBackdrop"></div>
+        <div class="pf-medal-modal-card" id="pfBadgeModalCard">
+            <button type="button" class="pf-medal-close-btn" id="pfCloseBadgeModal" aria-label="Close">&times;</button>
+            <div class="pf-tier-banner" id="pfViewTierBanner">🥇 1ST PLACE · GOLD MEDAL</div>
+            <h2 class="pf-medal-title" id="pfViewCongratsTitle">Achievement Medal</h2>
+            <p class="pf-medal-sub" id="pfViewCongratsSub">Hover to tilt in 3D · Tap medal or click Flip to inspect back!</p>
+
+            <div class="pf-stage" id="pfBadgeStage" title="Hover to tilt · Click to flip">
+                <div class="pf-sunburst"></div>
+                <div class="pf-halo"></div>
+                <div class="pf-shockwave"></div>
+                <span class="pf-ostar os1">✦</span>
+                <span class="pf-ostar os2">✨</span>
+                <span class="pf-ostar os3">★</span>
+                <span class="pf-ostar os4">✦</span>
+                <div class="pf-tilt-card" id="pfBadgeTiltCard">
+                    <div class="pf-face pf-face-front">
+                        <img id="pfModalBadgeImg" src="badge1.jpg" alt="Medal" class="pf-modal-badge-img">
+                        <div class="pf-holo-glint"></div>
+                    </div>
+                    <div class="pf-face pf-face-back">
+                        <span class="bfb-top">RISE MERIT</span>
+                        <strong class="bfb-holder" id="pfModalBackHolder">Student</strong>
+                        <span class="bfb-score" id="pfModalBackScore">Verified</span>
+                        <span class="bfb-rank" id="pfModalBackRank">Achievement</span>
+                        <span class="bfb-seal">✦ VERIFIED</span>
+                    </div>
+                    <span class="pf-verified-seal" id="pfVerifiedSeal">✓ UPGRADED</span>
+                </div>
+            </div>
+
+            <div class="pf-stage-toolbar">
+                <button type="button" class="pf-tbtn" id="pfBtnFlipMedal">🔄 Flip Back</button>
+                <button type="button" class="pf-tbtn" id="pfBtnSpinMedal">✨ Spin &amp; Shine</button>
+                <button type="button" class="pf-tbtn" id="pfBtnModalCert">📜 Certificate</button>
+            </div>
+
+            <h3 class="pf-modal-bname" id="pfModalBadgeName">Medal Name</h3>
+            <p class="pf-modal-bmeta" id="pfModalBadgeMeta">Event details</p>
+
+            <div class="pf-claimed-pop hidden" id="pfClaimedAfterPop">
+                <div class="pf-cap-icon">🎉</div>
+                <div class="pf-cap-text">
+                    <strong>Claimed &amp; Upgraded!</strong>
+                    <span>Badge verified without double counting.</span>
+                </div>
+            </div>
+
+            <button type="button" class="pf-modal-claim-btn" id="pfBtnModalClaim">
+                <span>✨ Play Claim &amp; Upgrade Animation</span>
+            </button>
+        </div>
+    </div>
+
     <script type="module" src="profile.js"></script>
 
     <!-- ===== AI STUDY ASSISTANT FAB ===== -->

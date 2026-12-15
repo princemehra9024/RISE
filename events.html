@@ -368,8 +368,46 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Quiz Badge Image</label>
-                    <div class="badge-upload-box" id="badgeUploadBox" onclick="document.getElementById('inputBadgeImage').click()">
+                    <label>Quiz Badge &amp; Prize System</label>
+                    <input type="hidden" id="inputBadgeMode" value="podium">
+                    <div class="badge-mode-toggle" id="badgeModeToggle">
+                        <button type="button" class="bm-btn active" data-bmode="podium">🥇🥈🥉 1st · 2nd · 3rd Medals</button>
+                        <button type="button" class="bm-btn" data-bmode="single">🖼️ Single Custom Badge</button>
+                    </div>
+
+                    <!-- Mode 1: 1st Gold, 2nd Silver, 3rd Bronze Medal Prizes -->
+                    <div class="podium-prize-grid" id="podiumPrizeGrid">
+                        <div class="pp-card pp-gold" id="ppCardGold">
+                            <span class="pp-rank-pill">1st Prize</span>
+                            <div class="pp-img-wrap">
+                                <img id="ppPreviewGold" src="" alt="Gold Medal">
+                            </div>
+                            <strong>Gold Medal</strong>
+                            <button type="button" class="pp-upload-btn" onclick="document.getElementById('inputGoldBadge').click()">Upload Custom</button>
+                            <input type="file" id="inputGoldBadge" accept="image/*" hidden>
+                        </div>
+                        <div class="pp-card pp-silver" id="ppCardSilver">
+                            <span class="pp-rank-pill">2nd Prize</span>
+                            <div class="pp-img-wrap">
+                                <img id="ppPreviewSilver" src="" alt="Silver Medal">
+                            </div>
+                            <strong>Silver Medal</strong>
+                            <button type="button" class="pp-upload-btn" onclick="document.getElementById('inputSilverBadge').click()">Upload Custom</button>
+                            <input type="file" id="inputSilverBadge" accept="image/*" hidden>
+                        </div>
+                        <div class="pp-card pp-bronze" id="ppCardBronze">
+                            <span class="pp-rank-pill">3rd Prize</span>
+                            <div class="pp-img-wrap">
+                                <img id="ppPreviewBronze" src="" alt="Bronze Medal">
+                            </div>
+                            <strong>Bronze Medal</strong>
+                            <button type="button" class="pp-upload-btn" onclick="document.getElementById('inputBronzeBadge').click()">Upload Custom</button>
+                            <input type="file" id="inputBronzeBadge" accept="image/*" hidden>
+                        </div>
+                    </div>
+
+                    <!-- Mode 2: Single Custom Badge -->
+                    <div class="badge-upload-box hidden" id="badgeUploadBox" onclick="document.getElementById('inputBadgeImage').click()">
                         <input type="file" id="inputBadgeImage" accept="image/*" class="badge-upload-input" hidden>
                         <div class="badge-upload-content" id="badgeUploadContent">
                             <span class="upload-icon">
@@ -449,30 +487,67 @@
         </div>
     </div>
 
-    <!-- ===== BADGE CLAIM POPUP MODAL ===== -->
+    <!-- ===== INTERACTIVE 3D FLIP BADGE CLAIM & UPGRADE MODAL ===== -->
     <div class="event-modal-overlay badge-celebration-overlay" id="badgeClaimModalOverlay">
-        <div class="event-modal badge-celebration-modal">
-            <button type="button" class="modal-close" id="btnCloseBadgeModal">&times;</button>
-            <div class="badge-modal-sparkles">✨ ✦ ✨</div>
-            <h2 class="badge-modal-congrats">Badge Unlocked!</h2>
-            <p class="badge-modal-subtitle">You earned an achievement badge for your performance!</p>
+        <div class="event-modal badge-celebration-modal" id="badgeCelebrationCard">
+            <button type="button" class="modal-close badge-modal-close-fixed" id="btnCloseBadgeModal" aria-label="Close">&times;</button>
+            <div class="badge-tier-banner" id="popupTierBanner">🥇 1ST PLACE · GOLD MEDAL</div>
+            <h2 class="badge-modal-congrats" id="popupCongratsTitle">Medal Unlocked!</h2>
+            <p class="badge-modal-subtitle" id="popupCongratsSub">Move cursor over medal · Tap or click Flip to inspect back!</p>
 
-            <div class="badge-showcase-wrap">
-                <img id="popupBadgeImg" src="badge1.jpg" alt="Unlocked Badge" class="badge-showcase-img">
+            <!-- Interactive 3D Stage with Sunburst Rays, Orbiting Sparkles & Double-Sided 3D Flip -->
+            <div class="badge-interactive-stage" id="badgeInteractiveStage" title="Hover to tilt in 3D · Click to flip!">
+                <div class="badge-sunburst-rays"></div>
+                <div class="badge-halo-ring"></div>
+                <div class="badge-upgrade-shockwave"></div>
+                <span class="badge-orbit-star os-1">✦</span>
+                <span class="badge-orbit-star os-2">✨</span>
+                <span class="badge-orbit-star os-3">★</span>
+                <span class="badge-orbit-star os-4">✦</span>
+                <div class="badge-tilt-card" id="badgeTiltCard">
+                    <!-- Front Face -->
+                    <div class="badge-face badge-face-front">
+                        <img id="popupBadgeImg" src="badge1.jpg" alt="Unlocked Badge" class="badge-showcase-img">
+                        <div class="badge-holo-glint"></div>
+                    </div>
+                    <!-- Back Engraved Face -->
+                    <div class="badge-face badge-face-back">
+                        <span class="bfb-top">RISE MERIT</span>
+                        <strong class="bfb-holder" id="popupBackHolder">Student</strong>
+                        <span class="bfb-score" id="popupBackScore">Score: 100%</span>
+                        <span class="bfb-rank" id="popupBackRank">Rank #1</span>
+                        <span class="bfb-seal">✦ VERIFIED</span>
+                    </div>
+                    <span class="badge-verified-seal" id="badgeVerifiedSeal">✓ UPGRADED</span>
+                </div>
             </div>
-            <button type="button" class="btn-change-badge-link" id="btnChangePopupBadge" title="Upload the exact real custom badge image">
-                <span>Upload / Change Real Badge</span>
-            </button>
+
+            <!-- Interactive Action Toolbar -->
+            <div class="badge-stage-toolbar">
+                <button type="button" class="bst-btn" id="btnFlipMedal" title="Flip Front / Engraved Back">🔄 Flip Back</button>
+                <button type="button" class="bst-btn" id="btnShineMedal" title="Spin & Shine animation">✨ Spin &amp; Shine</button>
+                <button type="button" class="bst-btn" id="btnChangePopupBadge" title="Upload your own custom image">📷 Custom Photo</button>
+            </div>
             <input type="file" id="dynamicBadgeUploaderInput" accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;">
 
-            <h3 class="badge-showcase-name" id="popupBadgeName">Quiz Master Badge</h3>
-            <p class="badge-showcase-meta" id="popupBadgeMeta">Awarded for completing the challenge!</p>
+            <h3 class="badge-showcase-name" id="popupBadgeName">Quiz Master Gold Medal</h3>
+            <p class="badge-showcase-meta" id="popupBadgeMeta">Awarded for Rank #1 · Score: 100%</p>
+
+            <!-- Celebratory Pop Card After Claiming -->
+            <div class="claimed-after-pop hidden" id="claimedAfterPop">
+                <div class="cap-icon">🎉</div>
+                <div class="cap-text">
+                    <strong>Upgraded &amp; Saved to Profile!</strong>
+                    <span>Your verified medal is unlocked forever.</span>
+                </div>
+                <button type="button" class="cap-cert-btn" id="btnQuickCertPng" title="Download PNG Certificate">📜 Cert</button>
+            </div>
 
             <div class="badge-modal-actions">
                 <button type="button" class="btn-claim-action" id="btnPopupClaimBadge">
-                    <span id="btnPopupClaimText">Claim Badge to Profile ✦</span>
+                    <span id="btnPopupClaimText">Claim &amp; Upgrade Badge ✦</span>
                 </button>
-                <a href="profile.html" class="badge-view-profile-link">View on My Profile ↗</a>
+                <a href="profile.html" class="badge-view-profile-link" id="popupViewProfileLink">View on My Profile ↗</a>
             </div>
         </div>
     </div>

@@ -487,164 +487,385 @@ function renderContribStars(pts, uploads) {
 }
 
 
-// --- RENDER EARNED BADGES (WITH RETROACTIVE QUIZ DETECTION) ---
+// --- RENDER EARNED BADGES (STRICT DEDUP + INTERACTIVE VIEW & CLAIM ANIMATION) ---
 async function renderEarnedBadges(user, userData) {
     const grid = document.getElementById("pfBadgesGrid");
     const countEl = document.getElementById("pfBadgesCount");
     const headerRow = document.getElementById("pfHeaderBadgesRow");
     if (!grid) return;
 
+    const getCanonKey = (b) => {
+        if (b && b.quizId) return `quiz_${b.quizId}`;
+        if (b && b.id && b.id.startsWith("badge_") && b.id !== "badge_quiz_explorer" && b.id !== "badge_scholar") {
+            return `quiz_${b.id.slice(6)}`;
+        }
+        return ((b && (b.id || b.name)) || "unknown").toString().toLowerCase().trim();
+    };
+
+    const mergeBadge = (map, badge) => {
+        const k = getCanonKey(badge);
+        const existing = map.get(k);
+        if (!existing) {
+            map.set(k, { ...badge });
+        } else {
+            map.set(k, {
+                ...existing,
+                ...badge,
+                upgraded: Boolean(existing.upgraded || badge.upgraded),
+                image: badge.image || existing.image,
+                earnedAt: existing.earnedAt || badge.earnedAt
+            });
+        }
+    };
+
     const firestoreBadges = Array.isArray(userData.badges) ? [...userData.badges] : [];
     let localBadges = [];
-    try {
-        localBadges = JSON.parse(localStorage.getItem('myEarnedBadges') || '[]');
-    } catch(e) {
-        localBadges = [];
-    }
+    try { localBadges = JSON.parse(localStorage.getItem("myEarnedBadges") || "[]"); } catch (e) { localBadges = []; }
 
     const badgeMap = new Map();
-    firestoreBadges.forEach(b => badgeMap.set(b.id || b.quizId || b.name, b));
-    localBadges.forEach(b => {
-        const key = b.id || b.quizId || b.name;
-        if (!badgeMap.has(key)) badgeMap.set(key, b);
-    });
+    firestoreBadges.forEach(b => mergeBadge(badgeMap, b));
+    localBadges.forEach(b => mergeBadge(badgeMap, b));
 
-    // Check completed quizzes in Firestore retroactively
-    const studentName = (userData.profile?.studentName || user?.displayName || '').trim().toLowerCase();
+    const studentName = (userData.profile?.studentName || user?.displayName || "").trim().toLowerCase();
     const userUid = user?.uid;
 
     try {
-        const quizzesSnap = await getDocs(collection(db, 'quizzes'));
+        const quizzesSnap = await getDocs(collection(db, "quizzes"));
         for (const qDoc of quizzesSnap.docs) {
             const quizData = qDoc.data();
             const quizId = qDoc.id;
-
-            if (badgeMap.has('badge_' + quizId) || badgeMap.has(quizId)) continue;
+            const canonKey = `quiz_${quizId}`;
+            if (badgeMap.has(canonKey)) continue;
 
             try {
-                const partSnap = await getDocs(collection(db, 'quizzes', quizId, 'participants'));
-                let foundPart = null;
-                partSnap.forEach(pDoc => {
-                    const p = pDoc.data();
-                    if (p.uid === userUid || (studentName && p.name && p.name.trim().toLowerCase() === studentName)) {
-                        foundPart = p;
-                    }
-                });
+                const partSnap = await getDocs(collection(db, "quizzes", quizId, "participants"));
+                const parts = [];
+                partSnap.forEach(pDoc => parts.push(pDoc.data()));
+                parts.sort((a, b) => (b.score !== a.score ? b.score - a.score : (a.completedAt || 0) - (b.completedAt || 0)));
 
-                if (foundPart) {
-                    const retroBadge = {
-                        id: 'badge_' + quizId,
+                const pIdx = parts.findIndex(p => (p.userId === userUid || p.uid === userUid) || (studentName && p.name && p.name.trim().toLowerCase() === studentName));
+                if (pIdx !== -1) {
+                    const foundPart = parts[pIdx];
+                    const rank = pIdx + 1;
+                    const medalTier = rank === 1 ? "gold" : rank === 2 ? "silver" : rank === 3 ? "bronze" : "finisher";
+                    let img = quizData.badgeImage || "badge1.jpg";
+                    if (quizData.badgeMode === "podium" && quizData.podiumBadges) {
+                        if (rank === 1) img = quizData.podiumBadges.gold || img;
+                        else if (rank === 2) img = quizData.podiumBadges.silver || img;
+                        else if (rank === 3) img = quizData.podiumBadges.bronze || img;
+                    }
+                    const suffix = rank === 1 ? "Gold Medal (1st)" : rank === 2 ? "Silver Medal (2nd)" : rank === 3 ? "Bronze Medal (3rd)" : "Badge";
+                    mergeBadge(badgeMap, {
+                        id: "badge_" + quizId,
                         quizId: quizId,
-                        name: (quizData.name || 'Quiz') + ' Badge',
-                        quizName: quizData.name || 'Quiz Challenge',
-                        image: quizData.badgeImage || 'badge1.jpg',
+                        name: `${quizData.name || "Quiz"} — ${suffix}`,
+                        quizName: quizData.name || "Quiz Challenge",
+                        image: img,
+                        rank: rank,
+                        medalTier: medalTier,
+                        upgraded: false,
                         score: foundPart.score,
                         totalQuestions: foundPart.totalQuestions || (quizData.questions ? quizData.questions.length : 1),
                         percentage: Math.round(((foundPart.score || 0) / (foundPart.totalQuestions || 1)) * 100),
                         earnedAt: new Date(foundPart.completedAt || Date.now()).toISOString()
-                    };
-                    badgeMap.set(retroBadge.id, retroBadge);
+                    });
                 }
-            } catch (errP) {
-                // Ignore subcollection access failure
-            }
+            } catch (errP) {}
         }
     } catch (errQ) {
         console.warn("Could not check quizzes for retroactive badges:", errQ);
     }
 
-    // If student has quiz points or played quizzes, award Quiz Explorer Badge
     if (badgeMap.size === 0 && ((userData.quizzesPlayed || 0) > 0 || (userData.quizPoints || 0) > 0)) {
-        const explorerBadge = {
-            id: 'badge_quiz_explorer',
-            name: 'Quiz Explorer Badge',
-            quizName: 'Quiz Challenge',
-            image: 'badge1.jpg',
+        mergeBadge(badgeMap, {
+            id: "badge_quiz_explorer",
+            name: "Quiz Explorer Badge",
+            quizName: "Quiz Challenge",
+            image: "badge1.jpg",
             score: userData.quizPoints || 10,
             earnedAt: new Date().toISOString()
-        };
-        badgeMap.set(explorerBadge.id, explorerBadge);
+        });
     }
 
-    // If student has completed curriculum topics, award Active Scholar Badge
     let completedTopics = 0;
     const progressData = userData.progress || {};
     Object.keys(progressData).forEach(k => { if (progressData[k]) completedTopics++; });
-    if (completedTopics >= 3 && !badgeMap.has('badge_scholar')) {
-        badgeMap.set('badge_scholar', {
-            id: 'badge_scholar',
-            name: 'Active Scholar Badge',
-            quizName: 'Curriculum Progress',
-            image: 'badge2.jpg',
+    if (completedTopics >= 3 && !badgeMap.has("badge_scholar")) {
+        mergeBadge(badgeMap, {
+            id: "badge_scholar",
+            name: "Active Scholar Badge",
+            quizName: "Curriculum Progress",
+            image: "badge2.jpg",
             earnedAt: new Date().toISOString()
         });
     }
 
     const allBadges = Array.from(badgeMap.values());
+    window._pfEarnedBadges = allBadges;
+    window._pfActiveUser = user;
+    window._pfStudentDisplayName = userData.profile?.studentName || user?.displayName || "Student";
 
-    // Update localStorage cache
-    localStorage.setItem('myEarnedBadges', JSON.stringify(allBadges));
+    localStorage.setItem("myEarnedBadges", JSON.stringify(allBadges));
 
-    // Save to Firestore if new badges were discovered
-    if (user && allBadges.length > firestoreBadges.length) {
+    // Sync & auto-heal duplicates in Firestore cleanly
+    if (user && (allBadges.length !== firestoreBadges.length)) {
         try {
-            await setDoc(doc(db, 'users', user.uid), { badges: allBadges }, { merge: true });
+            await setDoc(doc(db, "users", user.uid), { badges: allBadges }, { merge: true });
         } catch (e) {
-            console.warn("Could not save merged badges to Firestore", e);
+            console.warn("Could not sync deduplicated badges to Firestore", e);
         }
     }
 
-    // Render Badge Count
-    if (countEl) countEl.textContent = `${allBadges.length} Badge${allBadges.length === 1 ? '' : 's'}`;
+    if (countEl) countEl.textContent = `${allBadges.length} Badge${allBadges.length === 1 ? "" : "s"}`;
 
-    // Render in Header Badges Row (Section A)
     if (headerRow) {
         if (allBadges.length > 0) {
             headerRow.innerHTML = `
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    ${allBadges.slice(0, 4).map(b => `
-                        <div class="pf-header-badge-chip" onclick="document.getElementById('pfBadgesSection').scrollIntoView({behavior:'smooth'})" title="${b.name}">
+                    ${allBadges.slice(0, 4).map((b, idx) => `
+                        <div class="pf-header-badge-chip" onclick="openProfileBadgeModal(${idx}, false)" title="Inspect ${b.name}">
                             <img src="${b.image || 'badge1.jpg'}" alt="${b.name}" class="pf-header-badge-img">
-                            <span>${b.name.replace(' Badge', '')}</span>
+                            <span>${b.name.replace(" Badge", "")}</span>
                         </div>
-                    `).join('')}
-                    ${allBadges.length > 4 ? `<span class="pf-header-badge-count">+${allBadges.length - 4} more</span>` : ''}
+                    `).join("")}
+                    ${allBadges.length > 4 ? `<span class="pf-header-badge-count">+${allBadges.length - 4} more</span>` : ""}
                 </div>
             `;
         } else {
-            headerRow.innerHTML = '';
+            headerRow.innerHTML = "";
         }
     }
 
-    // Render Main Badges Grid
     if (allBadges.length === 0) {
         grid.innerHTML = `
             <div class="pf-badges-empty">
                 <div style="font-size:2rem; margin-bottom:8px;">🎖️</div>
-                <div style="font-weight:700; color:var(--teal); margin-bottom:4px;">No badges earned yet</div>
+                <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">No badges earned yet</div>
                 <div style="font-size:0.85rem;">Complete quizzes and community events to unlock and claim your badges!</div>
-                <a href="events.html" style="display:inline-block; margin-top:12px; background:var(--coral); color:white; padding:8px 18px; border-radius:20px; font-weight:700; text-decoration:none; font-size:0.82rem;">Play Events & Unlock Badges ↗</a>
+                <a href="events.html" style="display:inline-block; margin-top:12px; background:var(--primary); color:var(--accent); padding:8px 18px; border-radius:20px; font-weight:700; text-decoration:none; font-size:0.82rem;">Play Events & Unlock Badges ↗</a>
             </div>
         `;
         return;
     }
 
-    grid.innerHTML = allBadges.map(b => {
-        const dateStr = b.earnedAt ? new Date(b.earnedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recently';
+    grid.innerHTML = allBadges.map((b, idx) => {
+        const dateStr = b.earnedAt ? new Date(b.earnedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Recently";
+        const tier = b.medalTier || (b.rank === 1 ? "gold" : b.rank === 2 ? "silver" : b.rank === 3 ? "bronze" : "default");
+        const tierRibbon = tier === "gold" ? "🥇 1st Place Gold" : tier === "silver" ? "🥈 2nd Place Silver" : tier === "bronze" ? "🥉 3rd Place Bronze" : "";
         return `
-            <div class="pf-badge-card">
-                <div class="pf-badge-glow">
+            <div class="pf-badge-card tier-${tier}">
+                ${tierRibbon ? `<span class="pf-medal-ribbon ribbon-${tier}">${tierRibbon}</span>` : ""}
+                <div class="pf-badge-glow" onclick="openProfileBadgeModal(${idx}, false)" title="Click to inspect 3D medal">
                     <img src="${b.image || 'badge1.jpg'}" alt="${b.name}" class="pf-badge-img">
                 </div>
-                <div class="pf-badge-name">${b.name || 'Achievement Badge'}</div>
-                <div class="pf-badge-quiz">${b.quizName ? `Event: ${b.quizName}` : (b.score !== undefined ? `Score: ${b.score}` : '')}</div>
-                <div class="pf-badge-status-pill">✓ Unlocked · ${dateStr}</div>
-                <button type="button" class="pf-badge-change-img-btn" onclick="promptUpdateProfileBadge('${b.id || b.quizId}')" title="Change/Upload real badge image">📷 Change Real Badge</button>
+                <div class="pf-badge-name">${b.name || "Achievement Badge"}</div>
+                <div class="pf-badge-quiz">${b.quizName ? `Event: ${b.quizName}` : (b.score !== undefined ? `Score: ${b.score}` : "")}</div>
+                <div class="pf-badge-status-pill">✓ ${b.upgraded ? "Upgraded" : "Unlocked"} · ${dateStr}</div>
+                <button type="button" class="pf-badge-unified-btn ${b.upgraded ? "is-upgraded" : ""}" onclick="openProfileBadgeModal(${idx}, true)">
+                    <span>${b.upgraded ? "✓ Claimed & Upgraded! (Replay ✨)" : "🎁 Claim & View Medal ✨"}</span>
+                </button>
+                <div class="pf-badge-card-actions">
+                    <button type="button" class="pf-badge-change-img-btn" onclick="promptUpdateProfileBadge('${b.id || b.quizId}')" title="Change/Upload real badge image">📷 Change Real Badge</button>
+                </div>
             </div>
         `;
-    }).join('');
+    }).join("");
 }
 
+// --- INTERACTIVE 3D VIEW MEDAL & CLAIM ANIMATION MODAL ON PROFILE ---
+(function initProfileBadgeModal() {
+    const overlay = document.getElementById("pfBadgeViewModalOverlay");
+    const backdrop = document.getElementById("pfBadgeModalBackdrop");
+    const closeBtn = document.getElementById("pfCloseBadgeModal");
+    const modalCard = document.getElementById("pfBadgeModalCard");
+    const stageEl = document.getElementById("pfBadgeStage");
+    const tiltCard = document.getElementById("pfBadgeTiltCard");
+    const flipBtn = document.getElementById("pfBtnFlipMedal");
+    const spinBtn = document.getElementById("pfBtnSpinMedal");
+    const certBtn = document.getElementById("pfBtnModalCert");
+    const claimBtn = document.getElementById("pfBtnModalClaim");
+    const afterPop = document.getElementById("pfClaimedAfterPop");
+    if (!overlay || !stageEl || !tiltCard) return;
+
+    let activeIdx = 0;
+    let isFlipped = false;
+
+    const playChime = (kind) => {
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            const notes = kind === "upgrade" ? [523.25, 659.25, 783.99, 1046.5] : kind === "flip" ? [587.33, 880] : [440, 554.37, 659.25];
+            notes.forEach((f, i) => {
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = "triangle"; o.frequency.value = f;
+                g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.08);
+                g.gain.exponentialRampToValueAtTime(0.09, ctx.currentTime + i * 0.08 + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.35);
+                o.connect(g); g.connect(ctx.destination);
+                o.start(ctx.currentTime + i * 0.08); o.stop(ctx.currentTime + i * 0.08 + 0.38);
+            });
+        } catch (e) {}
+    };
+
+    const fireConfetti = (tier) => {
+        const palettes = {
+            gold: ["#F5C842", "#FDE68A", "#C4F135", "#FFFFFF", "#D97706"],
+            silver: ["#E2E8F0", "#94A3B8", "#C4F135", "#FFFFFF", "#38BDF8"],
+            bronze: ["#CD7F32", "#FDBA74", "#C4F135", "#FFFFFF", "#EA580C"]
+        };
+        const colors = palettes[tier] || palettes.gold;
+        for (let i = 0; i < 42; i++) {
+            const conf = document.createElement("div");
+            const size = 6 + Math.random() * 6;
+            conf.style.cssText = `position:fixed; z-index:99999; width:${size}px; height:${size}px; border-radius:${i % 2 === 0 ? "50%" : "2px"}; background:${colors[i % colors.length]}; left:${20 + Math.random() * 60}vw; top:28vh; transition:all ${0.9 + Math.random() * 0.6}s cubic-bezier(0.16,1,0.3,1); opacity:1; pointer-events:none;`;
+            document.body.appendChild(conf);
+            setTimeout(() => { conf.style.transform = `translateY(${Math.random() * 55 + 20}vh) translateX(${(Math.random() - 0.5) * 320}px) rotate(${Math.random() * 540}deg)`; conf.style.opacity = "0"; }, 20);
+            setTimeout(() => conf.remove(), 1600);
+        }
+    };
+
+    const toggleFlip = () => {
+        isFlipped = !isFlipped;
+        tiltCard.classList.remove("tilting");
+        tiltCard.style.transform = "";
+        tiltCard.classList.toggle("flipped", isFlipped);
+        if (flipBtn) {
+            flipBtn.classList.toggle("active", isFlipped);
+            flipBtn.innerHTML = isFlipped ? "🏅 Show Front" : "🔄 Flip Back";
+        }
+        playChime("flip");
+    };
+
+    const runClaimUpgradeAnimation = async () => {
+        const badges = window._pfEarnedBadges || [];
+        const b = badges[activeIdx];
+        if (!b) return;
+        const tier = b.medalTier || (b.rank === 1 ? "gold" : b.rank === 2 ? "silver" : b.rank === 3 ? "bronze" : "gold");
+        if (isFlipped) toggleFlip();
+        stageEl.classList.remove("upgrading");
+        void stageEl.offsetWidth;
+        stageEl.classList.add("upgrading");
+        playChime("upgrade");
+        fireConfetti(tier);
+
+        // Mark upgraded in-place (ZERO duplicate badge created)
+        if (!b.upgraded) {
+            b.upgraded = true;
+            localStorage.setItem("myEarnedBadges", JSON.stringify(badges));
+            const u = window._pfActiveUser;
+            if (u) {
+                try { await setDoc(doc(db, "users", u.uid), { badges }, { merge: true }); } catch (e) {}
+            }
+            const statusPills = document.querySelectorAll(".pf-badge-status-pill");
+            const dateStr = b.earnedAt ? new Date(b.earnedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Recently";
+            if (statusPills[activeIdx]) statusPills[activeIdx].textContent = `✓ Upgraded · ${dateStr}`;
+            const unifiedBtns = document.querySelectorAll(".pf-badge-unified-btn");
+            if (unifiedBtns[activeIdx]) {
+                unifiedBtns[activeIdx].classList.add("is-upgraded");
+                unifiedBtns[activeIdx].innerHTML = "<span>✓ Claimed &amp; Upgraded! (Replay ✨)</span>";
+            }
+        }
+
+        setTimeout(() => {
+            stageEl.classList.remove("upgrading");
+            stageEl.classList.add("claimed-upgraded");
+            if (afterPop) afterPop.classList.remove("hidden");
+            if (claimBtn) {
+                claimBtn.classList.add("claimed");
+                claimBtn.innerHTML = "<span>✓ Claimed &amp; Upgraded! (Replay ✨)</span>";
+            }
+            document.getElementById("pfViewCongratsTitle").textContent = "Medal Claimed & Upgraded!";
+        }, 720);
+    };
+
+    stageEl.onmousemove = (ev) => {
+        if (isFlipped || stageEl.classList.contains("upgrading")) return;
+        tiltCard.classList.add("tilting");
+        const r = stageEl.getBoundingClientRect();
+        const dx = (ev.clientX - r.left) / r.width - 0.5;
+        const dy = (ev.clientY - r.top) / r.height - 0.5;
+        tiltCard.style.transform = `rotateY(${dx * 30}deg) rotateX(${-dy * 30}deg) scale(1.06)`;
+    };
+    stageEl.onmouseleave = () => { tiltCard.classList.remove("tilting"); if (!isFlipped) tiltCard.style.transform = ""; };
+    stageEl.onclick = toggleFlip;
+    if (flipBtn) flipBtn.onclick = toggleFlip;
+    if (spinBtn) spinBtn.onclick = () => {
+        const b = (window._pfEarnedBadges || [])[activeIdx];
+        const tier = b?.medalTier || "gold";
+        if (isFlipped) toggleFlip();
+        stageEl.classList.remove("upgrading"); void stageEl.offsetWidth; stageEl.classList.add("upgrading");
+        playChime("unlock"); fireConfetti(tier);
+        setTimeout(() => stageEl.classList.remove("upgrading"), 850);
+    };
+    if (claimBtn) claimBtn.onclick = runClaimUpgradeAnimation;
+    if (certBtn) certBtn.onclick = () => {
+        const b = (window._pfEarnedBadges || [])[activeIdx];
+        if (!b) return;
+        const holder = window._pfStudentDisplayName || "Student";
+        const canvas = document.createElement("canvas"); canvas.width = 1200; canvas.height = 850;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FAF7F2"; ctx.fillRect(0,0,1200,850);
+        ctx.strokeStyle = "#064E3B"; ctx.lineWidth = 14; ctx.strokeRect(28,28,1144,794);
+        ctx.strokeStyle = "#C4F135"; ctx.lineWidth = 4; ctx.strokeRect(48,48,1104,754);
+        ctx.textAlign = "center"; ctx.fillStyle = "#064E3B"; ctx.font = "bold 20px Inter, sans-serif";
+        ctx.fillText("✦  RISE CAMPUS PLATFORM  ✦", 600, 130);
+        ctx.font = "bold 54px Georgia, serif"; ctx.fillText("Certificate of Achievement", 600, 210);
+        ctx.fillStyle = "#6B7280"; ctx.font = "24px Inter, sans-serif"; ctx.fillText("AWARDED TO", 600, 295);
+        ctx.fillStyle = "#064E3B"; ctx.font = "italic bold 62px Georgia, serif";
+        ctx.fillText(holder.replace(/\b\w/g, c => c.toUpperCase()), 600, 385);
+        ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(350,415); ctx.lineTo(850,415); ctx.stroke();
+        ctx.fillStyle = "#047857"; ctx.font = "bold 34px Inter, sans-serif"; ctx.fillText(b.name || "Medal", 600, 505);
+        ctx.fillStyle = "#1F2937"; ctx.font = "23px Inter, sans-serif";
+        ctx.fillText(`Event: ${b.quizName || "RISE Challenge"}${b.rank ? `  ·  Rank #${b.rank}` : ""}`, 600, 565);
+        const a = document.createElement("a"); a.download = `${(b.name || "Medal").replace(/[^a-z0-9]+/gi, "_")}_Certificate.png`; a.href = canvas.toDataURL("image/png"); a.click();
+    };
+
+    const closeModal = () => overlay.classList.add("hidden");
+    if (closeBtn) closeBtn.onclick = closeModal;
+    if (backdrop) backdrop.onclick = closeModal;
+
+    window.openProfileBadgeModal = (idx, autoTriggerAnim = false) => {
+        const b = (window._pfEarnedBadges || [])[idx];
+        if (!b) return;
+        activeIdx = idx;
+        isFlipped = false;
+        tiltCard.classList.remove("flipped", "tilting");
+        tiltCard.style.transform = "";
+        if (flipBtn) { flipBtn.classList.remove("active"); flipBtn.innerHTML = "🔄 Flip Back"; }
+
+        const tier = b.medalTier || (b.rank === 1 ? "gold" : b.rank === 2 ? "silver" : b.rank === 3 ? "bronze" : "default");
+        if (modalCard) {
+            modalCard.classList.remove("tier-gold", "tier-silver", "tier-bronze", "tier-default");
+            modalCard.classList.add(`tier-${tier}`);
+        }
+        const tierText = tier === "gold" ? "🥇 1ST PLACE · GOLD MEDAL" : tier === "silver" ? "🥈 2ND PLACE · SILVER MEDAL" : tier === "bronze" ? "🥉 3RD PLACE · BRONZE MEDAL" : "🎖️ ACHIEVEMENT BADGE";
+        document.getElementById("pfViewTierBanner").textContent = tierText;
+        document.getElementById("pfModalBadgeImg").src = b.image || "badge1.jpg";
+        document.getElementById("pfModalBadgeName").textContent = b.name || "Achievement Badge";
+        const dateStr = b.earnedAt ? new Date(b.earnedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Recently";
+        document.getElementById("pfModalBadgeMeta").textContent = `${b.quizName ? `Event: ${b.quizName} · ` : ""}${b.percentage !== undefined ? `Score: ${b.percentage}% · ` : ""}${dateStr}`;
+        document.getElementById("pfModalBackHolder").textContent = window._pfStudentDisplayName || "Student";
+        document.getElementById("pfModalBackScore").textContent = b.percentage !== undefined ? `Score: ${b.percentage}%` : (b.score !== undefined ? `Score: ${b.score}` : "Verified");
+        document.getElementById("pfModalBackRank").textContent = b.rank ? `Rank #${b.rank}` : "RISE Achiever";
+
+        const upgraded = Boolean(b.upgraded);
+        stageEl.classList.toggle("claimed-upgraded", upgraded);
+        if (afterPop) afterPop.classList.toggle("hidden", !upgraded);
+        document.getElementById("pfViewCongratsTitle").textContent = upgraded ? "Medal Claimed & Upgraded!" : "Inspect Your Medal";
+        if (claimBtn) {
+            claimBtn.classList.toggle("claimed", upgraded);
+            claimBtn.innerHTML = upgraded ? "<span>✓ Claimed &amp; Upgraded! (Replay ✨)</span>" : "<span>Claim &amp; Upgrade Badge ✦</span>";
+        }
+
+        overlay.classList.remove("hidden");
+        if (autoTriggerAnim) {
+            setTimeout(runClaimUpgradeAnimation, 150);
+        } else {
+            playChime("unlock");
+        }
+    };
+})();
 
 window.promptUpdateProfileBadge = (quizIdOrBadgeId) => {
     const input = document.createElement('input');
