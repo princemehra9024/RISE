@@ -5,12 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RISE — Study Hub</title>
+    <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
     <meta name="description" content="RISE Study Hub — Track your semester progress, subjects and exam goals.">
 
     <!-- Official Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -31,12 +32,13 @@
 
         <div class="login-box">
             <div class="login-brand">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);">
-                    <line x1="7" y1="17" x2="17" y2="7"></line>
-                    <polyline points="8 7 17 7 17 16"></polyline>
-                </svg>
-                <span class="login-rise">RISE</span>
-                <span class="login-star">✦</span>
+                <span class="rise-brand-badge">
+                    <img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img">
+                </span>
+                <div class="rise-brand-copy">
+                    <span class="login-rise">RISE</span>
+                    <span class="rise-brand-tag">LEARN. CONNECT. GROW.</span>
+                </div>
             </div>
             <h1>Welcome Back!</h1>
             <p>Sign in or create an account to track your semester progress and crush your goals.</p>
@@ -134,18 +136,12 @@
         <aside class="sidebar">
             <div class="sidebar-brand">
                 <a href="index.html" class="sb-brand-link">
-                    <span class="sb-logo-mark" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="7" y1="17" x2="17" y2="7"></line>
-                            <polyline points="8 7 17 7 17 16"></polyline>
-                        </svg>
+                    <span class="sb-logo-mark">
+                        <img src="assets/rise-logo-r.png" alt="RISE Logo" class="rise-logo-symbol-img">
                     </span>
                     <div class="sb-brand-text">
-                        <div class="sb-brand-row">
-                            <span class="sb-rise">RISE</span>
-                            <span class="sb-star">✦</span>
-                        </div>
-                        <span class="sb-tagline">Learn · Connect · Grow</span>
+                        <div class="sb-brand-row"><span class="sb-rise">RISE</span></div>
+                        <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
                     </div>
                 </a>
                 <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" title="Toggle sidebar" aria-label="Toggle sidebar">
@@ -221,6 +217,11 @@
                     <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                     </button>
+                    <a href="index.html" class="rise-topbar-mobile-logo" aria-label="RISE Home">
+                        <span class="rise-brand-badge">
+                            <img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img">
+                        </span>
+                    </a>
                     <nav class="rise-breadcrumb" aria-label="Breadcrumb">
                         <a href="index.html" class="rise-breadcrumb-brand">RISE</a>
                         <span class="rise-breadcrumb-sep">/</span>
@@ -399,8 +400,11 @@
         <div class="rf-acronym-rule"></div>
         <div class="rise-footer-inner">
             <div class="rf-brand-col">
-                <div class="rf-logo"><span class="rf-logo-rise">RISE</span><span class="rf-logo-star">✦</span></div>
-                <p class="rf-tagline">Learn. Connect. Grow.</p>
+                <div class="rf-logo">
+                    <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    <span class="rf-logo-rise">RISE</span>
+                </div>
+                <p class="rf-tagline">LEARN. CONNECT. GROW.</p>
                 <p class="rf-sub-desc">A student-first university platform built to track progress, access resources and achieve academic excellence.</p>
                 <div class="rf-powered"><span class="rf-powered-dot"></span><span class="rf-powered-label">Powered by</span><span class="rf-powered-name">Educant</span></div>
                 <p class="rf-copyright">© 2025 RISE Platform · All rights reserved</p>

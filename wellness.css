@@ -1,0 +1,193 @@
+/* ==========================================================================
+   WELLNESS.CSS — Private Student Basic Wellness Overview & Trackers
+   ========================================================================== */
+
+.well-privacy-banner {
+  background: var(--light-mint);
+  border: 1px solid var(--soft-sage);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 0.82rem;
+  color: var(--deep-green);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.well-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.well-stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-subtle);
+}
+
+.well-stat-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.well-stat-val {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--deep-green);
+  margin: 4px 0 2px;
+}
+
+.well-stat-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.well-main-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.well-card {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.well-card-title {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.well-bar-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--soft-sage);
+  overflow: hidden;
+}
+
+.well-bar-fill {
+  height: 100%;
+  background: var(--deep-green);
+  border-radius: var(--radius-pill);
+  transition: width 0.35s ease;
+}
+
+.well-quick-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.well-chip-btn {
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-main);
+  color: var(--deep-green);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.well-chip-btn:hover { background: var(--soft-sage); }
+.well-chip-btn.active {
+  background: var(--deep-green);
+  color: var(--surface);
+  border-color: var(--deep-green);
+}
+
+.well-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+.well-input,
+.well-select,
+.well-textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-size: 0.84rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.well-input:focus,
+.well-select:focus,
+.well-textarea:focus {
+  border-color: var(--deep-green);
+  background: var(--surface);
+}
+
+.well-field-lbl {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.well-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.well-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+}
+
+.well-log-del {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-weight: 700;
+}
+.well-log-del:hover { color: #9B2C2C; }
+
+@media (max-width: 1024px) {
+  .well-overview-grid { grid-template-columns: repeat(2, 1fr); }
+  .well-main-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .well-overview-grid { grid-template-columns: 1fr; }
+}

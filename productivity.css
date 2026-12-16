@@ -1,0 +1,243 @@
+/* ==========================================================================
+   PRODUCTIVITY.CSS — Unified Focus Timer, Task Manager, Smart Scheduler & Goals
+   Calm Academic SaaS Palette
+   ========================================================================== */
+
+.prod-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  margin-bottom: 20px;
+}
+
+.prod-tab {
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.prod-tab.active {
+  background: var(--deep-green);
+  color: var(--surface);
+}
+
+.prod-grid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.prod-card {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-subtle);
+}
+
+.prod-card-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prod-field { margin-bottom: 12px; }
+.prod-field label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.prod-input,
+.prod-select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-size: 0.86rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.prod-input:focus,
+.prod-select:focus {
+  border-color: var(--deep-green);
+  background: var(--surface);
+}
+
+.prod-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Focus Timer Display */
+.timer-shell {
+  text-align: center;
+  padding: 22px 16px;
+  background: var(--light-mint);
+  border: 1px solid var(--soft-sage);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+}
+
+.timer-modes {
+  display: inline-flex;
+  gap: 6px;
+  background: var(--surface);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 16px;
+}
+
+.timer-mode-btn {
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.timer-mode-btn.active {
+  background: var(--deep-green);
+  color: var(--surface);
+}
+
+.timer-clock {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 6vw, 4rem);
+  font-weight: 800;
+  color: var(--deep-green);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin-bottom: 8px;
+}
+
+.timer-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+/* Task Rows */
+.prod-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prod-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+}
+
+.prod-item.done { opacity: 0.72; }
+.prod-item.done .prod-item-title { text-decoration: line-through; color: var(--text-muted); }
+
+.prod-item-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.prod-item-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.prod-item-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.prod-pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--soft-sage);
+  color: var(--deep-green);
+}
+
+.prod-pill--blue { background: var(--soft-blue); color: #244568; }
+.prod-pill--peach { background: var(--warm-peach); color: #7A3E1D; }
+.prod-pill--lavender { background: var(--soft-lavender); color: #473A72; }
+
+.prod-btn-sm {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--text-main);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.prod-btn-sm:hover { background: var(--soft-sage); }
+
+/* Smart Scheduler Proposals */
+.sched-block {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-main);
+}
+.sched-block--break {
+  background: var(--light-mint);
+  border-style: dashed;
+}
+
+.prod-empty {
+  text-align: center;
+  padding: 32px 18px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 980px) {
+  .prod-grid { grid-template-columns: 1fr; }
+  .sched-block { grid-template-columns: 1fr; }
+}

@@ -5,12 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RISE — Learn. Connect. Grow.</title>
-    <meta name="description" content="RISE University Campus Platform — Track your semester progress, collaborate with peers, access papers, and excel.">
+    <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
+    <meta name="description"
+        content="RISE University Campus Platform — Track your semester progress, collaborate with peers, access papers, and excel.">
 
-    <!-- Official Typography: Sora, Plus Jakarta Sans, Inter, DM Serif Display -->
+    <!-- Official Typography: Manrope & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -32,23 +36,29 @@
 
         <div class="login-box">
             <div class="login-brand">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);">
-                    <line x1="7" y1="17" x2="17" y2="7"></line>
-                    <polyline points="8 7 17 7 17 16"></polyline>
-                </svg>
-                <span class="login-rise">RISE</span>
-                <span class="login-star">✦</span>
+                <span class="rise-brand-badge">
+                    <img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img">
+                </span>
+                <div class="rise-brand-copy">
+                    <span class="login-rise">RISE</span>
+                    <span class="rise-brand-tag">LEARN. CONNECT. GROW.</span>
+                </div>
             </div>
             <h1>Welcome to Campus</h1>
-            <p>Sign in with your university Google account to track your semester progress, collaborate with peers, and access study resources.</p>
+            <p>Sign in with your university Google account to track your semester progress, collaborate with peers, and
+                access study resources.</p>
 
             <button id="firebaseLoginBtn" class="google-signin-btn">
                 <svg class="google-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                    <path fill="none" d="M0 0h48v48H0z"/>
+                    <path fill="#EA4335"
+                        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                    <path fill="#4285F4"
+                        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                    <path fill="#FBBC05"
+                        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                    <path fill="#34A853"
+                        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                    <path fill="none" d="M0 0h48v48H0z" />
                 </svg>
                 <span>Continue with Google</span>
             </button>
@@ -135,22 +145,20 @@
         <aside class="sidebar">
             <div class="sidebar-brand">
                 <a href="index.html" class="sb-brand-link">
-                    <span class="sb-logo-mark" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="7" y1="17" x2="17" y2="7"></line>
-                            <polyline points="8 7 17 7 17 16"></polyline>
-                        </svg>
+                    <span class="sb-logo-mark">
+                        <img src="assets/rise-logo-r.png" alt="RISE Logo" class="rise-logo-symbol-img">
                     </span>
                     <div class="sb-brand-text">
                         <div class="sb-brand-row">
                             <span class="sb-rise">RISE</span>
-                            <span class="sb-star">✦</span>
                         </div>
-                        <span class="sb-tagline">Learn · Connect · Grow</span>
+                        <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
                     </div>
                 </a>
-                <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" title="Toggle sidebar" aria-label="Toggle sidebar">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" title="Toggle sidebar"
+                    aria-label="Toggle sidebar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="15 18 9 12 15 6"></polyline>
                     </svg>
                 </button>
@@ -159,14 +167,22 @@
             <nav class="sidebar-nav">
                 <a href="index.html" class="sb-nav-item active" id="navHome">
                     <span class="sb-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
                     </span>
                     <span>Home</span>
                 </a>
 
                 <a href="profile.html" class="sb-nav-item" id="navProfile">
                     <span class="sb-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
                     </span>
                     <span>Profile</span>
                 </a>
@@ -175,21 +191,36 @@
 
                 <a href="study.html" class="sb-nav-item">
                     <span class="sb-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
                     </span>
                     <span>Study Hub</span>
                 </a>
 
                 <a href="old-papers.html" class="sb-nav-item">
                     <span class="sb-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
                     </span>
                     <span>Old Papers</span>
                 </a>
 
                 <a href="ai-study.html" class="sb-nav-item ai-assistant-link">
                     <span class="sb-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                            </polygon>
+                        </svg>
                     </span>
                     <span>AI Assistant</span>
                     <span class="sb-beta-pill">Beta</span>
@@ -197,7 +228,13 @@
 
                 <a href="timetable.html" class="sb-nav-item">
                     <span class="sb-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
                     </span>
                     <span>Timetable</span>
                 </a>
@@ -206,38 +243,58 @@
 
                 <a href="index.html#create-post" class="sb-nav-item">
                     <span class="sb-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
                     </span>
                     <span>Create Post</span>
                 </a>
 
                 <a href="leaderboard.html" class="sb-nav-item">
                     <span class="sb-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                            <path d="M4 22h16"></path>
+                            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                        </svg>
                     </span>
                     <span>Leaderboard</span>
                 </a>
 
                 <a href="events.html" class="sb-nav-item">
                     <span class="sb-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
                     </span>
                     <span>Events</span>
                 </a>
 
                 <a href="work.html" class="sb-nav-item">
                     <span class="sb-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                            </path>
+                        </svg>
                     </span>
                     <span>Projects</span>
                 </a>
             </nav>
 
-            <a href="events.html" class="sb-campus-card">
-                <img src="assets/campus-building.webp" alt="University Campus" class="sb-campus-thumb">
+            <a href="events.html" class="sb-campus-card" title="Campus Hub — Events &amp; Campus Life">
+                <img src="assets/campus-building.webp" alt="Campus" class="sb-campus-thumb">
                 <div class="sb-campus-info">
-                    <div class="sb-campus-title">Campus Hub ✦</div>
-                    <div class="sb-campus-sub">College life made better</div>
+                    <span class="sb-campus-title">Campus Hub</span>
+                    <span style="font-size:0.7rem;color:var(--brand-gold);font-weight:700;">→</span>
                 </div>
             </a>
 
@@ -259,8 +316,18 @@
             <div class="rise-topbar">
                 <div class="rise-topbar-left">
                     <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
                     </button>
+                    <a href="index.html" class="rise-topbar-mobile-logo" aria-label="RISE Home">
+                        <span class="rise-brand-badge">
+                            <img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img">
+                        </span>
+                    </a>
                     <nav class="rise-breadcrumb" aria-label="Breadcrumb">
                         <a href="index.html" class="rise-breadcrumb-brand">RISE</a>
                         <span class="rise-breadcrumb-sep">/</span>
@@ -270,15 +337,25 @@
 
                 <div class="rise-search-wrap">
                     <span class="rise-search-icon">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
                     </span>
-                    <input type="search" id="riseSearchInput" class="rise-search-input" placeholder="Search modules, papers, AI, events..." autocomplete="off">
+                    <input type="search" id="riseSearchInput" class="rise-search-input"
+                        placeholder="Search modules, papers, AI, events..." autocomplete="off">
                     <div id="riseSearchResults" class="rise-search-results"></div>
                 </div>
 
                 <div class="rise-topbar-right">
-                    <button type="button" class="rise-icon-btn" id="riseNotifBtn" title="Campus updates" aria-label="Notifications">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <button type="button" class="rise-icon-btn" id="riseNotifBtn" title="Campus updates"
+                        aria-label="Notifications">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
                         <span class="rise-notif-dot"></span>
                     </button>
 
@@ -300,7 +377,10 @@
                     <button type="button" class="rise-avatar-btn" id="riseUserMenuBtn" aria-label="Student menu">
                         <span class="rise-avatar-circle" id="topbarUserAvatar">RS</span>
                         <span class="rise-avatar-name" id="topbarUserName">Student</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
                     </button>
 
                     <div id="riseUserMenu" class="rise-dropdown">
@@ -318,13 +398,15 @@
             <!-- ===== CAMPUS HERO SECTION (Real College Photograph) ===== -->
             <header class="dash-hero">
                 <div class="hero-left">
-                    <div class="hero-eyebrow">✦ University Campus Ecosystem</div>
+                    <div class="hero-eyebrow"><span id="heroDateWeekday">Today</span> &middot; RISE Campus Ecosystem
+                    </div>
                     <h1 class="hero-title">
                         Hello, <span class="hero-name" id="heroName">Student!</span>
                     </h1>
                     <div class="hero-badge" id="heroCourseBadge" style="display: none;"></div>
                     <p class="hero-script">Keep learning, keep growing — you're doing great.</p>
-                    <p class="hero-sub">Track your semester milestones, collaborate with classmates, and access curated campus resources in one workspace.</p>
+                    <p class="hero-sub">Track your semester milestones, collaborate with classmates, and access curated
+                        campus resources in one workspace.</p>
 
                     <div class="hero-actions">
                         <button id="viewProfileBtn" class="hero-btn hero-btn-primary">
@@ -364,6 +446,11 @@
                                 <span class="hp-stat-val" id="remainingTopics">0</span>
                                 <span class="hp-stat-lbl">Remaining</span>
                             </div>
+                            <div class="hp-stat-divider"></div>
+                            <div class="hp-stat">
+                                <span class="hp-stat-val" id="heroExamReadiness">0%</span>
+                                <span class="hp-stat-lbl" id="heroExamReadinessLabel">Readiness</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -375,12 +462,16 @@
                 <a href="study.html" class="qa-card">
                     <div class="qa-illus" aria-hidden="true">
                         <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
-                            <rect x="6" y="12" width="16" height="24" rx="3" fill="#062D27" fill-opacity="0.12" stroke="#062D27" stroke-width="2"/>
-                            <rect x="26" y="12" width="16" height="24" rx="3" fill="#C6F36B" fill-opacity="0.45" stroke="#062D27" stroke-width="2"/>
-                            <path d="M22 14C22 14 24 12 26 14V36C24 34 22 36 22 36V14Z" fill="#062D27"/>
-                            <line x1="10" y1="19" x2="18" y2="19" stroke="#062D27" stroke-width="2" stroke-linecap="round"/>
-                            <line x1="10" y1="24" x2="17" y2="24" stroke="#062D27" stroke-width="2" stroke-linecap="round"/>
-                            <circle cx="36" cy="10" r="4" fill="#F5DDAA" stroke="#062D27" stroke-width="1.5"/>
+                            <rect x="6" y="12" width="16" height="24" rx="3" fill="#062D27" fill-opacity="0.12"
+                                stroke="#062D27" stroke-width="2" />
+                            <rect x="26" y="12" width="16" height="24" rx="3" fill="#C6F36B" fill-opacity="0.45"
+                                stroke="#062D27" stroke-width="2" />
+                            <path d="M22 14C22 14 24 12 26 14V36C24 34 22 36 22 36V14Z" fill="#062D27" />
+                            <line x1="10" y1="19" x2="18" y2="19" stroke="#062D27" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="10" y1="24" x2="17" y2="24" stroke="#062D27" stroke-width="2"
+                                stroke-linecap="round" />
+                            <circle cx="36" cy="10" r="4" fill="#F5DDAA" stroke="#062D27" stroke-width="1.5" />
                         </svg>
                     </div>
                     <div class="qa-body">
@@ -395,12 +486,16 @@
                 <a href="old-papers.html" class="qa-card">
                     <div class="qa-illus" aria-hidden="true">
                         <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
-                            <rect x="14" y="10" width="22" height="28" rx="4" fill="#F5DDAA" fill-opacity="0.65" stroke="#062D27" stroke-width="2"/>
-                            <rect x="10" y="14" width="22" height="26" rx="4" fill="#FFFFFF" stroke="#062D27" stroke-width="2"/>
-                            <line x1="15" y1="22" x2="27" y2="22" stroke="#062D27" stroke-width="2" stroke-linecap="round"/>
-                            <line x1="15" y1="27" x2="25" y2="27" stroke="#062D27" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M28 8L37 12L28 16L19 12L28 8Z" fill="#062D27"/>
-                            <circle cx="35" cy="16" r="2.2" fill="#C6F36B" stroke="#062D27" stroke-width="1.2"/>
+                            <rect x="14" y="10" width="22" height="28" rx="4" fill="#F5DDAA" fill-opacity="0.65"
+                                stroke="#062D27" stroke-width="2" />
+                            <rect x="10" y="14" width="22" height="26" rx="4" fill="#FFFFFF" stroke="#062D27"
+                                stroke-width="2" />
+                            <line x1="15" y1="22" x2="27" y2="22" stroke="#062D27" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="15" y1="27" x2="25" y2="27" stroke="#062D27" stroke-width="2"
+                                stroke-linecap="round" />
+                            <path d="M28 8L37 12L28 16L19 12L28 8Z" fill="#062D27" />
+                            <circle cx="35" cy="16" r="2.2" fill="#C6F36B" stroke="#062D27" stroke-width="1.2" />
                         </svg>
                     </div>
                     <div class="qa-body">
@@ -415,10 +510,11 @@
                 <a href="ai-study.html" class="qa-card qa-card--featured">
                     <div class="qa-illus" aria-hidden="true">
                         <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
-                            <circle cx="24" cy="24" r="14" stroke="#C6F36B" stroke-width="1.6" stroke-dasharray="4 3"/>
-                            <circle cx="24" cy="24" r="9" fill="#C6F36B"/>
-                            <path d="M24 18L25.6 22.4L30 24L25.6 25.6L24 30L22.4 25.6L18 24L22.4 22.4L24 18Z" fill="#062D27"/>
-                            <circle cx="36" cy="13" r="2.5" fill="#F5DDAA"/>
+                            <circle cx="24" cy="24" r="14" stroke="#C6F36B" stroke-width="1.6" stroke-dasharray="4 3" />
+                            <circle cx="24" cy="24" r="9" fill="#C6F36B" />
+                            <path d="M24 18L25.6 22.4L30 24L25.6 25.6L24 30L22.4 25.6L18 24L22.4 22.4L24 18Z"
+                                fill="#062D27" />
+                            <circle cx="36" cy="13" r="2.5" fill="#F5DDAA" />
                         </svg>
                     </div>
                     <div class="qa-body">
@@ -433,13 +529,17 @@
                 <a href="timetable.html" class="qa-card">
                     <div class="qa-illus" aria-hidden="true">
                         <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
-                            <rect x="8" y="11" width="32" height="28" rx="5" fill="#FFFFFF" stroke="#062D27" stroke-width="2"/>
-                            <path d="M8 17C8 13.6863 10.6863 11 14 11H34C37.3137 11 40 13.6863 40 17V20H8V17Z" fill="#062D27"/>
-                            <line x1="16" y1="8" x2="16" y2="14" stroke="#C6F36B" stroke-width="2.5" stroke-linecap="round"/>
-                            <line x1="32" y1="8" x2="32" y2="14" stroke="#C6F36B" stroke-width="2.5" stroke-linecap="round"/>
-                            <rect x="13" y="24" width="8" height="5" rx="1.5" fill="#C6F36B"/>
-                            <rect x="24" y="24" width="11" height="5" rx="1.5" fill="#F5DDAA"/>
-                            <rect x="13" y="31" width="14" height="4" rx="1.5" fill="#062D27" fill-opacity="0.16"/>
+                            <rect x="8" y="11" width="32" height="28" rx="5" fill="#FFFFFF" stroke="#062D27"
+                                stroke-width="2" />
+                            <path d="M8 17C8 13.6863 10.6863 11 14 11H34C37.3137 11 40 13.6863 40 17V20H8V17Z"
+                                fill="#062D27" />
+                            <line x1="16" y1="8" x2="16" y2="14" stroke="#C6F36B" stroke-width="2.5"
+                                stroke-linecap="round" />
+                            <line x1="32" y1="8" x2="32" y2="14" stroke="#C6F36B" stroke-width="2.5"
+                                stroke-linecap="round" />
+                            <rect x="13" y="24" width="8" height="5" rx="1.5" fill="#C6F36B" />
+                            <rect x="24" y="24" width="11" height="5" rx="1.5" fill="#F5DDAA" />
+                            <rect x="13" y="31" width="14" height="4" rx="1.5" fill="#062D27" fill-opacity="0.16" />
                         </svg>
                     </div>
                     <div class="qa-body">
@@ -451,14 +551,114 @@
                 </a>
             </section>
 
+            <!-- ===== UNIFIED STUDENT ECOSYSTEM (QUICK ACTIONS, TODAY, PRODUCTIVITY, WELLNESS) ===== -->
+            <section class="eco-section" aria-label="Unified Student Workspace">
+                <div class="eco-section-bar">
+                    <h2 class="eco-section-heading">Your Daily Ecosystem</h2>
+                    <div class="eco-quick-actions">
+                        <a href="study.html" class="eco-qa-chip eco-qa-chip--primary">
+                            <span data-eco-icon="GraduationCap" data-eco-size="14"></span>
+                            <span>Continue Studying</span>
+                        </a>
+                        <a href="ai-study.html" class="eco-qa-chip">
+                            <span data-eco-icon="Sparkles" data-eco-size="14"></span>
+                            <span>Open Astra AI</span>
+                        </a>
+                        <a href="productivity.html#timer" class="eco-qa-chip">
+                            <span data-eco-icon="Timer" data-eco-size="14"></span>
+                            <span>Focus Timer</span>
+                        </a>
+                        <a href="academics.html#assignments" class="eco-qa-chip">
+                            <span data-eco-icon="ClipboardCheck" data-eco-size="14"></span>
+                            <span>Add Assignment</span>
+                        </a>
+                        <a href="wellness.html" class="eco-qa-chip">
+                            <span data-eco-icon="Droplets" data-eco-size="14"></span>
+                            <span>Log Wellness</span>
+                        </a>
+                        <button type="button" class="eco-qa-chip" id="ecoCustomizeBtn"
+                            title="Customize dashboard widgets">
+                            <span data-eco-icon="Settings2" data-eco-size="14"></span>
+                            <span>Customize</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Personalized Suggestions (Rule-Based from Real Data) -->
+                <div class="eco-suggestions-card" id="ecoSuggestionsSection">
+                    <div class="eco-card-head">
+                        <div class="eco-card-title">
+                            <span class="eco-card-icon"><span data-eco-icon="Target" data-eco-size="16"></span></span>
+                            <span>Personalized Next Steps</span>
+                        </div>
+                        <a href="analytics.html" class="eco-card-link">Unified Analytics →</a>
+                    </div>
+                    <div class="eco-suggestions-list" id="ecoSuggestionsList">
+                        <div class="eco-suggestion-item">
+                            <div>
+                                <strong>Syncing your semester insights...</strong>
+                                <span>Loading syllabus progress, deadlines, and wellness logs.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3-Column Bento Grid: Schedule | Productivity | Optional Wellness -->
+                <div class="eco-bento-grid">
+                    <article class="eco-card" id="ecoScheduleCard">
+                        <div class="eco-card-head">
+                            <div class="eco-card-title">
+                                <span class="eco-card-icon eco-card-icon--blue"><span data-eco-icon="CalendarDays"
+                                        data-eco-size="16"></span></span>
+                                <span>Today's Schedule</span>
+                            </div>
+                            <a href="timetable.html" class="eco-card-link">Timetable</a>
+                        </div>
+                        <div id="ecoScheduleBody">
+                            <div class="eco-mini-row"><span>Loading today's schedule...</span></div>
+                        </div>
+                    </article>
+
+                    <article class="eco-card" id="ecoProdCard">
+                        <div class="eco-card-head">
+                            <div class="eco-card-title">
+                                <span class="eco-card-icon eco-card-icon--peach"><span data-eco-icon="ClipboardCheck"
+                                        data-eco-size="16"></span></span>
+                                <span>Productivity Overview</span>
+                            </div>
+                            <a href="productivity.html" class="eco-card-link">Smart Planner</a>
+                        </div>
+                        <div id="ecoProdBody">
+                            <div class="eco-mini-row"><span>Loading tasks &amp; focus stats...</span></div>
+                        </div>
+                    </article>
+
+                    <article class="eco-card" id="ecoWellCard">
+                        <div class="eco-card-head">
+                            <div class="eco-card-title">
+                                <span class="eco-card-icon eco-card-icon--lavender"><span data-eco-icon="HeartPulse"
+                                        data-eco-size="16"></span></span>
+                                <span>Basic Wellness (Optional)</span>
+                            </div>
+                            <a href="wellness.html" class="eco-card-link">Wellness Hub</a>
+                        </div>
+                        <div id="ecoWellBody">
+                            <div class="eco-mini-row"><span>Loading hydration &amp; activity...</span></div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
             <!-- ===== COMMUNITY & SIDEBAR GRID ===== -->
-            <div class="home-grid">
+            <div class="home-grid" id="homeCommunitySection">
                 <!-- Main Feed & Semester Chat -->
                 <div class="feed-section">
                     <!-- Main Section Two-Part Tabs -->
                     <div class="community-main-tabs">
-                        <button type="button" class="community-main-tab active" id="tabCommunityFeed" data-target="feedView">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <button type="button" class="community-main-tab active" id="tabCommunityFeed"
+                            data-target="feedView">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="3" y="3" width="7" height="7"></rect>
                                 <rect x="14" y="3" width="7" height="7"></rect>
                                 <rect x="14" y="14" width="7" height="7"></rect>
@@ -467,7 +667,8 @@
                             <span>Community Feed</span>
                         </button>
                         <button type="button" class="community-main-tab" id="tabGroupChat" data-target="chatView">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                             </svg>
                             <span id="chatTabLabel">Semester Chat</span>
@@ -501,23 +702,34 @@
                                     </div>
                                 </div>
                                 <div class="category-pills" id="categoryPills">
-                                    <button type="button" class="category-pill active" data-category="General">#General</button>
+                                    <button type="button" class="category-pill active"
+                                        data-category="General">#General</button>
                                     <button type="button" class="category-pill" data-category="Notes">#Notes</button>
-                                    <button type="button" class="category-pill" data-category="Question">#Question</button>
-                                    <button type="button" class="category-pill" data-category="Resource">#Resource</button>
+                                    <button type="button" class="category-pill"
+                                        data-category="Question">#Question</button>
+                                    <button type="button" class="category-pill"
+                                        data-category="Resource">#Resource</button>
                                 </div>
                             </div>
 
                             <div class="create-post-body">
-                                <textarea id="postContentInput" class="create-post-input" placeholder="What are you studying today? Share insights, notes, or questions..." rows="2"></textarea>
+                                <textarea id="postContentInput" class="create-post-input"
+                                    placeholder="What are you studying today? Share insights, notes, or questions..."
+                                    rows="2"></textarea>
                             </div>
 
                             <!-- Image Attachment Preview -->
                             <div id="imagePreviewContainer" class="image-preview-container hidden">
                                 <div class="image-preview-wrapper">
                                     <img id="imagePreviewImg" src="" alt="Selected image">
-                                    <button type="button" id="removeImageBtn" class="remove-image-btn" title="Remove image">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                    <button type="button" id="removeImageBtn" class="remove-image-btn"
+                                        title="Remove image">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
                                     </button>
                                     <span class="image-preview-pill">Image attached</span>
                                 </div>
@@ -526,9 +738,13 @@
                             <!-- Action Bar -->
                             <div class="create-post-actions">
                                 <div class="create-post-tools">
-                                    <input type="file" id="postImageFileInput" accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;">
-                                    <button type="button" class="post-tool-btn" id="postAttachPhotoBtn" title="Attach an image">
-                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <input type="file" id="postImageFileInput"
+                                        accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;">
+                                    <button type="button" class="post-tool-btn" id="postAttachPhotoBtn"
+                                        title="Attach an image">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
                                             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                                             <circle cx="8.5" cy="8.5" r="1.5"></circle>
                                             <polyline points="21 15 16 10 5 21"></polyline>
@@ -540,7 +756,8 @@
 
                                 <button type="button" class="create-post-btn" id="submitPostBtn">
                                     <span>Publish</span>
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <line x1="22" y1="2" x2="11" y2="13"></line>
                                         <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                                     </svg>
@@ -559,7 +776,9 @@
                             <div class="chat-header">
                                 <div class="chat-header-info">
                                     <div class="chat-room-icon">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
                                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                             <circle cx="9" cy="7" r="4"></circle>
                                             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -584,27 +803,41 @@
                             <div class="chat-messages" id="chatMessagesContainer"></div>
 
                             <div id="chatImagePreviewBar" class="chat-image-preview-bar hidden">
-                                <img id="chatImagePreviewThumb" class="chat-image-preview-thumb" src="" alt="Attached photo">
-                                <span style="font-size: 0.75rem; color: var(--primary); font-weight: 600;">Photo ready to send</span>
-                                <button type="button" id="chatRemoveImageBtn" class="remove-image-btn" style="position:static; width:22px; height:22px;" title="Remove image">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                <img id="chatImagePreviewThumb" class="chat-image-preview-thumb" src=""
+                                    alt="Attached photo">
+                                <span style="font-size: 0.75rem; color: var(--primary); font-weight: 600;">Photo ready
+                                    to send</span>
+                                <button type="button" id="chatRemoveImageBtn" class="remove-image-btn"
+                                    style="position:static; width:22px; height:22px;" title="Remove image">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
                                 </button>
                             </div>
 
                             <div class="chat-input-bar">
-                                <input type="file" id="chatFileInput" accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;">
+                                <input type="file" id="chatFileInput"
+                                    accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;">
                                 <div class="chat-input-controls">
-                                    <button type="button" class="chat-tool-btn" id="chatAttachBtn" title="Send a photo or diagram">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <button type="button" class="chat-tool-btn" id="chatAttachBtn"
+                                        title="Send a photo or diagram">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
                                             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                                             <circle cx="8.5" cy="8.5" r="1.5"></circle>
                                             <polyline points="21 15 16 10 5 21"></polyline>
                                         </svg>
                                     </button>
-                                    <input type="text" id="chatInputText" class="chat-input-field" placeholder="Message your semester classmates..." autocomplete="off">
+                                    <input type="text" id="chatInputText" class="chat-input-field"
+                                        placeholder="Message your semester classmates..." autocomplete="off">
                                     <button type="button" id="chatSendBtn" class="chat-send-btn">
                                         <span>Send</span>
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
                                             <line x1="22" y1="2" x2="11" y2="13"></line>
                                             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                                         </svg>
@@ -621,14 +854,23 @@
                     <div class="quick-links">
                         <a href="study.html" class="quick-link-btn">
                             <span class="quick-link-icon ql-icon-study">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                </svg>
                             </span>
                             <span class="ql-title">Study Plan</span>
                             <span class="ql-sub">Track syllabus</span>
                         </a>
                         <a href="#" class="quick-link-btn" onclick="openQuizModal(); return false;">
                             <span class="quick-link-icon ql-icon-quiz">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <circle cx="12" cy="12" r="6"></circle>
+                                    <circle cx="12" cy="12" r="2"></circle>
+                                </svg>
                             </span>
                             <span class="ql-title">Take Quiz</span>
                             <span class="ql-sub">Earn badges</span>
@@ -639,7 +881,13 @@
                     <div class="events-mini">
                         <div class="lm-title-row">
                             <div class="lm-title">
-                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
+                                </svg>
                                 Campus Events
                             </div>
                             <a href="events.html" class="lm-see-all">View All →</a>
@@ -670,7 +918,15 @@
                     <div class="leaderboard-mini">
                         <div class="lm-title-row">
                             <div class="lm-title">
-                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                                    <path d="M4 22h16"></path>
+                                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                                </svg>
                                 Top Achievers
                             </div>
                             <a href="leaderboard.html" class="lm-see-all">See All →</a>
@@ -682,7 +938,12 @@
                     <div class="badges-mini">
                         <div class="lm-title-row">
                             <div class="lm-title">
-                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v5s3-1.5 5-5"></path><path d="M12 15v5s-3-1.5-5-5"></path><circle cx="12" cy="8" r="5"></circle></svg>
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 15v5s3-1.5 5-5"></path>
+                                    <path d="M12 15v5s-3-1.5-5-5"></path>
+                                    <circle cx="12" cy="8" r="5"></circle>
+                                </svg>
                                 Your Badges
                             </div>
                             <a href="profile.html" class="lm-see-all">Profile →</a>
@@ -705,23 +966,44 @@
         <!-- ===== MOBILE BOTTOM NAV ===== -->
         <nav class="mobile-bottom-nav">
             <a href="index.html" class="active">
-                <span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
+                <span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg></span>
                 <span>Home</span>
             </a>
             <a href="study.html">
-                <span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                <span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg></span>
                 <span>Study</span>
             </a>
             <a href="old-papers.html">
-                <span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span>
+                <span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg></span>
                 <span>Papers</span>
             </a>
             <a href="events.html">
-                <span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+                <span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg></span>
                 <span>Events</span>
             </a>
             <a href="profile.html">
-                <span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>
+                <span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg></span>
                 <span>Profile</span>
             </a>
         </nav>
@@ -734,21 +1016,28 @@
         <div class="rf-blob rf-blob-3"></div>
 
         <div class="rf-acronym-strip">
-            <div class="rf-acronym-item"><span class="rf-acr-letter">R</span><span class="rf-acr-word">Review</span></div>
-            <div class="rf-acronym-item"><span class="rf-acr-letter">I</span><span class="rf-acr-word">Improve</span></div>
-            <div class="rf-acronym-item"><span class="rf-acr-letter">S</span><span class="rf-acr-word">Study</span></div>
-            <div class="rf-acronym-item"><span class="rf-acr-letter">E</span><span class="rf-acr-word">Excel</span></div>
+            <div class="rf-acronym-item"><span class="rf-acr-letter">R</span><span class="rf-acr-word">Review</span>
+            </div>
+            <div class="rf-acronym-item"><span class="rf-acr-letter">I</span><span class="rf-acr-word">Improve</span>
+            </div>
+            <div class="rf-acronym-item"><span class="rf-acr-letter">S</span><span class="rf-acr-word">Study</span>
+            </div>
+            <div class="rf-acronym-item"><span class="rf-acr-letter">E</span><span class="rf-acr-word">Excel</span>
+            </div>
         </div>
         <div class="rf-acronym-rule"></div>
 
         <div class="rise-footer-inner">
             <div class="rf-brand-col">
                 <div class="rf-logo">
+                    <span class="rise-brand-badge">
+                        <img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img">
+                    </span>
                     <span class="rf-logo-rise">RISE</span>
-                    <span class="rf-logo-star">✦</span>
                 </div>
-                <p class="rf-tagline">Learn. Connect. Grow.</p>
-                <p class="rf-sub-desc">A student-first university platform built to track progress, share resources, and achieve academic excellence.</p>
+                <p class="rf-tagline">LEARN. CONNECT. GROW.</p>
+                <p class="rf-sub-desc">A student-first university platform built to track progress, share resources, and
+                    achieve academic excellence.</p>
                 <div class="rf-powered">
                     <span class="rf-powered-dot"></span>
                     <span class="rf-powered-label">Powered by</span>
@@ -805,7 +1094,8 @@
                 </div>
             </div>
             <div class="rf-bottom-right">
-                <a href="https://executiveplans.antideploy.com/" target="_blank" rel="noopener noreferrer" class="ep-card">
+                <a href="https://executiveplans.antideploy.com/" target="_blank" rel="noopener noreferrer"
+                    class="ep-card">
                     <div class="ep-noise"></div>
                     <div class="ep-logo">
                         <span class="ep-logo-mark">EP</span>
@@ -823,7 +1113,10 @@
                         <p class="ep-desc">We build modern digital experiences<br>that help businesses grow.</p>
                     </div>
                     <div class="ep-bottom">
-                        <span class="ep-explore">EXPLORE OUR WORK <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></span>
+                        <span class="ep-explore">EXPLORE OUR WORK <svg width="12" height="12" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 17L17 7M17 7H7M17 7V17" />
+                            </svg></span>
                         <span class="ep-domain">executiveplans.antideploy.com</span>
                     </div>
                     <div class="ep-shine"></div>
@@ -845,12 +1138,31 @@
     <!-- Existing Application Scripts (Untouched) -->
     <script type="module" src="script.js"></script>
     <script type="module" src="home.js"></script>
+    <script type="module" src="home-ecosystem.js"></script>
     <script defer src="rise-ui.js"></script>
+
+    <!-- Dashboard Widget Customizer Modal -->
+    <div class="eco-modal-backdrop" id="ecoCustomizeModal" role="dialog" aria-modal="true"
+        aria-labelledby="ecoCustomizeTitle">
+        <div class="eco-modal">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <h3 id="ecoCustomizeTitle"
+                    style="font-family:var(--font-display);font-size:1.08rem;font-weight:800;color:var(--text-main);">
+                    Customize Dashboard Widgets</h3>
+                <button type="button" id="ecoCustomizeClose"
+                    style="border:none;background:var(--bg-main);width:30px;height:30px;border-radius:8px;cursor:pointer;font-weight:700;">&times;</button>
+            </div>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;">Toggle the sections you want visible
+                on your RISE home dashboard. Changes save automatically to your account.</p>
+            <div id="ecoCustomizeList"></div>
+        </div>
+    </div>
 
     <!-- AI Study Assistant FAB -->
     <a href="ai-study.html" class="ai-fab" title="AI Study Assistant">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            <path
+                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
         </svg>
     </a>
 
@@ -869,7 +1181,10 @@
         <div class="image-lightbox-backdrop" id="imageLightboxBackdrop"></div>
         <div class="image-lightbox-content">
             <button class="image-lightbox-close" id="imageLightboxClose" title="Close preview">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
             </button>
             <img id="imageLightboxImg" src="" alt="Full view">
         </div>
@@ -879,4 +1194,5 @@
     <div id="minimalToast" class="minimal-toast hidden"></div>
 
 </body>
+
 </html>

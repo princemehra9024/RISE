@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness Overview (Optional &amp; Private) — RISE</title>
+    <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
+    <meta name="description" content="Optional private student wellness tools — Hydration, Manual Activity, Sleep Duration, and Private Mood Check-ins.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="wellness.css">
+    <link rel="stylesheet" href="footer.css">
+</head>
+
+<body>
+    <div id="dashboard" class="dash-wrap">
+        <div class="rise-sidebar-backdrop" id="riseSidebarBackdrop"></div>
+
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="index.html" class="sb-brand-link">
+                    <span class="sb-logo-mark"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    <div class="sb-brand-text">
+                        <div class="sb-brand-row"><span class="sb-rise">RISE</span></div>
+                        <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
+                    </div>
+                </a>
+                <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" aria-label="Toggle sidebar"></button>
+            </div>
+            <nav class="sidebar-nav"></nav>
+            <div class="sb-user-footer">
+                <a href="profile.html" class="sb-user-link">
+                    <div class="sb-user-avatar" id="sbUserAvatar">RS</div>
+                    <div class="sb-user-meta">
+                        <div class="sb-user-name" id="sbUserName">RISE Scholar</div>
+                        <div class="sb-user-role" id="sbUserRole">Campus Student</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <nav class="mobile-bottom-nav">
+            <a href="index.html"><span class="mob-icon"></span><span>Home</span></a>
+            <a href="study.html"><span class="mob-icon"></span><span>Study</span></a>
+            <a href="productivity.html"><span class="mob-icon"></span><span>Focus</span></a>
+            <a href="wellness.html" class="active"><span class="mob-icon"></span><span>Wellness</span></a>
+            <a href="profile.html"><span class="mob-icon"></span><span>Profile</span></a>
+        </nav>
+
+        <main class="dash-main">
+            <div class="rise-topbar">
+                <div class="rise-topbar-left">
+                    <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu"></button>
+                    <a href="index.html" class="rise-topbar-mobile-logo" aria-label="RISE Home">
+                        <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    </a>
+                    <nav class="rise-breadcrumb" aria-label="Breadcrumb">
+                        <a href="index.html" class="rise-breadcrumb-brand">RISE</a>
+                        <span class="rise-breadcrumb-sep">/</span>
+                        <span class="rise-breadcrumb-current">Basic Wellness</span>
+                    </nav>
+                </div>
+
+                <div class="rise-search-wrap">
+                    <span class="rise-search-icon"></span>
+                    <input type="search" id="riseSearchInput" class="rise-search-input" placeholder="Search modules, papers, planner, wellness..." autocomplete="off">
+                    <div id="riseSearchResults" class="rise-search-results"></div>
+                </div>
+
+                <div class="rise-topbar-right">
+                    <button type="button" class="rise-avatar-btn" id="riseUserMenuBtn" aria-label="Student menu">
+                        <span class="rise-avatar-circle" id="topbarUserAvatar">RS</span>
+                        <span class="rise-avatar-name" id="topbarUserName">Student</span>
+                    </button>
+                    <div id="riseUserMenu" class="rise-dropdown">
+                        <div class="rise-dropdown-header"><span class="rise-dropdown-title">Student Account</span></div>
+                        <a href="profile.html" class="rise-dropdown-link">My Profile &amp; Targets</a>
+                        <a href="analytics.html" class="rise-dropdown-link">Unified Analytics</a>
+                        <a href="index.html" class="rise-dropdown-link">Campus Home</a>
+                    </div>
+                </div>
+            </div>
+
+            <header class="dash-hero">
+                <div class="hero-left">
+                    <div class="hero-eyebrow">My Wellness · Optional</div>
+                    <h1 class="hero-title">Calm Daily <span class="hero-name">Balance</span></h1>
+                    <p class="hero-script">Rest, hydrate, move gently — at your own pace.</p>
+                    <p class="hero-sub">Simple, completely optional everyday wellness check-ins designed for student balance. Not a medical tool — just your private space for water, movement, sleep, and mood.</p>
+                </div>
+            </header>
+
+            <div class="well-privacy-banner">
+                <span><strong>Private to You:</strong> Your hydration, activity, sleep, and mood check-in records are strictly private and never appear on campus feeds, leaderboards, or Astra AI context.</span>
+                <a href="analytics.html#wellness" class="btn-rise-secondary" style="padding:6px 12px;font-size:0.78rem;text-decoration:none;">View Private Summary →</a>
+            </div>
+
+            <!-- Overview Cards -->
+            <section class="well-overview-grid" aria-label="Today's Wellness Overview">
+                <div class="well-stat-card">
+                    <div class="well-stat-label">Hydration Today</div>
+                    <div class="well-stat-val" id="wellSumWater">0 ml</div>
+                    <div class="well-stat-sub" id="wellSumWaterTarget">Target: 2500 ml</div>
+                </div>
+                <div class="well-stat-card">
+                    <div class="well-stat-label">Movement Today</div>
+                    <div class="well-stat-val" id="wellSumActivity">0 mins</div>
+                    <div class="well-stat-sub" id="wellSumActivityWeek">This week: 0 mins</div>
+                </div>
+                <div class="well-stat-card">
+                    <div class="well-stat-label">Latest Sleep</div>
+                    <div class="well-stat-val" id="wellSumSleep">—</div>
+                    <div class="well-stat-sub" id="wellSumSleepAvg">7-day avg: —</div>
+                </div>
+                <div class="well-stat-card">
+                    <div class="well-stat-label">Mood Check-In</div>
+                    <div class="well-stat-val" id="wellSumMood">Not logged</div>
+                    <div class="well-stat-sub">Optional private journal</div>
+                </div>
+            </section>
+
+            <!-- 4 Lightweight Trackers -->
+            <section class="well-main-grid">
+                <!-- Hydration -->
+                <article class="well-card" id="hydration">
+                    <div class="well-card-title">
+                        <span>Hydration Tracker (ml)</span>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <label for="waterTargetInput" style="font-size:0.72rem;color:var(--text-muted);font-weight:600;">Target:</label>
+                            <input type="number" id="waterTargetInput" class="well-input" style="width:90px;padding:4px 8px;font-size:0.78rem;" min="500" max="6000" step="100" value="2500">
+                        </div>
+                    </div>
+                    <div class="well-bar-track"><div class="well-bar-fill" id="waterProgressBar" style="width:0%;"></div></div>
+                    <div class="well-quick-row">
+                        <button type="button" class="well-chip-btn" data-add-water="250">+250 ml</button>
+                        <button type="button" class="well-chip-btn" data-add-water="500">+500 ml</button>
+                        <button type="button" class="well-chip-btn" data-add-water="750">+750 ml</button>
+                    </div>
+                    <form id="customWaterForm" style="display:flex;gap:8px;">
+                        <input type="number" id="customWaterInput" class="well-input" min="50" max="3000" placeholder="Custom ml (e.g. 350)" required>
+                        <button type="submit" class="btn-rise-primary" style="white-space:nowrap;">Log ml</button>
+                    </form>
+                    <div id="waterHistoryList" class="well-history-list"></div>
+                </article>
+
+                <!-- Activity Tracker -->
+                <article class="well-card" id="activity">
+                    <div class="well-card-title">
+                        <span>Activity Tracker (Manual Log)</span>
+                    </div>
+                    <form id="activityForm" class="well-form-row">
+                        <div>
+                            <label class="well-field-lbl" for="actTypeSelect">Activity</label>
+                            <select id="actTypeSelect" class="well-select">
+                                <option value="Walking">Walking</option>
+                                <option value="Running">Running</option>
+                                <option value="Cycling">Cycling</option>
+                                <option value="Stretching">Stretching</option>
+                                <option value="Gym / Home Workout">Gym / Home Workout</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="well-field-lbl" for="actMinsInput">Duration (mins)</label>
+                            <input type="number" id="actMinsInput" class="well-input" min="5" max="300" value="20" required>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn-rise-primary" style="width:100%;">Log Activity</button>
+                        </div>
+                    </form>
+                    <div id="activityHistoryList" class="well-history-list"></div>
+                </article>
+
+                <!-- Sleep Tracker -->
+                <article class="well-card" id="sleep">
+                    <div class="well-card-title">
+                        <span>Sleep Tracker</span>
+                    </div>
+                    <form id="sleepForm" class="well-form-row">
+                        <div>
+                            <label class="well-field-lbl" for="sleepDateInput">Date</label>
+                            <input type="date" id="sleepDateInput" class="well-input" required>
+                        </div>
+                        <div>
+                            <label class="well-field-lbl" for="sleepBedInput">Bedtime</label>
+                            <input type="time" id="sleepBedInput" class="well-input" value="23:00" required>
+                        </div>
+                        <div>
+                            <label class="well-field-lbl" for="sleepWakeInput">Wake-up</label>
+                            <input type="time" id="sleepWakeInput" class="well-input" value="07:00" required>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn-rise-primary" style="width:100%;">Save Sleep</button>
+                        </div>
+                    </form>
+                    <div id="sleepHistoryList" class="well-history-list"></div>
+                </article>
+
+                <!-- Mood Check-in -->
+                <article class="well-card" id="mood">
+                    <div class="well-card-title">
+                        <span>Private Mood Check-in (Optional)</span>
+                    </div>
+                    <div class="well-quick-row" id="moodButtonsRow">
+                        <button type="button" class="well-chip-btn" data-mood="Great">Great</button>
+                        <button type="button" class="well-chip-btn" data-mood="Calm">Calm</button>
+                        <button type="button" class="well-chip-btn" data-mood="Okay">Okay</button>
+                        <button type="button" class="well-chip-btn" data-mood="Tired">Tired</button>
+                        <button type="button" class="well-chip-btn" data-mood="Stressed">Stressed</button>
+                    </div>
+                    <form id="moodForm" style="display:flex;flex-direction:column;gap:8px;">
+                        <textarea id="moodNoteInput" class="well-textarea" rows="2" placeholder="Optional private reflection for today..."></textarea>
+                        <button type="submit" class="btn-rise-primary" style="align-self:flex-start;">Save Check-in</button>
+                    </form>
+                    <div id="moodHistoryList" class="well-history-list"></div>
+                </article>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="wellness.js"></script>
+    <script defer src="rise-ui.js"></script>
+</body>
+
+</html>
