@@ -14,8 +14,9 @@ service cloud.firestore {
     }
 
     // Subcollections under a user document
-    match /users/{userId}/{document=**} {
-      allow read:  if request.auth != null;
+    // Private wellness/productivity/preferences data in users/{userId}/private/* is strictly owner-only
+    match /users/{userId}/{subcol}/{document=**} {
+      allow read:  if request.auth != null && (subcol != 'private' || request.auth.uid == userId);
       allow write: if request.auth != null && request.auth.uid == userId;
     }
 

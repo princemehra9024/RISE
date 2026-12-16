@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Analytics &amp; Preferences — RISE</title>
+    <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
+    <meta name="description" content="RISE Unified Analytics — Real Academic, Productivity, and Private Wellness metrics without artificial statistics.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="analytics.css">
+    <link rel="stylesheet" href="footer.css">
+</head>
+
+<body>
+    <div id="dashboard" class="dash-wrap">
+        <div class="rise-sidebar-backdrop" id="riseSidebarBackdrop"></div>
+
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="index.html" class="sb-brand-link">
+                    <span class="sb-logo-mark"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    <div class="sb-brand-text">
+                        <div class="sb-brand-row"><span class="sb-rise">RISE</span></div>
+                        <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
+                    </div>
+                </a>
+                <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" aria-label="Toggle sidebar"></button>
+            </div>
+            <nav class="sidebar-nav"></nav>
+            <div class="sb-user-footer">
+                <a href="profile.html" class="sb-user-link">
+                    <div class="sb-user-avatar" id="sbUserAvatar">RS</div>
+                    <div class="sb-user-meta">
+                        <div class="sb-user-name" id="sbUserName">RISE Scholar</div>
+                        <div class="sb-user-role" id="sbUserRole">Campus Student</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <nav class="mobile-bottom-nav">
+            <a href="index.html"><span class="mob-icon"></span><span>Home</span></a>
+            <a href="academics.html"><span class="mob-icon"></span><span>Exams</span></a>
+            <a href="productivity.html"><span class="mob-icon"></span><span>Focus</span></a>
+            <a href="analytics.html" class="active"><span class="mob-icon"></span><span>Progress</span></a>
+            <a href="profile.html"><span class="mob-icon"></span><span>Profile</span></a>
+        </nav>
+
+        <main class="dash-main">
+            <div class="rise-topbar">
+                <div class="rise-topbar-left">
+                    <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu"></button>
+                    <a href="index.html" class="rise-topbar-mobile-logo" aria-label="RISE Home">
+                        <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    </a>
+                    <nav class="rise-breadcrumb" aria-label="Breadcrumb">
+                        <a href="index.html" class="rise-breadcrumb-brand">RISE</a>
+                        <span class="rise-breadcrumb-sep">/</span>
+                        <span class="rise-breadcrumb-current">Unified Analytics &amp; Preferences</span>
+                    </nav>
+                </div>
+
+                <div class="rise-search-wrap">
+                    <span class="rise-search-icon"></span>
+                    <input type="search" id="riseSearchInput" class="rise-search-input" placeholder="Search modules, papers, planner, wellness..." autocomplete="off">
+                    <div id="riseSearchResults" class="rise-search-results"></div>
+                </div>
+
+                <div class="rise-topbar-right">
+                    <button type="button" class="rise-avatar-btn" id="riseUserMenuBtn" aria-label="Student menu">
+                        <span class="rise-avatar-circle" id="topbarUserAvatar">RS</span>
+                        <span class="rise-avatar-name" id="topbarUserName">Student</span>
+                    </button>
+                    <div id="riseUserMenu" class="rise-dropdown">
+                        <div class="rise-dropdown-header"><span class="rise-dropdown-title">Student Account</span></div>
+                        <a href="profile.html" class="rise-dropdown-link">Profile &amp; Achievements</a>
+                        <a href="study.html" class="rise-dropdown-link">Study Hub</a>
+                        <a href="index.html" class="rise-dropdown-link">Campus Home</a>
+                    </div>
+                </div>
+            </div>
+
+            <header class="dash-hero">
+                <div class="hero-left">
+                    <div class="hero-eyebrow">My Progress</div>
+                    <h1 class="hero-title">Unified <span class="hero-name">Analytics</span></h1>
+                    <p class="hero-script">Real insights built strictly from your logged progress.</p>
+                    <p class="hero-sub">Review academic completion, focus hours, task consistency, and private wellness logs side by side — with empty states whenever no history exists yet.</p>
+                </div>
+            </header>
+
+            <div class="ana-bar">
+                <div class="ana-tabs" role="tablist">
+                    <button type="button" class="ana-tab active" data-tab="overall">Overall Progress</button>
+                    <button type="button" class="ana-tab" data-tab="academic">Academic</button>
+                    <button type="button" class="ana-tab" data-tab="productivity">Productivity</button>
+                    <button type="button" class="ana-tab" data-tab="wellness">Wellness (Private)</button>
+                </div>
+                <div class="ana-range">
+                    <button type="button" class="ana-range-btn active" data-days="7">Weekly (7d)</button>
+                    <button type="button" class="ana-range-btn" data-days="30">Monthly (30d)</button>
+                </div>
+            </div>
+
+            <section class="ana-kpi-grid" id="anaKpiGrid"></section>
+            <section class="ana-charts-grid" id="anaChartsGrid"></section>
+
+            <!-- Personalization & Notification Preferences -->
+            <section class="ana-card" id="preferences">
+                <div class="ana-card-title">
+                    <span>Student Targets &amp; Notification Preferences</span>
+                    <span id="prefsSavedMsg" style="font-size:0.78rem;color:var(--deep-green);font-weight:700;"></span>
+                </div>
+                <form id="prefsForm">
+                    <div class="ana-prefs-grid">
+                        <div class="ana-field">
+                            <label for="prefStudyTarget">Daily Study Target (mins)</label>
+                            <input type="number" id="prefStudyTarget" class="ana-input" min="15" max="600" value="120">
+                        </div>
+                        <div class="ana-field">
+                            <label for="prefStudyStart">Preferred Study Start</label>
+                            <input type="time" id="prefStudyStart" class="ana-input" value="18:00">
+                        </div>
+                        <div class="ana-field">
+                            <label for="prefStudyEnd">Preferred Study End</label>
+                            <input type="time" id="prefStudyEnd" class="ana-input" value="22:00">
+                        </div>
+                        <div class="ana-field">
+                            <label for="prefWaterMl">Daily Hydration Target (ml)</label>
+                            <input type="number" id="prefWaterMl" class="ana-input" min="500" max="6000" step="100" value="2500">
+                        </div>
+                        <div class="ana-field">
+                            <label for="prefActivityMins">Daily Activity Target (mins)</label>
+                            <input type="number" id="prefActivityMins" class="ana-input" min="5" max="240" value="30">
+                        </div>
+                        <div class="ana-field">
+                            <label for="prefSleepHrs">Daily Sleep Target (hrs)</label>
+                            <input type="number" id="prefSleepHrs" class="ana-input" min="4" max="12" step="0.5" value="8">
+                        </div>
+                    </div>
+
+                    <div class="ana-notif-checks">
+                        <label class="ana-check-lbl"><input type="checkbox" id="notifAssignments" checked> Assignment Deadline Reminders</label>
+                        <label class="ana-check-lbl"><input type="checkbox" id="notifExams" checked> Exam Reminders</label>
+                        <label class="ana-check-lbl"><input type="checkbox" id="notifHydration"> Optional Hydration Reminder</label>
+                        <label class="ana-check-lbl"><input type="checkbox" id="notifBedtime"> Optional Bedtime Reminder</label>
+                        <label class="ana-check-lbl"><input type="checkbox" id="notifBrowserPush"> Allow Browser Push Notifications</label>
+                    </div>
+
+                    <button type="submit" class="btn-rise-primary">Save Personalization Settings</button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="analytics.js"></script>
+    <script defer src="rise-ui.js"></script>
+</body>
+
+</html>

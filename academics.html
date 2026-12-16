@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignments &amp; Exam Prep — RISE</title>
+    <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
+    <meta name="description" content="Manage university assignments, deadlines, exam dates, and syllabus revision checklists in RISE.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="academics.css">
+    <link rel="stylesheet" href="footer.css">
+</head>
+
+<body>
+    <div id="dashboard" class="dash-wrap">
+        <div class="rise-sidebar-backdrop" id="riseSidebarBackdrop"></div>
+
+        <!-- Unified Sidebar (populated dynamically by rise-ui.js) -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="index.html" class="sb-brand-link">
+                    <span class="sb-logo-mark"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    <div class="sb-brand-text">
+                        <div class="sb-brand-row"><span class="sb-rise">RISE</span></div>
+                        <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
+                    </div>
+                </a>
+                <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" aria-label="Toggle sidebar"></button>
+            </div>
+            <nav class="sidebar-nav"></nav>
+            <div class="sb-user-footer">
+                <a href="profile.html" class="sb-user-link">
+                    <div class="sb-user-avatar" id="sbUserAvatar">RS</div>
+                    <div class="sb-user-meta">
+                        <div class="sb-user-name" id="sbUserName">RISE Scholar</div>
+                        <div class="sb-user-role" id="sbUserRole">Campus Student</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <nav class="mobile-bottom-nav">
+            <a href="index.html"><span class="mob-icon"></span><span>Home</span></a>
+            <a href="study.html"><span class="mob-icon"></span><span>Study</span></a>
+            <a href="academics.html" class="active"><span class="mob-icon"></span><span>Exams</span></a>
+            <a href="productivity.html"><span class="mob-icon"></span><span>Focus</span></a>
+            <a href="profile.html"><span class="mob-icon"></span><span>Profile</span></a>
+        </nav>
+
+        <main class="dash-main">
+            <div class="rise-topbar">
+                <div class="rise-topbar-left">
+                    <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu"></button>
+                    <a href="index.html" class="rise-topbar-mobile-logo" aria-label="RISE Home">
+                        <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    </a>
+                    <nav class="rise-breadcrumb" aria-label="Breadcrumb">
+                        <a href="index.html" class="rise-breadcrumb-brand">RISE</a>
+                        <span class="rise-breadcrumb-sep">/</span>
+                        <span class="rise-breadcrumb-current">Assignments &amp; Exam Prep</span>
+                    </nav>
+                </div>
+
+                <div class="rise-search-wrap">
+                    <span class="rise-search-icon"></span>
+                    <input type="search" id="riseSearchInput" class="rise-search-input" placeholder="Search modules, papers, planner, wellness..." autocomplete="off">
+                    <div id="riseSearchResults" class="rise-search-results"></div>
+                </div>
+
+                <div class="rise-topbar-right">
+                    <button type="button" class="rise-avatar-btn" id="riseUserMenuBtn" aria-label="Student menu">
+                        <span class="rise-avatar-circle" id="topbarUserAvatar">RS</span>
+                        <span class="rise-avatar-name" id="topbarUserName">Student</span>
+                    </button>
+                    <div id="riseUserMenu" class="rise-dropdown">
+                        <div class="rise-dropdown-header"><span class="rise-dropdown-title">Student Account</span></div>
+                        <a href="profile.html" class="rise-dropdown-link">My Profile</a>
+                        <a href="study.html" class="rise-dropdown-link">Study Hub</a>
+                        <a href="index.html" class="rise-dropdown-link">Campus Dashboard</a>
+                    </div>
+                </div>
+            </div>
+
+            <header class="dash-hero">
+                <div class="hero-left">
+                    <div class="hero-eyebrow">My Academics</div>
+                    <h1 class="hero-title">Assignments &amp; <span class="hero-name">Exam Prep</span></h1>
+                    <p class="hero-script">Review, Improve, Study, Excel.</p>
+                    <p class="hero-sub">Track coursework deadlines, inspect live subject-wise syllabus readiness, and organize exam revision checklists connected to your old papers archive.</p>
+                </div>
+                <div class="hero-right">
+                    <div class="hero-progress-card">
+                        <div class="hero-progress-header">
+                            <span class="hero-progress-eyebrow">Readiness Summary</span>
+                        </div>
+                        <div class="hero-progress-stats" style="padding-top:6px;">
+                            <div class="hp-stat">
+                                <span class="hp-stat-val" id="acadPendingCount">0</span>
+                                <span class="hp-stat-lbl">Open Tasks</span>
+                            </div>
+                            <div class="hp-stat-divider"></div>
+                            <div class="hp-stat">
+                                <span class="hp-stat-val" id="acadExamsCount">0</span>
+                                <span class="hp-stat-lbl">Exams Tracked</span>
+                            </div>
+                            <div class="hp-stat-divider"></div>
+                            <div class="hp-stat">
+                                <span class="hp-stat-val" id="acadReadinessPct">0%</span>
+                                <span class="hp-stat-lbl">Syllabus Ready</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="acad-tabs" role="tablist">
+                <button type="button" class="acad-tab active" data-pane="assignmentsPane" id="tabAssignments">Assignments Manager</button>
+                <button type="button" class="acad-tab" data-pane="examsPane" id="tabExams">Exam Preparation Workspace</button>
+            </div>
+
+            <!-- PANE 1: ASSIGNMENTS MANAGER -->
+            <section id="assignmentsPane" class="acad-layout">
+                <div class="acad-card">
+                    <h2 class="acad-card-title">
+                        <span id="assignFormHeading">New Assignment</span>
+                        <button type="button" id="assignResetBtn" class="acad-btn-sm" style="display:none;">Cancel Edit</button>
+                    </h2>
+                    <form id="assignmentForm" class="acad-form">
+                        <input type="hidden" id="assignEditId" value="">
+                        <div class="acad-field">
+                            <label for="assignTitle">Title</label>
+                            <input type="text" id="assignTitle" class="acad-input" placeholder="e.g., DBMS Normalization Report" required>
+                        </div>
+                        <div class="acad-field">
+                            <label for="assignSubject">Subject</label>
+                            <select id="assignSubject" class="acad-select" required></select>
+                        </div>
+                        <div class="acad-row-2">
+                            <div class="acad-field">
+                                <label for="assignDueDate">Due Date</label>
+                                <input type="date" id="assignDueDate" class="acad-input" required>
+                            </div>
+                            <div class="acad-field">
+                                <label for="assignPriority">Priority</label>
+                                <select id="assignPriority" class="acad-select">
+                                    <option value="High">High</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="acad-field">
+                            <label for="assignStatus">Status</label>
+                            <select id="assignStatus" class="acad-select">
+                                <option value="Not Started">Not Started</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Submitted">Submitted</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                        <div class="acad-field">
+                            <label for="assignDesc">Notes / Description</label>
+                            <textarea id="assignDesc" class="acad-textarea" rows="3" placeholder="Submission format, rubric notes, or reference link..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-rise-primary" id="assignSaveBtn">Save Assignment</button>
+                    </form>
+                </div>
+
+                <div class="acad-card">
+                    <div class="acad-toolbar">
+                        <div class="acad-filter-pills" id="assignFilterPills">
+                            <button type="button" class="acad-pill active" data-filter="All">All</button>
+                            <button type="button" class="acad-pill" data-filter="Not Started">Not Started</button>
+                            <button type="button" class="acad-pill" data-filter="In Progress">In Progress</button>
+                            <button type="button" class="acad-pill" data-filter="Submitted">Submitted</button>
+                            <button type="button" class="acad-pill" data-filter="Completed">Completed</button>
+                        </div>
+                        <input type="search" id="assignSearchInput" class="acad-input" style="max-width:220px;" placeholder="Filter assignments...">
+                    </div>
+                    <div id="assignmentsList" class="acad-list">
+                        <div class="acad-empty">Loading assignments...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANE 2: EXAM PREPARATION WORKSPACE -->
+            <section id="examsPane" class="acad-layout" style="display:none;">
+                <div class="acad-card">
+                    <h2 class="acad-card-title">Add Upcoming Exam</h2>
+                    <form id="examForm" class="acad-form">
+                        <div class="acad-field">
+                            <label for="examSubject">Subject</label>
+                            <select id="examSubject" class="acad-select" required></select>
+                        </div>
+                        <div class="acad-field">
+                            <label for="examTitle">Exam Title</label>
+                            <input type="text" id="examTitle" class="acad-input" placeholder="e.g., End-Semester Theory" required>
+                        </div>
+                        <div class="acad-field">
+                            <label for="examDate">Exam Date</label>
+                            <input type="date" id="examDate" class="acad-input" required>
+                        </div>
+                        <div class="acad-field">
+                            <label for="examImportantTopics">Important Topics (comma-separated)</label>
+                            <textarea id="examImportantTopics" class="acad-textarea" rows="2" placeholder="e.g., B+ Trees, Normalization, Transactions"></textarea>
+                        </div>
+                        <button type="submit" class="btn-rise-primary">Add Exam Plan</button>
+                    </form>
+                </div>
+
+                <div class="acad-card">
+                    <div class="acad-card-title">
+                        <span>Subject Readiness &amp; Revision Checklists</span>
+                        <a href="old-papers.html" class="acad-btn-sm" style="text-decoration:none;">Browse Old Papers →</a>
+                    </div>
+                    <div id="examsList" class="acad-list">
+                        <div class="acad-empty">Loading exam preparation plans...</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="academics.js"></script>
+    <script defer src="rise-ui.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity &amp; Smart Planner — RISE</title>
+    <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
+    <meta name="description" content="RISE Productivity Hub — Focus Timer, Task Manager, Rule-Based Smart Scheduler, and Study Goals.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="productivity.css">
+    <link rel="stylesheet" href="footer.css">
+</head>
+
+<body>
+    <div id="dashboard" class="dash-wrap">
+        <div class="rise-sidebar-backdrop" id="riseSidebarBackdrop"></div>
+
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="index.html" class="sb-brand-link">
+                    <span class="sb-logo-mark"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    <div class="sb-brand-text">
+                        <div class="sb-brand-row"><span class="sb-rise">RISE</span></div>
+                        <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
+                    </div>
+                </a>
+                <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" aria-label="Toggle sidebar"></button>
+            </div>
+            <nav class="sidebar-nav"></nav>
+            <div class="sb-user-footer">
+                <a href="profile.html" class="sb-user-link">
+                    <div class="sb-user-avatar" id="sbUserAvatar">RS</div>
+                    <div class="sb-user-meta">
+                        <div class="sb-user-name" id="sbUserName">RISE Scholar</div>
+                        <div class="sb-user-role" id="sbUserRole">Campus Student</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <nav class="mobile-bottom-nav">
+            <a href="index.html"><span class="mob-icon"></span><span>Home</span></a>
+            <a href="study.html"><span class="mob-icon"></span><span>Study</span></a>
+            <a href="productivity.html" class="active"><span class="mob-icon"></span><span>Focus</span></a>
+            <a href="wellness.html"><span class="mob-icon"></span><span>Wellness</span></a>
+            <a href="profile.html"><span class="mob-icon"></span><span>Profile</span></a>
+        </nav>
+
+        <main class="dash-main">
+            <div class="rise-topbar">
+                <div class="rise-topbar-left">
+                    <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu"></button>
+                    <a href="index.html" class="rise-topbar-mobile-logo" aria-label="RISE Home">
+                        <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    </a>
+                    <nav class="rise-breadcrumb" aria-label="Breadcrumb">
+                        <a href="index.html" class="rise-breadcrumb-brand">RISE</a>
+                        <span class="rise-breadcrumb-sep">/</span>
+                        <span class="rise-breadcrumb-current">Productivity &amp; Planner</span>
+                    </nav>
+                </div>
+
+                <div class="rise-search-wrap">
+                    <span class="rise-search-icon"></span>
+                    <input type="search" id="riseSearchInput" class="rise-search-input" placeholder="Search modules, papers, planner, wellness..." autocomplete="off">
+                    <div id="riseSearchResults" class="rise-search-results"></div>
+                </div>
+
+                <div class="rise-topbar-right">
+                    <button type="button" class="rise-avatar-btn" id="riseUserMenuBtn" aria-label="Student menu">
+                        <span class="rise-avatar-circle" id="topbarUserAvatar">RS</span>
+                        <span class="rise-avatar-name" id="topbarUserName">Student</span>
+                    </button>
+                    <div id="riseUserMenu" class="rise-dropdown">
+                        <div class="rise-dropdown-header"><span class="rise-dropdown-title">Student Account</span></div>
+                        <a href="profile.html" class="rise-dropdown-link">My Profile</a>
+                        <a href="work.html" class="rise-dropdown-link">Projects Board</a>
+                        <a href="analytics.html" class="rise-dropdown-link">Analytics</a>
+                    </div>
+                </div>
+            </div>
+
+            <header class="dash-hero">
+                <div class="hero-left">
+                    <div class="hero-eyebrow">My Productivity</div>
+                    <h1 class="hero-title">Focus, Plan &amp; <span class="hero-name">Achieve</span></h1>
+                    <p class="hero-script">Steady progress without burnout.</p>
+                    <p class="hero-sub">Run deep focus sessions tied to subjects, organize categorized tasks, generate non-overlapping study blocks around classes, and track daily study habits.</p>
+                </div>
+                <div class="hero-right">
+                    <div class="hero-progress-card">
+                        <div class="hero-progress-header">
+                            <span class="hero-progress-eyebrow">Today's Summary</span>
+                        </div>
+                        <div class="hero-progress-stats" style="padding-top:6px;">
+                            <div class="hp-stat">
+                                <span class="hp-stat-val" id="prodTodayFocusMins">0m</span>
+                                <span class="hp-stat-lbl">Focus Today</span>
+                            </div>
+                            <div class="hp-stat-divider"></div>
+                            <div class="hp-stat">
+                                <span class="hp-stat-val" id="prodDoneTasks">0</span>
+                                <span class="hp-stat-lbl">Tasks Done</span>
+                            </div>
+                            <div class="hp-stat-divider"></div>
+                            <div class="hp-stat">
+                                <span class="hp-stat-val" id="prodStreakVal">0d</span>
+                                <span class="hp-stat-lbl">Habit Streak</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="prod-tabs" role="tablist">
+                <button type="button" class="prod-tab active" data-pane="timerPane">Focus Timer</button>
+                <button type="button" class="prod-tab" data-pane="tasksPane">Task Manager</button>
+                <button type="button" class="prod-tab" data-pane="schedulerPane">Smart Scheduler</button>
+                <button type="button" class="prod-tab" data-pane="goalsPane">Goals &amp; Habits</button>
+            </div>
+
+            <!-- PANE 1: FOCUS TIMER -->
+            <section id="timerPane" class="prod-grid">
+                <div class="prod-card">
+                    <div class="prod-card-title">Focus Session Controls</div>
+                    <div class="timer-shell">
+                        <div class="timer-modes">
+                            <button type="button" class="timer-mode-btn active" data-mode="focus">Focus</button>
+                            <button type="button" class="timer-mode-btn" data-mode="short">Short Break</button>
+                            <button type="button" class="timer-mode-btn" data-mode="long">Long Break</button>
+                        </div>
+                        <div class="timer-clock" id="focusClock">25:00</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);" id="focusStatusLabel">Ready — completed sessions save automatically</div>
+                        <div class="timer-controls">
+                            <button type="button" class="btn-rise-primary" id="focusStartPauseBtn">Start Focus</button>
+                            <button type="button" class="btn-rise-secondary" id="focusResetBtn">Reset</button>
+                        </div>
+                    </div>
+                    <div class="prod-row-2">
+                        <div class="prod-field">
+                            <label for="focusDurationInput">Focus (mins)</label>
+                            <input type="number" id="focusDurationInput" class="prod-input" min="5" max="120" value="25">
+                        </div>
+                        <div class="prod-field">
+                            <label for="shortBreakInput">Short Break (mins)</label>
+                            <input type="number" id="shortBreakInput" class="prod-input" min="2" max="30" value="5">
+                        </div>
+                    </div>
+                    <div class="prod-field">
+                        <label for="focusSubjectSelect">Subject / Linked Task</label>
+                        <select id="focusSubjectSelect" class="prod-select"></select>
+                    </div>
+                </div>
+
+                <div class="prod-card">
+                    <div class="prod-card-title">
+                        <span>Completed Focus History</span>
+                        <span style="font-size:0.78rem;color:var(--text-muted);" id="focusWeeklyTotalLabel">This week: 0 mins</span>
+                    </div>
+                    <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;">Only finished focus sessions are recorded here; reset or abandoned timers are not counted.</p>
+                    <div id="focusHistoryList" class="prod-list">
+                        <div class="prod-empty">No completed sessions yet. Start your first focus block on the left.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANE 2: UNIFIED TASK MANAGER -->
+            <section id="tasksPane" class="prod-grid" style="display:none;">
+                <div class="prod-card">
+                    <div class="prod-card-title">
+                        <span id="taskFormTitle">Add Task</span>
+                        <button type="button" id="taskCancelEditBtn" class="prod-btn-sm" style="display:none;">Cancel</button>
+                    </div>
+                    <form id="prodTaskForm">
+                        <input type="hidden" id="taskEditId" value="">
+                        <div class="prod-field">
+                            <label for="prodTaskTitle">Task Title</label>
+                            <input type="text" id="prodTaskTitle" class="prod-input" placeholder="e.g., Solve 5 Binary Tree problems" required>
+                        </div>
+                        <div class="prod-row-2">
+                            <div class="prod-field">
+                                <label for="prodTaskCategory">Category</label>
+                                <select id="prodTaskCategory" class="prod-select">
+                                    <option value="Academic">Academic</option>
+                                    <option value="Revision">Revision</option>
+                                    <option value="Project">Project</option>
+                                    <option value="Personal">Personal</option>
+                                    <option value="Campus activity">Campus activity</option>
+                                </select>
+                            </div>
+                            <div class="prod-field">
+                                <label for="prodTaskPriority">Priority</label>
+                                <select id="prodTaskPriority" class="prod-select">
+                                    <option value="High">High</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="prod-row-2">
+                            <div class="prod-field">
+                                <label for="prodTaskDue">Deadline</label>
+                                <input type="date" id="prodTaskDue" class="prod-input">
+                            </div>
+                            <div class="prod-field">
+                                <label for="prodTaskSubject">Subject</label>
+                                <select id="prodTaskSubject" class="prod-select"></select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-rise-primary" style="width:100%;">Save Task</button>
+                    </form>
+                </div>
+
+                <div class="prod-card">
+                    <div class="prod-card-title" style="flex-wrap:wrap;">
+                        <span>Your Tasks</span>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <select id="prodTaskCatFilter" class="prod-select" style="width:auto;padding:6px 10px;font-size:0.78rem;">
+                                <option value="All">All Categories</option>
+                                <option value="Academic">Academic</option>
+                                <option value="Revision">Revision</option>
+                                <option value="Project">Project</option>
+                                <option value="Personal">Personal</option>
+                                <option value="Campus activity">Campus activity</option>
+                            </select>
+                            <button type="button" id="prodViewCalendarBtn" class="prod-btn-sm">Group by Date</button>
+                        </div>
+                    </div>
+                    <div class="prod-field">
+                        <input type="search" id="prodTaskSearch" class="prod-input" placeholder="Search tasks by title or subject...">
+                    </div>
+                    <div id="prodTasksList" class="prod-list"></div>
+                </div>
+            </section>
+
+            <!-- PANE 3: RULE-BASED SMART SCHEDULER -->
+            <section id="schedulerPane" class="prod-grid" style="display:none;">
+                <div class="prod-card">
+                    <div class="prod-card-title">Rule-Based Scheduler Inputs</div>
+                    <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:14px;">Automatically avoids overlapping your fixed classes on the selected day, adds breaks, and prioritizes urgent assignments &amp; exams.</p>
+                    <form id="schedForm">
+                        <div class="prod-field">
+                            <label for="schedDaySelect">Target Day</label>
+                            <select id="schedDaySelect" class="prod-select">
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Saturday">Saturday</option>
+                                <option value="Sunday">Sunday</option>
+                            </select>
+                        </div>
+                        <div class="prod-row-2">
+                            <div class="prod-field">
+                                <label for="schedStartWindow">Available From</label>
+                                <input type="time" id="schedStartWindow" class="prod-input" value="08:00">
+                            </div>
+                            <div class="prod-field">
+                                <label for="schedEndWindow">Available Until</label>
+                                <input type="time" id="schedEndWindow" class="prod-input" value="22:00">
+                            </div>
+                        </div>
+                        <div class="prod-row-2">
+                            <div class="prod-field">
+                                <label for="schedDailyHours">Study Goal (hrs)</label>
+                                <input type="number" id="schedDailyHours" class="prod-input" min="1" max="8" step="0.5" value="2">
+                            </div>
+                            <div class="prod-field">
+                                <label for="schedBreakMins">Break Length (mins)</label>
+                                <input type="number" id="schedBreakMins" class="prod-input" min="5" max="30" step="5" value="10">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-rise-primary" style="width:100%;">Generate Proposed Plan</button>
+                    </form>
+                </div>
+
+                <div class="prod-card">
+                    <div class="prod-card-title">
+                        <span>Proposed Study Schedule</span>
+                        <button type="button" id="schedConfirmSaveBtn" class="btn-rise-primary" style="display:none;padding:7px 14px;font-size:0.78rem;">Confirm &amp; Save Tasks</button>
+                    </div>
+                    <div id="schedProposalContainer" class="prod-list">
+                        <div class="prod-empty">Choose your available hours and click <strong>Generate Proposed Plan</strong> to preview conflict-free study blocks around your timetable.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANE 4: GOALS & HABITS -->
+            <section id="goalsPane" class="prod-grid" style="display:none;">
+                <div class="prod-card">
+                    <div class="prod-card-title">Add Goal or Daily Habit</div>
+                    <form id="goalForm" style="margin-bottom:20px;">
+                        <div class="prod-field">
+                            <label for="goalTitleInput">Study / Wellness Goal</label>
+                            <input type="text" id="goalTitleInput" class="prod-input" placeholder="e.g., Complete 3 syllabus topics" required>
+                        </div>
+                        <div class="prod-row-2">
+                            <div class="prod-field">
+                                <label for="goalTargetInput">Target Count</label>
+                                <input type="number" id="goalTargetInput" class="prod-input" min="1" max="100" value="3">
+                            </div>
+                            <div class="prod-field">
+                                <label for="goalPeriodInput">Cadence</label>
+                                <select id="goalPeriodInput" class="prod-select">
+                                    <option value="Daily">Daily</option>
+                                    <option value="Weekly" selected>Weekly</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-rise-primary" style="width:100%;">Add Goal</button>
+                    </form>
+
+                    <div class="prod-card-title" style="padding-top:14px;border-top:1px solid var(--border-subtle);">Add Daily Habit</div>
+                    <form id="habitForm" style="display:flex;gap:8px;">
+                        <input type="text" id="habitTitleInput" class="prod-input" placeholder="e.g., 20m Revision or Drink 2.5L" required>
+                        <button type="submit" class="btn-rise-primary" style="white-space:nowrap;">Add</button>
+                    </form>
+                </div>
+
+                <div class="prod-card">
+                    <div class="prod-card-title">Active Goals &amp; Habit Check-ins</div>
+                    <div id="goalsList" class="prod-list" style="margin-bottom:20px;"></div>
+                    <div class="prod-card-title" style="padding-top:14px;border-top:1px solid var(--border-subtle);">Today's Habits</div>
+                    <div id="habitsList" class="prod-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="productivity.js"></script>
+    <script defer src="rise-ui.js"></script>
+</body>
+
+</html>

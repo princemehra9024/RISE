@@ -8,10 +8,10 @@
     <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
     <meta name="description" content="Upload and manage your class timetable. Drag & drop your schedule, tag by semester, and view anytime.">
 
-    <!-- Official Typography -->
+    <!-- Official Typography: Manrope & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="base.css">
     <link rel="stylesheet" href="index.css">
@@ -173,9 +173,13 @@
 
             <!-- ===== TIMETABLE SECTION ===== -->
             <section class="dash-section tt-section">
-                <!-- Semester Filter Bar -->
+                <!-- Controls: View Switcher + Semester Filter -->
                 <div class="tt-filter-bar" id="filterBar">
-                    <span class="tt-filter-label">Filter by Semester</span>
+                    <div class="tt-view-tabs" role="tablist">
+                        <button type="button" class="tt-view-tab active" id="viewWeeklyBtn">Weekly View</button>
+                        <button type="button" class="tt-view-tab" id="viewDailyBtn">Daily Schedule</button>
+                    </div>
+                    <span class="tt-filter-label">Semester</span>
                     <select class="tt-filter-select" id="filterSemester">
                         <option value="">All Semesters</option>
                         <option value="1">Semester 1</option>
@@ -188,6 +192,75 @@
                         <option value="8">Semester 8</option>
                     </select>
                     <button class="tt-filter-clear" id="filterClearBtn">Clear Filter</button>
+                </div>
+
+                <div id="ttDayPillsRow" class="tt-day-pills" style="display:none;"></div>
+                <div id="ttConflictBanner" class="tt-alert-banner tt-alert-banner--warn"></div>
+                <div id="ttAiStatusBanner" class="tt-alert-banner tt-alert-banner--info"></div>
+
+                <!-- Manual Class Event Editor -->
+                <div class="tt-manual-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                        <h2 style="font-family:var(--font-display);font-size:1rem;font-weight:800;color:var(--text-main);" id="ttManualHeading">Add / Edit Weekly Class</h2>
+                        <button type="button" id="ttManualCancelBtn" class="tt-mini-btn" style="display:none;">Cancel Edit</button>
+                    </div>
+                    <form id="ttManualForm" class="tt-manual-grid">
+                        <input type="hidden" id="ttEditEventId" value="">
+                        <div>
+                            <label class="tt-field-lbl" for="ttDayInput">Day</label>
+                            <select id="ttDayInput" class="tt-select">
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Saturday">Saturday</option>
+                                <option value="Sunday">Sunday</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="tt-field-lbl" for="ttSubjectInput">Subject / Class</label>
+                            <input type="text" id="ttSubjectInput" class="tt-input" placeholder="e.g., DBMS Lecture" required>
+                        </div>
+                        <div>
+                            <label class="tt-field-lbl" for="ttStartInput">Start</label>
+                            <input type="time" id="ttStartInput" class="tt-input" required>
+                        </div>
+                        <div>
+                            <label class="tt-field-lbl" for="ttEndInput">End</label>
+                            <input type="time" id="ttEndInput" class="tt-input" required>
+                        </div>
+                        <div>
+                            <label class="tt-field-lbl" for="ttRoomInput">Room / Lab</label>
+                            <input type="text" id="ttRoomInput" class="tt-input" placeholder="Room 204">
+                        </div>
+                        <div>
+                            <label class="tt-field-lbl" for="ttSemInput">Sem</label>
+                            <select id="ttSemInput" class="tt-select">
+                                <option value="1">Sem 1</option>
+                                <option value="2">Sem 2</option>
+                                <option value="3">Sem 3</option>
+                                <option value="4">Sem 4</option>
+                                <option value="5">Sem 5</option>
+                                <option value="6">Sem 6</option>
+                                <option value="7">Sem 7</option>
+                                <option value="8">Sem 8</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="tt-field-lbl" for="ttColorInput">Color Tag</label>
+                            <select id="ttColorInput" class="tt-select">
+                                <option value="#344C3B">Deep Green</option>
+                                <option value="#78977B">Primary Sage</option>
+                                <option value="#4B6E94">Soft Blue</option>
+                                <option value="#735DA5">Soft Lavender</option>
+                                <option value="#B56E45">Warm Peach</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn-rise-primary" style="width:100%;">Save Class</button>
+                        </div>
+                    </form>
                 </div>
 
                 <!-- Upload Zone -->
@@ -227,7 +300,7 @@
                 <div class="tt-empty-state hidden" id="emptyState">
                     <span class="tt-empty-icon">📅</span>
                     <h3 class="tt-empty-title">No Timetables Yet</h3>
-                    <p class="tt-empty-sub">Enter your API key and upload an image above to extract your schedule.</p>
+                    <p class="tt-empty-sub">Add classes manually above or upload a timetable image for AI extraction.</p>
                 </div>
             </section>
         </main>
@@ -241,7 +314,7 @@
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
     </a>
 
-    <script src="timetable.js"></script>
+    <script type="module" src="timetable.js"></script>
     <script defer src="rise-ui.js"></script>
 </body>
 

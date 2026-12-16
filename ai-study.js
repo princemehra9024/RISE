@@ -1,16 +1,8 @@
-// ai-study.js — RISE AI Study Assistant (Google Gemini 2.5 Flash)
+// ai-study.js — Astra AI Study Assistant (Secure Server-Side Proxy + Authorized Context)
+import { auth } from './firebase-config.js';
+import { getAuthorizedAIContext } from './rise-data.js';
 
-// ========== CONFIG ==========
-const GEMINI_API_KEY = "AIzaSyCfET5hfJfJYMEWsJoQZ7uWpb_t245dylc";
-const GEMINI_MODEL  = "gemini-2.5-flash";
-const GEMINI_URL    = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse&key=${GEMINI_API_KEY}`;
-
-const SYSTEM_PROMPT = `You are Astra — a brilliant, friendly, and encouraging intelligent study companion for university students.
-- Give clear, well-structured answers using proper markdown (headings, bold, lists, code blocks).
-- For code: always specify the language after triple backticks (e.g. \`\`\`python).
-- For math: explain step by step.
-- Be concise but thorough. Use examples when helpful.
-- End with a key takeaway when appropriate.`;
+const AI_PROXY_ENDPOINT = "/api/gemini";
 
 // ========== STATE ==========
 let conversationHistory = []; // [{role:"user"|"assistant", content:"..."}]
@@ -294,7 +286,29 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const removeTyping = () => document.getElementById("typingDot")?.remove();
 
-    // ---- API call ----
+    // ---- API call (Server-Side Proxy via /api/gemini) ----
+    async function checkProxyAvailability() {
+        const banner = document.getElementById("aiSetupBanner");
+        try {
+            const r = await fetch(AI_PROXY_ENDPOINT, { method: "GET" });
+            if (r.status === 404) {
+                if (banner) {
+                    banner.innerHTML = '<strong>Serverless AI Setup Required:</strong> Running on a static preview server without serverless API routes. Deploy to Vercel with <code>GEMINI_API_KEY</code> set in environment variables to enable live Astra AI streaming.';
+                    banner.style.display = "block";
+                }
+                return;
+            }
+            const info = await r.json().catch(() => ({}));
+            if (!info.configured && banner) {
+                banner.innerHTML = '<strong>Astra AI Not Configured Yet:</strong> Set <code>GEMINI_API_KEY</code> on the server (Vercel Environment Variables) to activate live responses. No keys are stored in browser code.';
+                banner.style.display = "block";
+            }
+        } catch {
+            /* ignore network check error */
+        }
+    }
+    checkProxyAvailability();
+
     async function callGemini(messages) {
         abortCtrl = new AbortController();
         isStreaming = true;
@@ -304,20 +318,30 @@ document.addEventListener("DOMContentLoaded", () => {
         showTyping();
 
         try {
-            const res = await fetch(GEMINI_URL, {
+            const useCtx = document.getElementById("astraContextToggle")?.checked !== false;
+            const authContext = useCtx ? await getAuthorizedAIContext().catch(() => null) : null;
+            const token = auth.currentUser ? await auth.currentUser.getIdToken().catch(() => "") : "";
+
+            const res = await fetch(AI_PROXY_ENDPOINT, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {})
+                },
                 body: JSON.stringify({
-                    contents: toGemini(messages),
-                    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-                    generationConfig: { temperature: 0.7, maxOutputTokens: 8192, topP: 0.95 }
+                    mode: "chat",
+                    messages,
+                    context: authContext
                 }),
                 signal: abortCtrl.signal
             });
 
             if (!res.ok) {
                 const err = await res.json().catch(() => ({}));
-                throw new Error(err.error?.message || `HTTP ${res.status}`);
+                if (res.status === 503 || res.status === 404) {
+                    throw new Error(err.error || "Astra AI server proxy is not configured in this environment. Set GEMINI_API_KEY on Vercel (see docs/DEPLOYMENT.md).");
+                }
+                throw new Error(err.error || `HTTP ${res.status}`);
             }
 
             removeTyping();
