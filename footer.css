@@ -125,25 +125,28 @@ body.sidebar-collapsed .dash-footer {
 .rf-logo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 .rf-logo-rise {
   font-family: var(--font-display);
-  font-size: 1.65rem;
+  font-size: 1.6rem;
   font-weight: 800;
   color: var(--surface);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  line-height: 1;
 }
 .rf-logo-star {
-  color: var(--accent);
-  font-size: 1.1rem;
+  color: var(--brand-gold);
+  font-size: 1rem;
 }
 .rf-tagline {
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-size: 1.05rem;
-  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-gold);
   margin-bottom: 10px;
 }
 .rf-sub-desc {

@@ -196,6 +196,7 @@
   font-weight: 800;
   background: var(--accent);
   color: var(--primary);
+  white-space: nowrap;
 }
 
 /* ===== FEED HEADER & FILTER TABS ===== */
@@ -378,17 +379,25 @@
 }
 .image-preview-wrapper {
   position: relative;
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border);
-  max-height: 240px;
+  background: #EFE9DF;
+  padding: 8px;
+  max-height: 280px;
 }
 .image-preview-wrapper img {
   display: block;
-  max-height: 240px;
+  max-height: 264px;
+  max-width: 100%;
   width: auto;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
 }
 .remove-image-btn {
   position: absolute;
@@ -593,18 +602,27 @@
 }
 
 .post-image-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: 460px;
+  padding: 8px;
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border);
-  margin-bottom: 14px;
+  margin: 4px 0 16px;
   cursor: zoom-in;
-  background: var(--background);
+  background: #EFE9DF;
 }
 .post-image-container img {
-  width: 100%;
-  max-height: 360px;
-  object-fit: cover;
+  max-width: 100%;
+  max-height: 444px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
   display: block;
+  border-radius: 10px;
 }
 
 .post-actions {
@@ -860,7 +878,11 @@
 }
 .chat-msg-img {
   display: block;
-  max-width: 220px;
+  max-width: min(260px, 100%);
+  max-height: 260px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
   border-radius: 10px;
   margin-top: 6px;
   cursor: zoom-in;
@@ -1312,6 +1334,10 @@
 .image-lightbox-content img {
   max-width: 100%;
   max-height: 84vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
   border-radius: var(--radius-lg);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
 }
@@ -1359,5 +1385,12 @@
   }
   .chat-card {
     height: 520px;
+  }
+  .post-image-container {
+    max-height: 360px;
+    padding: 6px;
+  }
+  .post-image-container img {
+    max-height: 348px;
   }
 }
