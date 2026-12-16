@@ -420,6 +420,53 @@ button, input, select, textarea { font-family: var(--font-body); }
   color: var(--surface);
 }
 
+/* Compact Single-Line Sidebar Campus Hub Strip */
+.sb-campus-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 10px;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-decoration: none;
+  color: var(--surface);
+  transition: background 0.18s ease, border-color 0.18s ease;
+  flex-shrink: 0;
+}
+.sb-campus-card:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 201, 40, 0.4);
+}
+.sb-campus-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.sb-campus-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.sb-campus-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-campus-sub {
+  display: none;
+}
+
 /* Sidebar User Footer */
 .sb-user-footer {
   margin-top: 12px;
@@ -480,8 +527,13 @@ body.sidebar-collapsed .sb-brand-text,
 body.sidebar-collapsed .nav-section-title,
 body.sidebar-collapsed .sb-nav-item span:not(.sb-icon),
 body.sidebar-collapsed .sb-beta-pill,
+body.sidebar-collapsed .sb-campus-info,
 body.sidebar-collapsed .sb-user-meta {
   display: none;
+}
+body.sidebar-collapsed .sb-campus-card {
+  justify-content: center;
+  padding: 6px;
 }
 body.sidebar-collapsed .sidebar-brand {
   flex-direction: column;
