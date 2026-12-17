@@ -89,30 +89,43 @@
 
             <header class="dash-hero">
                 <div class="hero-left">
-                    <div class="hero-eyebrow">My Productivity</div>
+                    <div class="hero-eyebrow">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        <span>My Productivity</span>
+                    </div>
                     <h1 class="hero-title">Focus, Plan &amp; <span class="hero-name">Achieve</span></h1>
                     <p class="hero-script">Steady progress without burnout.</p>
                     <p class="hero-sub">Run deep focus sessions tied to subjects, organize categorized tasks, generate non-overlapping study blocks around classes, and track daily study habits.</p>
                 </div>
                 <div class="hero-right">
-                    <div class="hero-progress-card">
-                        <div class="hero-progress-header">
-                            <span class="hero-progress-eyebrow">Today's Summary</span>
+                    <div class="prod-summary-glass">
+                        <div class="prod-summary-header">
+                            <span class="prod-summary-eyebrow">Today's Summary</span>
+                            <span class="prod-summary-badge">Live</span>
                         </div>
-                        <div class="hero-progress-stats" style="padding-top:6px;">
-                            <div class="hp-stat">
-                                <span class="hp-stat-val" id="prodTodayFocusMins">0m</span>
-                                <span class="hp-stat-lbl">Focus Today</span>
+                        <div class="prod-summary-grid">
+                            <div class="prod-sum-stat">
+                                <span class="prod-sum-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </span>
+                                <span class="prod-sum-val" id="prodTodayFocusMins">0m</span>
+                                <span class="prod-sum-lbl">Focus Today</span>
                             </div>
-                            <div class="hp-stat-divider"></div>
-                            <div class="hp-stat">
-                                <span class="hp-stat-val" id="prodDoneTasks">0</span>
-                                <span class="hp-stat-lbl">Tasks Done</span>
+                            <div class="prod-sum-divider"></div>
+                            <div class="prod-sum-stat">
+                                <span class="prod-sum-icon prod-sum-icon--lime" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                                </span>
+                                <span class="prod-sum-val" id="prodDoneTasks">0</span>
+                                <span class="prod-sum-lbl">Tasks Done</span>
                             </div>
-                            <div class="hp-stat-divider"></div>
-                            <div class="hp-stat">
-                                <span class="hp-stat-val" id="prodStreakVal">0d</span>
-                                <span class="hp-stat-lbl">Habit Streak</span>
+                            <div class="prod-sum-divider"></div>
+                            <div class="prod-sum-stat">
+                                <span class="prod-sum-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/></svg>
+                                </span>
+                                <span class="prod-sum-val" id="prodStreakVal">0d</span>
+                                <span class="prod-sum-lbl">Habit Streak</span>
                             </div>
                         </div>
                     </div>
@@ -120,10 +133,22 @@
             </header>
 
             <div class="prod-tabs" role="tablist">
-                <button type="button" class="prod-tab active" data-pane="timerPane">Focus Timer</button>
-                <button type="button" class="prod-tab" data-pane="tasksPane">Task Manager</button>
-                <button type="button" class="prod-tab" data-pane="schedulerPane">Smart Scheduler</button>
-                <button type="button" class="prod-tab" data-pane="goalsPane">Goals &amp; Habits</button>
+                <button type="button" class="prod-tab active" data-pane="timerPane">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><line x1="10" y1="2" x2="14" y2="2"/></svg>
+                    <span>Focus Timer</span>
+                </button>
+                <button type="button" class="prod-tab" data-pane="tasksPane">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <span>Task Manager</span>
+                </button>
+                <button type="button" class="prod-tab" data-pane="schedulerPane">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>Smart Scheduler</span>
+                </button>
+                <button type="button" class="prod-tab" data-pane="goalsPane">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    <span>Goals &amp; Habits</span>
+                </button>
             </div>
 
             <!-- PANE 1: FOCUS TIMER -->
@@ -132,9 +157,18 @@
                     <div class="prod-card-title">Focus Session Controls</div>
                     <div class="timer-shell">
                         <div class="timer-modes">
-                            <button type="button" class="timer-mode-btn active" data-mode="focus">Focus</button>
-                            <button type="button" class="timer-mode-btn" data-mode="short">Short Break</button>
-                            <button type="button" class="timer-mode-btn" data-mode="long">Long Break</button>
+                            <button type="button" class="timer-mode-btn active" data-mode="focus">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                <span>Focus</span>
+                            </button>
+                            <button type="button" class="timer-mode-btn" data-mode="short">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+                                <span>Short Break</span>
+                            </button>
+                            <button type="button" class="timer-mode-btn" data-mode="long">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                                <span>Long Break</span>
+                            </button>
                         </div>
                         <div class="timer-clock" id="focusClock">25:00</div>
                         <div style="font-size:0.8rem;color:var(--text-muted);" id="focusStatusLabel">Ready — completed sessions save automatically</div>

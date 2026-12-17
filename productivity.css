@@ -1,33 +1,157 @@
 /* ==========================================================================
    PRODUCTIVITY.CSS — Unified Focus Timer, Task Manager, Smart Scheduler & Goals
-   Calm Academic SaaS Palette
+   Deep Emerald + Golden Yellow Brand Aesthetics
    ========================================================================== */
+
+/* Dark Emerald Glassmorphism Summary Card (Hero Right) */
+.prod-summary-glass {
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(145deg, rgba(6, 45, 39, 0.88) 0%, rgba(16, 27, 36, 0.86) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 201, 40, 0.34);
+  border-radius: var(--radius-xl);
+  padding: 20px 22px;
+  color: var(--surface);
+  box-shadow: 0 14px 34px rgba(6, 45, 39, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.25s var(--transition-smooth), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.prod-summary-glass:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 201, 40, 0.62);
+  box-shadow: 0 18px 40px rgba(6, 45, 39, 0.42), 0 0 0 1px rgba(255, 201, 40, 0.16);
+}
+
+.prod-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.prod-summary-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--soft-gold);
+}
+
+.prod-summary-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(198, 243, 107, 0.16);
+  color: #C6F36B;
+  border: 1px solid rgba(198, 243, 107, 0.32);
+}
+
+.prod-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr 1px 1fr;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.prod-sum-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  padding: 6px 2px;
+}
+
+.prod-sum-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(255, 201, 40, 0.15);
+  border: 1px solid rgba(255, 201, 40, 0.28);
+  color: var(--brand-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.prod-sum-icon--lime {
+  background: rgba(198, 243, 107, 0.15);
+  border-color: rgba(198, 243, 107, 0.3);
+  color: #C6F36B;
+}
+
+.prod-sum-val {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: var(--brand-gold);
+  line-height: 1.1;
+}
+
+.prod-sum-lbl {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: rgba(245, 240, 232, 0.82);
+  white-space: nowrap;
+}
+
+.prod-sum-divider {
+  width: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 4px 0;
+}
 
 .prod-tabs {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 5px;
+  gap: 8px;
+  padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
-  margin-bottom: 20px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 22px;
 }
 
 .prod-tab {
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.2s var(--transition-smooth);
+}
+
+.prod-tab:hover {
+  background: var(--light-mint);
+  color: var(--deep-green);
+}
+
+.prod-tab:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
 }
 
 .prod-tab.active {
-  background: var(--deep-green);
+  background: linear-gradient(135deg, var(--deep-green) 0%, #0C4037 100%);
   color: var(--surface);
+  box-shadow: 0 6px 16px rgba(6, 45, 39, 0.2);
+}
+
+.prod-tab.active svg {
+  color: var(--brand-gold);
 }
 
 .prod-grid {
@@ -113,19 +237,32 @@
 }
 
 .timer-mode-btn {
-  padding: 6px 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
   border-radius: var(--radius-pill);
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.timer-mode-btn:hover {
+  background: var(--light-mint);
+  color: var(--deep-green);
 }
 
 .timer-mode-btn.active {
   background: var(--deep-green);
-  color: var(--surface);
+  color: var(--soft-gold);
+}
+
+.timer-mode-btn.active svg {
+  color: var(--brand-gold);
 }
 
 .timer-clock {

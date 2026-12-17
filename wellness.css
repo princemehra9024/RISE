@@ -2,6 +2,58 @@
    WELLNESS.CSS — Private Student Basic Wellness Overview & Trackers
    ========================================================================== */
 
+.well-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 20px;
+}
+
+.well-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 17px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s var(--transition-smooth);
+}
+
+.well-tab:hover {
+  background: var(--light-mint);
+  color: var(--deep-green);
+}
+
+.well-tab:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
+}
+
+.well-tab.active {
+  background: linear-gradient(135deg, #062D27 0%, #0C4037 100%);
+  color: var(--surface);
+  box-shadow: 0 6px 16px rgba(6, 45, 39, 0.2);
+}
+
+.well-tab.active svg {
+  color: #FFC928;
+}
+
+.well-main-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
 .well-privacy-banner {
   background: var(--light-mint);
   border: 1px solid var(--soft-sage);
@@ -102,20 +154,22 @@
 }
 
 .well-chip-btn {
-  padding: 7px 12px;
-  border-radius: var(--radius-pill);
+  padding: 9px 15px;
+  border-radius: 12px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-main);
   color: var(--deep-green);
-  font-size: 0.8rem;
+  font-size: 0.83rem;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.18s ease;
 }
-.well-chip-btn:hover { background: var(--soft-sage); }
+.well-chip-btn:hover { background: var(--soft-sage); border-color: var(--primary-sage); transform: translateY(-1px); }
 .well-chip-btn.active {
   background: var(--deep-green);
-  color: var(--surface);
+  color: #FFE58A;
   border-color: var(--deep-green);
+  box-shadow: 0 4px 12px rgba(6, 45, 39, 0.18);
 }
 
 .well-form-row {

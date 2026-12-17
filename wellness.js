@@ -227,8 +227,36 @@ function setupControls() {
 
 let wellControlsBound = false;
 
+function setupWellnessTabs() {
+  const tabs = document.querySelectorAll('.well-tab[data-well-tab]');
+  const grid = document.getElementById('wellTrackersGrid');
+  const overviewSection = document.querySelector('.well-overview-grid');
+  const cards = ['hydration', 'activity', 'sleep', 'mood'];
+
+  const activate = (tabKey) => {
+    const valid = ['overview', ...cards].includes(tabKey) ? tabKey : 'overview';
+    tabs.forEach((btn) => btn.classList.toggle('active', btn.getAttribute('data-well-tab') === valid));
+    if (overviewSection) overviewSection.style.display = valid === 'overview' ? '' : '';
+    if (grid) grid.classList.toggle('is-single', valid !== 'overview');
+
+    cards.forEach((id) => {
+      const card = document.getElementById(id);
+      if (!card) return;
+      card.style.display = (valid === 'overview' || valid === id) ? '' : 'none';
+    });
+  };
+
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => activate(btn.getAttribute('data-well-tab')));
+  });
+
+  const hashKey = (window.location.hash || '').replace('#', '').toLowerCase();
+  activate(cards.includes(hashKey) ? hashKey : 'overview');
+}
+
 async function init() {
   if (!wellControlsBound) {
+    setupWellnessTabs();
     setupControls();
     wellControlsBound = true;
   }

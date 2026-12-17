@@ -347,28 +347,37 @@
 /* ===== COMMUNITY TWO-PART SWITCHER ===== */
 .community-main-tabs {
   display: inline-flex;
-  gap: 6px;
-  padding: 5px;
+  gap: 8px;
+  padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
+  border-radius: 16px;
   margin-bottom: 16px;
+  box-shadow: var(--shadow-xs);
 }
 .community-main-tab {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  border: none;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
   cursor: pointer;
+  transition: all 0.2s var(--transition-smooth);
 }
-.community-main-tab:hover { color: var(--deep-green); background: var(--bg-main); }
-.community-main-tab.active { background: var(--deep-green); color: var(--surface); font-weight: 700; }
+.community-main-tab:hover { color: var(--deep-green); background: var(--light-mint); }
+.community-main-tab.active {
+  background: linear-gradient(135deg, #062D27 0%, #0C4037 100%);
+  color: var(--surface);
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(6, 45, 39, 0.2);
+}
+.community-main-tab.active svg { color: #FFC928; }
 
 .chat-tab-badge {
   padding: 2px 8px;
@@ -406,19 +415,20 @@
   font-size: 0.7rem;
   font-weight: 700;
 }
-.feed-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.feed-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
 .feed-tab {
-  padding: 6px 13px;
-  border-radius: var(--radius-pill);
+  padding: 8px 15px;
+  border-radius: 11px;
   border: 1px solid var(--border-subtle);
   background: var(--surface);
   color: var(--text-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.81rem;
+  font-weight: 700;
   cursor: pointer;
+  transition: all 0.18s ease;
 }
-.feed-tab:hover { border-color: var(--primary-sage); color: var(--deep-green); }
-.feed-tab.active { background: var(--deep-green); color: var(--surface); border-color: var(--deep-green); }
+.feed-tab:hover { border-color: var(--deep-green); color: var(--deep-green); background: var(--light-mint); }
+.feed-tab.active { background: var(--deep-green); color: #FFE58A; border-color: var(--deep-green); }
 
 /* ===== CREATE POST COMPOSER CARD ===== */
 .create-post-card {

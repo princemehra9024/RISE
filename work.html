@@ -148,21 +148,32 @@
             </div>
 
             <!-- ===== HERO HEADER ===== -->
-            <header class="dash-hero">
+            <header class="dash-hero work-hero">
                 <div class="hero-left">
-                    <div class="hero-eyebrow">✦ 100X Productivity</div>
+                    <div class="hero-eyebrow">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span>100X Productivity</span>
+                    </div>
                     <h1 class="hero-title">Crush your <span class="hero-name">Tasks!</span></h1>
                     <p class="hero-script">Focus deep, ship faster.</p>
                     <p class="hero-sub">Organize your assignments, run deep-focus Pomodoro sprints, and build daily momentum.</p>
                 </div>
-                <div class="hero-right">
-                    <div class="hero-progress-card" style="display:flex;align-items:center;justify-content:center;padding:24px;">
-                        <svg width="104" height="104" viewBox="0 0 96 96" fill="none" aria-hidden="true">
-                            <circle cx="48" cy="48" r="34" stroke="#C6F36B" stroke-width="2.5" stroke-dasharray="6 4"/>
-                            <circle cx="48" cy="48" r="24" fill="#FFFFFF" fill-opacity="0.1" stroke="#F5DDAA" stroke-width="2"/>
-                            <polyline points="38 49 45 56 59 40" stroke="#C6F36B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </div>
+                <div class="hero-right work-hero-visual" aria-hidden="true">
+                    <div class="work-hero-glow"></div>
+                    <svg class="work-hero-svg" width="210" height="156" viewBox="0 0 210 156" fill="none">
+                        <circle cx="132" cy="78" r="62" stroke="#FFC928" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="6 6"/>
+                        <circle cx="132" cy="78" r="42" stroke="#C6F36B" stroke-opacity="0.26" stroke-width="1.5"/>
+                        <rect x="28" y="34" width="124" height="22" rx="11" fill="#062D27" fill-opacity="0.65" stroke="#FFC928" stroke-opacity="0.35"/>
+                        <circle cx="42" cy="45" r="5" fill="#FFC928"/>
+                        <rect x="55" y="42" width="76" height="6" rx="3" fill="#F5F0E8" fill-opacity="0.65"/>
+                        <rect x="46" y="68" width="134" height="24" rx="12" fill="#101B24" fill-opacity="0.7" stroke="#C6F36B" stroke-opacity="0.4"/>
+                        <path d="M58 80L61.5 83.5L68 77" stroke="#C6F36B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="77" y="77" width="84" height="6" rx="3" fill="#FFE58A" fill-opacity="0.8"/>
+                        <rect x="22" y="104" width="112" height="22" rx="11" fill="#062D27" fill-opacity="0.62" stroke="#F5F0E8" stroke-opacity="0.22"/>
+                        <circle cx="36" cy="115" r="4.5" fill="#C6F36B"/>
+                        <rect x="49" y="112" width="64" height="6" rx="3" fill="#F5F0E8" fill-opacity="0.5"/>
+                        <path d="M180 28L182.8 34.2L189 37L182.8 39.8L180 46L177.2 39.8L171 37L177.2 34.2L180 28Z" fill="#FFC928"/>
+                    </svg>
                 </div>
             </header>
 
@@ -174,22 +185,36 @@
                         <div class="pomodoro-header">
                             <h2>Study Focus Timer</h2>
                             <div class="pomodoro-modes">
-                                <button class="pomo-mode-btn active" id="modeFocus">Focus (25m)</button>
-                                <button class="pomo-mode-btn" id="modeBreak">Break (5m)</button>
+                                <button class="pomo-mode-btn active" id="modeFocus">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                    <span>Focus (25m)</span>
+                                </button>
+                                <button class="pomo-mode-btn" id="modeBreak">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+                                    <span>Break (5m)</span>
+                                </button>
                             </div>
                         </div>
                         <div class="pomodoro-display">
                             <span id="timeDisplay">25:00</span>
                         </div>
                         <div class="pomodoro-controls">
-                            <button id="pomoToggleBtn" class="pomo-control-btn primary">Start</button>
-                            <button id="pomoResetBtn" class="pomo-control-btn">Reset</button>
+                            <button id="pomoToggleBtn" class="pomo-control-btn primary">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                <span>Start</span>
+                            </button>
+                            <button id="pomoResetBtn" class="pomo-control-btn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                                <span>Reset</span>
+                            </button>
                         </div>
                     </div>
 
                     <!-- Daily Task Limit Reminder -->
                     <div id="dailyLimitBanner" class="limit-banner hidden">
-                        <span class="limit-icon">⚠️</span>
+                        <span class="limit-icon" style="display:inline-flex;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </span>
                         <span><strong>Heavy Load:</strong> You have more than 5 tasks pending today. Consider breaking them down or deferring some to avoid burnout!</span>
                     </div>
 
@@ -205,7 +230,10 @@
                                     <option value="Low">Low Priority</option>
                                 </select>
                             </div>
-                            <button type="submit" class="add-task-btn">Add Task ✦</button>
+                            <button type="submit" class="add-task-btn">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                <span>Add Task</span>
+                            </button>
                         </form>
                     </div>
 

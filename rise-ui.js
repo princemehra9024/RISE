@@ -7,8 +7,7 @@
       title: 'MY CAMPUS',
       items: [
         { label: 'Campus Dashboard', url: 'index.html', match: ['index.html', ''], icon: 'LayoutDashboard' },
-        { label: 'Community Feed', url: 'index.html#create-post', match: [], icon: 'Users' },
-        { label: 'Semester Chat', url: 'index.html#chat', match: [], icon: 'MessageSquare' },
+        { label: 'Community & Chat', url: 'index.html#create-post', match: [], icon: 'MessageSquare' },
         { label: 'Events & Quizzes', url: 'events.html', match: ['events.html'], icon: 'CalendarCheck' },
         { label: 'Leaderboard', url: 'leaderboard.html', match: ['leaderboard.html'], icon: 'Trophy' }
       ]
@@ -16,41 +15,31 @@
     {
       title: 'MY ACADEMICS',
       items: [
-        { label: 'Study Hub', url: 'study.html', match: ['study.html'], icon: 'GraduationCap' },
-        { label: 'Syllabus Tracker', url: 'topics.html', match: ['topics.html'], icon: 'BookOpen' },
+        { label: 'Study Hub & Syllabus', url: 'study.html', match: ['study.html', 'topics.html'], icon: 'GraduationCap' },
+        { label: 'Assignments & Exams', url: 'academics.html', match: ['academics.html'], icon: 'ClipboardCheck' },
         { label: 'Old Papers', url: 'old-papers.html', match: ['old-papers.html', 'upload-paper.html'], icon: 'Files' },
-        { label: 'Timetable', url: 'timetable.html', match: ['timetable.html'], icon: 'CalendarDays' },
-        { label: 'Assignments', url: 'academics.html#assignments', match: ['academics.html'], hashMatch: '#assignments', icon: 'ClipboardCheck' },
-        { label: 'Exam Preparation', url: 'academics.html#exams', match: ['academics.html'], hashMatch: '#exams', icon: 'Target' }
+        { label: 'Timetable', url: 'timetable.html', match: ['timetable.html'], icon: 'CalendarDays' }
       ]
     },
     {
       title: 'MY PRODUCTIVITY',
       items: [
         { label: 'Astra AI', url: 'ai-study.html', match: ['ai-study.html'], icon: 'Sparkles', badge: 'AI' },
-        { label: 'Smart Scheduler', url: 'productivity.html#scheduler', match: ['productivity.html'], hashMatch: '#scheduler', icon: 'CalendarDays' },
-        { label: 'Focus Timer', url: 'productivity.html#focus', match: ['productivity.html'], hashMatch: '#focus', icon: 'Timer' },
-        { label: 'Task Manager', url: 'productivity.html#tasks', match: ['productivity.html'], hashMatch: '#tasks', icon: 'ClipboardCheck' },
-        { label: 'Projects', url: 'work.html', match: ['work.html'], icon: 'FolderKanban' },
-        { label: 'Goals & Habits', url: 'productivity.html#goals', match: ['productivity.html'], hashMatch: '#goals', icon: 'Target' }
+        { label: 'Productivity & Planner', url: 'productivity.html', match: ['productivity.html'], icon: 'Timer' },
+        { label: 'Projects', url: 'work.html', match: ['work.html'], icon: 'FolderKanban' }
       ]
     },
     {
       title: 'MY WELLNESS',
       items: [
-        { label: 'Wellness Overview', url: 'wellness.html', match: ['wellness.html'], hashMatch: '', icon: 'HeartPulse' },
-        { label: 'Hydration Tracker', url: 'wellness.html#hydration', match: ['wellness.html'], hashMatch: '#hydration', icon: 'Droplets' },
-        { label: 'Activity Tracker', url: 'wellness.html#activity', match: ['wellness.html'], hashMatch: '#activity', icon: 'Dumbbell' },
-        { label: 'Sleep Tracker', url: 'wellness.html#sleep', match: ['wellness.html'], hashMatch: '#sleep', icon: 'Moon' },
-        { label: 'Mood Check-in', url: 'wellness.html#mood', match: ['wellness.html'], hashMatch: '#mood', icon: 'Smile' }
+        { label: 'My Wellness', url: 'wellness.html', match: ['wellness.html'], icon: 'HeartPulse' }
       ]
     },
     {
-      title: 'MY PROGRESS',
+      title: 'MY PROFILE',
       items: [
-        { label: 'Unified Analytics', url: 'analytics.html', match: ['analytics.html'], icon: 'ChartNoAxesCombined' },
-        { label: 'Badges & Profile', url: 'profile.html', match: ['profile.html', 'add-back-subject.html'], icon: 'CircleUserRound' },
-        { label: 'Preferences', url: 'analytics.html#settings', match: ['analytics.html'], hashMatch: '#settings', icon: 'Settings2' }
+        { label: 'Analytics & Preferences', url: 'analytics.html', match: ['analytics.html'], icon: 'ChartNoAxesCombined' },
+        { label: 'Badges & Profile', url: 'profile.html', match: ['profile.html', 'add-back-subject.html'], icon: 'CircleUserRound' }
       ]
     }
   ];
@@ -98,7 +87,7 @@
         }
         return `
           <a href="${item.url}" class="sb-nav-item ${isActive ? 'active' : ''}" data-nav-url="${item.url}">
-            <span class="sb-icon">${iconSvg(item.icon, 18)}</span>
+            <span class="sb-icon">${iconSvg(item.icon, 19)}</span>
             <span>${item.label}</span>
             ${item.badge ? `<span class="sb-beta-pill">${item.badge}</span>` : ''}
           </a>
@@ -200,7 +189,7 @@
         </div>
         <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between;">
           <a href="academics.html" class="rise-dropdown-link" style="padding:5px 8px; font-size:0.76rem;">Assignments &amp; Exams</a>
-          <a href="analytics.html#settings" class="rise-dropdown-link" style="padding:5px 8px; font-size:0.76rem; justify-content:flex-end;">Preferences</a>
+          <a href="analytics.html#preferences" class="rise-dropdown-link" style="padding:5px 8px; font-size:0.76rem; justify-content:flex-end;">Preferences</a>
         </div>
       `;
 

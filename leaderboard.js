@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Take top 50
             users = users.slice(0, 50);
 
-            renderLeaderboard(users);
+            renderLeaderboard(users, user.uid);
 
         } catch (error) {
             console.error("Error fetching leaderboard: ", error);
@@ -84,7 +84,21 @@ document.addEventListener('DOMContentLoaded', () => {
         return colors[(rank - 1) % colors.length];
     }
 
-    function renderLeaderboard(users) {
+    function getPodiumMedalSvg(rank) {
+        if (rank === 1) {
+            return `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5Zm0 2h14v2H5v-2Z"/></svg><span>1st Place</span>`;
+        }
+        if (rank === 2) {
+            return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="14" r="6"/><path d="M8.5 8.5 6 3h12l-2.5 5.5"/></svg><span>2nd Place</span>`;
+        }
+        return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="14" r="6"/><path d="M8.5 8.5 6 3h12l-2.5 5.5"/></svg><span>3rd Place</span>`;
+    }
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderLeaderboard(users, currentUid = null) {
         podiumContainer.innerHTML = '';
         leaderboardList.innerHTML = '';
 
@@ -93,15 +107,15 @@ document.addEventListener('DOMContentLoaded', () => {
             podiumContainer.innerHTML = `
                 <div style="text-align: center; padding: 40px; width: 100%;">
                     <div style="font-size: 3rem; margin-bottom: 16px;">🏆</div>
-                    <h3 style="color: #1C3D35; font-family: 'Playfair Display', serif; margin-bottom: 8px;">No Scores Yet!</h3>
-                    <p style="color: rgba(28,61,53,0.5); font-size: 0.95rem;">Be the first to participate in a quiz and claim the #1 spot!</p>
-                    <a href="events.html" style="display: inline-block; margin-top: 16px; padding: 12px 28px; background: #1C3D35; color: white; border-radius: 10px; text-decoration: none; font-weight: 700; transition: all 0.3s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 25px rgba(28,61,53,0.3)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">Take a Quiz ✦</a>
+                    <h3 style="color: #062D27; font-family: var(--font-display); margin-bottom: 8px;">No Scores Yet!</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Be the first to participate in a quiz and claim the #1 spot!</p>
+                    <a href="events.html" class="btn-rise-primary" style="margin-top: 16px;">Take a Quiz</a>
                 </div>
             `;
             return;
         }
 
-        // Podium (top 3)
+        // Podium (top 3: ordered visually via CSS for 2nd, 1st, 3rd on desktop)
         const podiumOrder = [
             { rank: 2, user: users[1] },
             { rank: 1, user: users[0] },
@@ -111,18 +125,21 @@ document.addEventListener('DOMContentLoaded', () => {
         podiumOrder.forEach(item => {
             if (!item.user) return;
             const initials = item.user.name.charAt(0).toUpperCase();
-            
+            const isMe = currentUid && item.user.id === currentUid;
+
             const html = `
                 <div class="podium-item rank-${item.rank}">
+                    <div class="podium-medal-ribbon">${getPodiumMedalSvg(item.rank)}</div>
                     <div class="podium-avatar-wrapper">
                         <div class="podium-avatar">${initials}</div>
                         <div class="diamond-badge">
                             <span>${item.rank}</span>
                         </div>
                     </div>
-                    <div class="podium-name">${item.user.name}</div>
+                    <div class="podium-name">${escapeHtml(item.user.name)}</div>
                     <div class="podium-points">${item.user.points} pts</div>
                     <div class="podium-played">${item.user.played} quiz${item.user.played !== 1 ? 'zes' : ''}</div>
+                    ${isMe ? '<span class="podium-you-tag">You</span>' : ''}
                 </div>
             `;
             podiumContainer.insertAdjacentHTML('beforeend', html);
@@ -130,22 +147,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // List (rank 4+)
         for (let i = 3; i < users.length; i++) {
-            const user = users[i];
-            const initials = user.name.charAt(0).toUpperCase();
+            const u = users[i];
+            const initials = u.name.charAt(0).toUpperCase();
             const rank = i + 1;
             const bg = getAvatarColor(rank);
-            
+            const isMe = currentUid && u.id === currentUid;
+
             const html = `
-                <div class="list-item" style="animation-delay: ${(i - 3) * 0.1}s">
-                    <div class="col-rank">${rank}</div>
+                <div class="list-item ${isMe ? 'is-current-user' : ''}" style="animation-delay: ${(i - 3) * 0.05}s">
+                    <div class="col-rank"><span class="rank-num-pill">#${rank}</span></div>
                     <div class="col-scholar">
                         <div class="list-avatar" style="background: ${bg}">${initials}</div>
                         <div class="scholar-details">
-                            <span class="scholar-name">${user.name}</span>
-                            <span class="scholar-quizzes">${user.played} quiz${user.played !== 1 ? 'zes' : ''} played</span>
+                            <div class="scholar-name-row">
+                                <span class="scholar-name">${escapeHtml(u.name)}</span>
+                                ${isMe ? '<span class="scholar-you-pill">You</span>' : ''}
+                            </div>
+                            <span class="scholar-quizzes">${u.played} quiz${u.played !== 1 ? 'zes' : ''} played</span>
                         </div>
                     </div>
-                    <div class="col-points">${user.points}</div>
+                    <div class="col-points">${u.points} pts</div>
                 </div>
             `;
             leaderboardList.insertAdjacentHTML('beforeend', html);

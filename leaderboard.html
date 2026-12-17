@@ -152,26 +152,42 @@
             <!-- ===== HERO ===== -->
             <header class="events-hero">
                 <div>
+                    <div class="lb-hero-eyebrow">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                        <span>Scholars Hall of Fame</span>
+                    </div>
                     <h1 class="events-title">Global <span class="hero-star">Leaderboard</span></h1>
-                    <p class="events-subtitle">The most dedicated scholars on RISE. Participate in campus events and quizzes to climb the ranks!</p>
+                    <p class="events-subtitle">The most dedicated scholars on RISE. Participate in campus events, quizzes, and academic milestones to climb the ranks.</p>
                 </div>
                 <div class="lb-hero-illus" aria-hidden="true">
-                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-                        <path d="M20 14H44V28C44 34.6274 38.6274 40 32 40C25.3726 40 20 34.6274 20 28V14Z" fill="#C6F36B" fill-opacity="0.25" stroke="#C6F36B" stroke-width="2.2"/>
-                        <path d="M20 18H13C13 24 15.5 28 20 28" stroke="#F5DDAA" stroke-width="2.2" stroke-linecap="round"/>
-                        <path d="M44 18H51C51 24 48.5 28 44 28" stroke="#F5DDAA" stroke-width="2.2" stroke-linecap="round"/>
-                        <line x1="32" y1="40" x2="32" y2="50" stroke="#F5DDAA" stroke-width="2.5"/>
-                        <rect x="22" y="50" width="20" height="5" rx="2.5" fill="#F5DDAA"/>
-                        <path d="M32 20L33.8 24.4L38.5 24.8L34.9 27.8L36 32.5L32 30L28 32.5L29.1 27.8L25.5 24.8L30.2 24.4L32 20Z" fill="#C6F36B"/>
+                    <svg width="108" height="108" viewBox="0 0 112 112" fill="none">
+                        <circle cx="56" cy="56" r="46" stroke="#FFC928" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="5 5"/>
+                        <path d="M36 28H76V50C76 61.0457 67.0457 70 56 70C44.9543 70 36 61.0457 36 50V28Z" fill="#FFC928" fill-opacity="0.18" stroke="#FFC928" stroke-width="2.5"/>
+                        <path d="M36 34H24C24 44 28.5 50 36 50" stroke="#FFE58A" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M76 34H88C88 44 83.5 50 76 50" stroke="#FFE58A" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="56" y1="70" x2="56" y2="85" stroke="#FFE58A" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="38" y="85" width="36" height="8" rx="4" fill="#FFC928"/>
+                        <path d="M56 38L59.1 45.2L66.8 45.9L61 51L62.8 58.6L56 54.5L49.2 58.6L51 51L45.2 45.9L52.9 45.2L56 38Z" fill="#FFC928"/>
+                        <circle cx="88" cy="22" r="3" fill="#C6F36B"/>
+                        <circle cx="24" cy="76" r="2.5" fill="#FFE58A"/>
                     </svg>
                 </div>
             </header>
 
             <!-- ===== TABS ===== -->
-            <div class="leaderboard-tabs">
-                <button class="lb-tab active">Weekly</button>
-                <button class="lb-tab">Monthly</button>
-                <button class="lb-tab">All Time</button>
+            <div class="leaderboard-tabs" role="tablist">
+                <button type="button" class="lb-tab active" data-period="weekly">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>Weekly</span>
+                </button>
+                <button type="button" class="lb-tab" data-period="monthly">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Monthly</span>
+                </button>
+                <button type="button" class="lb-tab" data-period="alltime">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                    <span>All Time</span>
+                </button>
             </div>
 
             <!-- ===== PODIUM ===== -->

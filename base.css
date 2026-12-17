@@ -5,36 +5,39 @@
    ========================================================================== */
 
 :root {
-  /* Core Minimal Academic SaaS Palette */
-  --bg-main: #F6F7F2;
+  /* Official RISE Design System Palette */
+  --bg-main: #F5F0E8;
   --surface: #FFFFFF;
   --primary-sage: #78977B;
-  --deep-green: #344C3B;
+  --deep-green: #062D27;
+  --midnight: #101B24;
   --soft-sage: #E8EFE5;
   --light-mint: #F0F5EC;
-  --text-main: #252C28;
-  --text-muted: #777F79;
-  --border-subtle: #E5EAE3;
+  --text-main: #142A25;
+  --text-muted: #718079;
+  --border-subtle: rgba(6, 45, 39, 0.11);
   --soft-blue: #E4EDF7;
   --soft-lavender: #EAE6F5;
   --warm-peach: #F7E9DC;
   --brand-gold: #FFC928;
+  --soft-gold: #FFE58A;
 
   /* Unified Semantic Aliases */
   --primary: var(--deep-green);
-  --secondary: #223428;
-  --accent: var(--primary-sage);
+  --secondary: var(--midnight);
+  --accent: var(--brand-gold);
+  --accent-lime: #C6F36B;
   --accent-soft: var(--soft-sage);
-  --accent-dark: #5D7D60;
+  --accent-dark: #4A6B53;
   --gold: var(--brand-gold);
   --gold-soft: rgba(255, 201, 40, 0.16);
   --background: var(--bg-main);
   --text-primary: var(--text-main);
   --text-secondary: var(--text-muted);
   --border: var(--border-subtle);
-  --border-strong: #CDD7CB;
-  --glass: rgba(255, 255, 255, 0.88);
-  --primary-mid: #476550;
+  --border-strong: rgba(6, 45, 39, 0.22);
+  --glass: rgba(255, 255, 255, 0.86);
+  --primary-mid: #0E4239;
   --surface-muted: var(--light-mint);
 
   /* Legacy Variable Compatibility (for existing JS modules) */
@@ -176,7 +179,7 @@ button, input, select, textarea { font-family: var(--font-body); }
 /* Deep Green Minimal Sidebar */
 .sidebar {
   width: var(--sidebar-width);
-  background: linear-gradient(180deg, #273A2D 0%, #1E2D23 100%);
+  background: linear-gradient(180deg, #062D27 0%, #101B24 100%);
   color: var(--surface);
   display: flex;
   flex-direction: column;
@@ -348,32 +351,32 @@ button, input, select, textarea { font-family: var(--font-body); }
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   flex: 1;
-  padding-top: 4px;
+  padding-top: 6px;
 }
 
 .nav-section-title {
-  font-size: 0.64rem;
-  font-weight: 700;
+  font-size: 0.65rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.11em;
-  color: rgba(232, 239, 229, 0.55);
-  padding: 12px 10px 4px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 229, 138, 0.56);
+  padding: 14px 12px 5px;
 }
 
 .sb-nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 10px;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
   text-decoration: none;
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(245, 240, 232, 0.82);
   position: relative;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: background 0.2s var(--transition-smooth), color 0.2s ease, transform 0.2s ease;
   border: 1px solid transparent;
   white-space: nowrap;
 }
@@ -381,26 +384,46 @@ button, input, select, textarea { font-family: var(--font-body); }
 .sb-nav-item:hover {
   background: rgba(255, 255, 255, 0.08);
   color: var(--surface);
+  transform: translateX(2px);
 }
 
 .sb-nav-item.active {
-  background: var(--soft-sage);
-  color: var(--deep-green);
+  background: linear-gradient(90deg, rgba(255, 201, 40, 0.18) 0%, rgba(255, 201, 40, 0.08) 100%);
+  color: var(--soft-gold);
+  border-color: rgba(255, 201, 40, 0.34);
   font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+.sb-nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--brand-gold);
 }
 
 .sb-nav-item .sb-icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  opacity: 0.9;
+  opacity: 0.92;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.sb-nav-item:hover .sb-icon {
+  opacity: 1;
+  color: var(--soft-gold);
 }
 
 .sb-nav-item.active .sb-icon {
-  color: var(--deep-green);
+  color: var(--brand-gold);
   opacity: 1;
 }
 
@@ -908,30 +931,73 @@ body.sidebar-collapsed .sb-collapse-btn svg { transform: rotate(180deg); }
   box-shadow: var(--shadow-subtle);
 }
 
-.rise-btn {
+.rise-btn,
+.btn-rise-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
+  min-height: 40px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text-main);
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.2s var(--transition-smooth);
 }
-.rise-btn:hover { border-color: var(--primary-sage); background: var(--light-mint); }
-
-.rise-btn-primary {
-  background: var(--deep-green);
-  color: var(--surface);
+.rise-btn:hover,
+.btn-rise-secondary:hover {
   border-color: var(--deep-green);
+  background: var(--light-mint);
+  color: var(--deep-green);
+  transform: translateY(-1px);
 }
-.rise-btn-primary:hover { background: #26392C; border-color: #26392C; color: var(--surface); }
+.rise-btn:focus-visible,
+.btn-rise-secondary:focus-visible,
+.btn-rise-primary:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
+}
+
+.rise-btn-primary,
+.btn-rise-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--deep-green);
+  background: linear-gradient(135deg, var(--deep-green) 0%, #0B4037 100%);
+  color: var(--surface);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(6, 45, 39, 0.16);
+  transition: all 0.2s var(--transition-smooth);
+}
+.rise-btn-primary:hover,
+.btn-rise-primary:hover {
+  background: linear-gradient(135deg, #0A3F36 0%, var(--midnight) 100%);
+  border-color: rgba(255, 201, 40, 0.55);
+  color: var(--soft-gold);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(6, 45, 39, 0.22);
+}
+.btn-rise-primary:disabled,
+.btn-rise-secondary:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
+}
 
 .rise-btn-soft {
   background: var(--soft-sage);

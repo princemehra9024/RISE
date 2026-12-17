@@ -176,8 +176,14 @@
                 <!-- Controls: View Switcher + Semester Filter -->
                 <div class="tt-filter-bar" id="filterBar">
                     <div class="tt-view-tabs" role="tablist">
-                        <button type="button" class="tt-view-tab active" id="viewWeeklyBtn">Weekly View</button>
-                        <button type="button" class="tt-view-tab" id="viewDailyBtn">Daily Schedule</button>
+                        <button type="button" class="tt-view-tab active" id="viewWeeklyBtn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="22"/></svg>
+                            <span>Weekly View</span>
+                        </button>
+                        <button type="button" class="tt-view-tab" id="viewDailyBtn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span>Daily Schedule</span>
+                        </button>
                     </div>
                     <span class="tt-filter-label">Semester</span>
                     <select class="tt-filter-select" id="filterSemester">

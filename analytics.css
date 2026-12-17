@@ -14,49 +14,83 @@
 .ana-tabs {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 5px;
+  gap: 8px;
+  padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
+  border-radius: 16px;
+  box-shadow: var(--shadow-xs);
 }
 
 .ana-tab {
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 17px;
+  border-radius: 12px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.2s var(--transition-smooth);
+}
+
+.ana-tab:hover {
+  background: var(--light-mint);
+  color: var(--deep-green);
+}
+
+.ana-tab:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
 }
 
 .ana-tab.active {
-  background: var(--deep-green);
+  background: linear-gradient(135deg, #062D27 0%, #0C4037 100%);
   color: var(--surface);
+  box-shadow: 0 6px 16px rgba(6, 45, 39, 0.2);
+}
+
+.ana-tab.active svg {
+  color: #FFC928;
 }
 
 .ana-range {
   display: inline-flex;
   gap: 6px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
 }
 
 .ana-range-btn {
-  padding: 7px 14px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.ana-range-btn:hover {
+  background: var(--light-mint);
+  color: var(--deep-green);
 }
 
 .ana-range-btn.active {
-  background: var(--soft-sage);
-  color: var(--deep-green);
-  border-color: var(--primary-sage);
+  background: rgba(255, 201, 40, 0.22);
+  color: #062D27;
+  border-color: rgba(255, 201, 40, 0.6);
 }
 
 .ana-kpi-grid {

@@ -297,6 +297,8 @@ function setupEvents() {
   if (window.location.hash === '#wellness') {
     activeTab = 'wellness';
     document.querySelectorAll('.ana-tab').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === 'wellness'));
+  } else if (window.location.hash === '#settings' || window.location.hash === '#preferences') {
+    setTimeout(() => document.getElementById('preferences')?.scrollIntoView({ behavior: 'smooth' }), 150);
   }
 
   document.querySelectorAll('.ana-range-btn').forEach((btn) => {

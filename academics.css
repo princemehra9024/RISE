@@ -5,32 +5,50 @@
 
 .acad-tabs {
   display: inline-flex;
-  gap: 6px;
-  padding: 5px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
-  margin-bottom: 20px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 22px;
 }
 
 .acad-tab {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 18px;
-  border-radius: var(--radius-pill);
-  border: none;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
+  font-family: var(--font-display);
   font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.2s var(--transition-smooth);
+}
+
+.acad-tab:hover {
+  background: var(--light-mint);
+  color: var(--deep-green);
+}
+
+.acad-tab:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
 }
 
 .acad-tab.active {
-  background: var(--deep-green);
+  background: linear-gradient(135deg, #062D27 0%, #0C4037 100%);
   color: var(--surface);
+  box-shadow: 0 6px 16px rgba(6, 45, 39, 0.2);
+}
+
+.acad-tab.active svg {
+  color: #FFC928;
 }
 
 .acad-layout {
@@ -120,19 +138,26 @@
 }
 
 .acad-pill {
-  padding: 6px 12px;
+  padding: 8px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   background: var(--bg-main);
   color: var(--text-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
+  transition: all 0.18s ease;
 }
-
+.acad-pill:hover {
+  background: var(--light-mint);
+  color: var(--deep-green);
+  border-color: var(--primary-sage);
+}
 .acad-pill.active {
   background: var(--deep-green);
-  color: var(--surface);
+  color: #FFE58A;
+  border-color: var(--deep-green);
+}
   border-color: var(--deep-green);
 }
 
