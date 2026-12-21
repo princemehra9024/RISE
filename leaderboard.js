@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        localStorage.setItem("rise_is_logged_in", "1");
         // User is logged in — fetch leaderboard
         try {
             const q = query(collection(db, "users"));

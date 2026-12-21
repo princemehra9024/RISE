@@ -121,8 +121,19 @@ firebaseLoginBtn.addEventListener("click", async () => {
     }
 });
 
+// Hydrate cached header name & course badge immediately to prevent text flicker
+try {
+    if (document.documentElement.classList.contains("rise-authed")) {
+        const cachedProf = JSON.parse(localStorage.getItem("rise_cached_profile") || "null");
+        if (cachedProf && typeof updateHeaderBadge === "function") updateHeaderBadge(cachedProf);
+    }
+} catch (e) {}
+
 if (signOutBtn) {
     signOutBtn.addEventListener("click", async () => {
+        localStorage.removeItem("rise_is_logged_in");
+        localStorage.removeItem("rise_cached_profile");
+        document.documentElement.classList.remove("rise-authed");
         await firebaseSignOut(auth);
     });
 }
@@ -147,11 +158,16 @@ onAuthStateChanged(auth, async (user) => {
         }
 
         if (!studentProfile) {
-            // First time user (or error): show profile setup
+            // First time user (or error): clear authed guard & show profile setup
+            localStorage.removeItem("rise_is_logged_in");
+            localStorage.removeItem("rise_cached_profile");
+            document.documentElement.classList.remove("rise-authed");
             dashboard.classList.add("hidden");
             profileSetupScreen.classList.remove("hidden");
         } else {
-            // Returning user: show dashboard
+            // Returning user: persist auth flag so future page switches never blink Login!
+            localStorage.setItem("rise_is_logged_in", "1");
+            try { localStorage.setItem("rise_cached_profile", JSON.stringify(studentProfile)); } catch (e) {}
             updateHeaderBadge(studentProfile);
 
             // Check if editing
@@ -185,7 +201,10 @@ onAuthStateChanged(auth, async (user) => {
             updateDashboard();
         }
     } else {
-        // Clear user state
+        // Clear auth guard & user state
+        localStorage.removeItem("rise_is_logged_in");
+        localStorage.removeItem("rise_cached_profile");
+        document.documentElement.classList.remove("rise-authed");
         currentUser = null;
         progressData = {};
         studentProfile = null;
@@ -225,6 +244,9 @@ profileSetupForm.addEventListener("submit", async (e) => {
     try {
         await saveStudentProfile(profile);
         studentProfile = profile;
+        localStorage.setItem("rise_is_logged_in", "1");
+        try { localStorage.setItem("rise_cached_profile", JSON.stringify(profile)); } catch (e) {}
+        document.documentElement.classList.add("rise-authed");
 
         updateHeaderBadge(profile);
 

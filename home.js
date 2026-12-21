@@ -1010,6 +1010,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 1. Auth State Observer
     onAuthStateChanged(auth, async (user) => {
+        if (user) { localStorage.setItem("rise_is_logged_in", "1"); }
         currentUser = user;
         await resolveStudentSemester(user);
         currentUser = user;

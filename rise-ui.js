@@ -9,6 +9,7 @@
         { label: 'Campus Dashboard', url: 'index.html', match: ['index.html', ''], icon: 'LayoutDashboard' },
         { label: 'Community & Chat', url: 'index.html#create-post', match: [], icon: 'MessageSquare' },
         { label: 'Events & Quizzes', url: 'events.html', match: ['events.html'], icon: 'CalendarCheck' },
+        { label: 'Lab Practicals', url: 'labs.html', match: ['labs.html'], icon: 'FlaskConical', badge: 'New' },
         { label: 'Leaderboard', url: 'leaderboard.html', match: ['leaderboard.html'], icon: 'Trophy' }
       ]
     },
@@ -58,6 +59,7 @@
     { title: 'Wellness Overview', sub: 'Hydration, activity, sleep & mood', url: 'wellness.html', keys: 'wellness water hydration activity sleep mood' },
     { title: 'Unified Analytics', sub: 'Academic, productivity & wellness', url: 'analytics.html', keys: 'analytics charts progress settings preferences' },
     { title: 'Events & Quizzes', sub: 'Campus quizzes & challenges', url: 'events.html', keys: 'events quizzes challenge badges' },
+    { title: 'Online Lab Practicals', sub: 'Create & solve coding labs', url: 'labs.html', keys: 'lab practicals coding open selective submit score' },
     { title: 'Leaderboard', sub: 'Top campus scholars', url: 'leaderboard.html', keys: 'leaderboard ranking points' },
     { title: 'Profile & Badges', sub: 'Identity, backlogs & achievements', url: 'profile.html', keys: 'profile account badges report' },
     { title: 'Upload Question Paper', sub: 'Contribute & earn +10 pts', url: 'upload-paper.html', keys: 'upload contribute paper pdf' }

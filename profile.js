@@ -59,6 +59,8 @@ async function getAllUsersProgress(syl) {
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
+        localStorage.removeItem("rise_is_logged_in");
+        localStorage.removeItem("rise_cached_profile");
         profileLoading.classList.add("hidden");
         profileNotLoggedIn.classList.remove("hidden");
         return;
@@ -76,6 +78,8 @@ onAuthStateChanged(auth, async (user) => {
 
         const userData = docSnap.data();
         const profile = userData.profile;
+        localStorage.setItem("rise_is_logged_in", "1");
+        try { localStorage.setItem("rise_cached_profile", JSON.stringify(profile)); } catch (e) {}
         const progressData = userData.progress || {};
 
         // Resolve correct syllabus for this student's semester
@@ -369,6 +373,8 @@ onAuthStateChanged(auth, async (user) => {
 
         // -- Sign Out Button --
         document.getElementById("pfSignOutBtn").addEventListener("click", async () => {
+            localStorage.removeItem("rise_is_logged_in");
+            localStorage.removeItem("rise_cached_profile");
             await firebaseSignOut(auth);
             window.location.href = "study.html";
         });

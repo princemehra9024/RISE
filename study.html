@@ -20,6 +20,13 @@
     <link rel="stylesheet" href="base.css">
     <link rel="stylesheet" href="index.css">
     <link rel="stylesheet" href="footer.css">
+    <script>
+        try {
+            if (localStorage.getItem("rise_is_logged_in") === "1" && !window.location.search.includes("edit=1")) {
+                document.documentElement.classList.add("rise-authed");
+            }
+        } catch (e) {}
+    </script>
 </head>
 
 <body>

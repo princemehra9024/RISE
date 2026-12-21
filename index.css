@@ -462,3 +462,16 @@
   .hero-actions { width: 100%; }
   .hero-btn { flex: 1; justify-content: center; }
 }
+
+/* ============================================================
+   ZERO-BLINK AUTH GUARD (PREVENT LOGIN SCREEN FLASH ON NAV)
+   ============================================================ */
+html.rise-authed #loginScreen {
+    display: none !important;
+}
+html.rise-authed #profileSetupScreen {
+    display: none !important;
+}
+html.rise-authed #dashboard {
+    display: flex !important;
+}

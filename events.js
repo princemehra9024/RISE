@@ -167,6 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     onAuthStateChanged(auth, (user) => {
+        if (user) { localStorage.setItem("rise_is_logged_in", "1"); }
         currentUser = user;
     });
 
