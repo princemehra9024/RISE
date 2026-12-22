@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RISE — Online Lab Practicals</title>
     <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
-    <meta name="description" content="Create and join 3 distinct lab practical formats: Live Web Studio, Coding & Test Cases, and Practical Report & Viva.">
+    <meta name="description" content="Create, upload, auto-detect, run and grade 3 online lab formats with CodeMirror, Pyodide & sql.js.">
 
     <!-- Official Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,6 +17,11 @@
     <link rel="stylesheet" href="base.css">
     <link rel="stylesheet" href="index.css">
     <link rel="stylesheet" href="events.css">
+
+    <!-- CodeMirror 5.65.16 (Line numbers, syntax colors, material-darker dark theme) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+
     <link rel="stylesheet" href="labs.css">
     <link rel="stylesheet" href="footer.css">
 </head>
@@ -72,8 +77,8 @@
 
         <!-- ===== MAIN CONTENT ===== -->
         <main class="dash-main events-main labs-main">
-            <!-- Topbar -->
-            <div class="rise-topbar">
+            <!-- Topbar (Sticky top:0 so scrolled content never overlaps/peeks above) -->
+            <div class="rise-topbar labs-topbar">
                 <div class="rise-topbar-left">
                     <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
@@ -99,6 +104,7 @@
                 </div>
 
                 <div class="rise-topbar-right">
+                    <button type="button" class="rise-icon-btn lab-theme-toggle" id="btnThemeToggle" title="Toggle Dark / Light Mode" aria-label="Toggle Dark Mode">🌙</button>
                     <button type="button" class="rise-avatar-btn" id="riseUserMenuBtn" aria-label="Student menu">
                         <span class="rise-avatar-circle" id="topbarUserAvatar">RS</span>
                         <span class="rise-avatar-name" id="topbarUserName">Student</span>
@@ -112,27 +118,46 @@
                 </div>
             </div>
 
-            <!-- ===== LABS HERO ===== -->
+            <!-- ===== LABS HERO WITH 4 LIVE STATS ===== -->
             <header class="events-hero labs-hero">
-                <div class="events-hero-content">
-                    <div class="events-hero-tag">✦ Creator-to-Peer Online Lab Platform</div>
-                    <h1 class="events-title">Online Lab <span class="hero-star">Practicals</span></h1>
-                    <p class="events-subtitle">Choose from <strong>3 distinct lab formats</strong> — publish open or selective practicals for classmates, solve &amp; submit online, approve requests, grade work &amp; award medals.</p>
-                    <div class="labs-hero-actions">
-                        <button type="button" class="lab-hero-primary-btn" id="btnHeroCreateLab">
-                            <span>+ Create Lab Practical</span>
-                        </button>
-                        <a href="events.html" class="lab-hero-ghost-btn">← Back to Events &amp; Quizzes</a>
+                <div class="labs-hero-top">
+                    <div class="events-hero-content">
+                        <div class="events-hero-tag">✦ Smart Upload · 3 Coding &amp; Viva Formats · Peer Grading</div>
+                        <h1 class="events-title">Online Lab <span class="hero-star">Practicals</span></h1>
+                        <p class="events-subtitle">Upload a PDF/DOCX/code/zip practical to auto-build your lab, solve Python (Pyodide), SQL (sql.js) &amp; Web labs live in browser, and earn verified podium medals.</p>
+                        <div class="labs-hero-actions">
+                            <button type="button" class="lab-hero-primary-btn" id="btnHeroCreateLab">
+                                <span>+ Create Lab Practical</span>
+                            </button>
+                            <button type="button" class="lab-hero-gold-btn" id="btnHeroJumpUpload">
+                                <span>⬆ Upload Lab File</span>
+                            </button>
+                            <a href="events.html" class="lab-hero-ghost-btn">← Events &amp; Quizzes</a>
+                        </div>
                     </div>
-                </div>
-                <div class="events-hero-illus" aria-hidden="true">
-                    <svg width="76" height="76" viewBox="0 0 64 64" fill="none">
-                        <rect x="6" y="10" width="52" height="36" rx="8" fill="#FFFFFF" fill-opacity="0.14" stroke="#C6F36B" stroke-width="2"/>
-                        <path d="M21 24L15 29L21 34" stroke="#C6F36B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M43 24L49 29L43 34" stroke="#C6F36B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M35 21L29 37" stroke="#F5DDAA" stroke-width="2.2" stroke-linecap="round"/>
-                        <path d="M20 52H44" stroke="#C6F36B" stroke-width="2.4" stroke-linecap="round"/>
-                    </svg>
+
+                    <div class="labs-hero-stats" aria-label="Lab overview stats">
+                        <div class="lhs-stat-card">
+                            <span class="lhs-stat-icon">🧪</span>
+                            <strong id="statTotalLabs">0</strong>
+                            <span>Total Labs</span>
+                        </div>
+                        <div class="lhs-stat-card">
+                            <span class="lhs-stat-icon">🌐</span>
+                            <strong id="statOpenLabs">0</strong>
+                            <span>Open</span>
+                        </div>
+                        <div class="lhs-stat-card">
+                            <span class="lhs-stat-icon">✅</span>
+                            <strong id="statCompletedLabs">0</strong>
+                            <span>Completed</span>
+                        </div>
+                        <div class="lhs-stat-card lhs-gold">
+                            <span class="lhs-stat-icon">🏆</span>
+                            <strong id="statMyScore">0</strong>
+                            <span>My Score</span>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -140,7 +165,7 @@
             <div class="lab-cloud-alert hidden" id="cloudRulesBanner">
                 <div class="lca-left">
                     <strong>☁️ Peer Cloud Sync Needs Firestore Rules:</strong>
-                    <span>Other students can't view your new labs until <code>/labs</code> rules are published in Firebase.</span>
+                    <span>Other students can't view newly created labs until <code>/labs</code> rules are published in Firebase.</span>
                 </div>
                 <div class="lca-actions">
                     <button type="button" class="lca-btn" id="btnCopyLabsRules">Copy Rules</button>
@@ -149,45 +174,97 @@
                 </div>
             </div>
 
-            <!-- ===== UNIFIED 3-FORMAT SWITCHER + FILTER TOOLBAR ===== -->
-            <section class="labs-formats-showcase" id="labsFormatFilterBar" aria-label="3 Lab Formats">
-                <button type="button" class="fmt-guide-card fmt-all active" data-format="all">
-                    <div class="fmt-guide-top">
-                        <span class="fmt-pill fmt-pill-all">ALL LABS</span>
-                        <span class="fmt-count-tag" id="countFormatAll">0</span>
+            <!-- ===== MAIN PAGE DRAG-AND-DROP LAB FILE UPLOAD BOX ===== -->
+            <section class="lab-main-upload-card" aria-label="Upload Lab File">
+                <div class="lab-dropzone" id="mainUploadDropzone" tabindex="0" role="button" aria-label="Upload Lab File">
+                    <input type="file" id="mainUploadInput" accept=".pdf,.docx,.txt,.md,.html,.css,.js,.c,.cpp,.java,.py,.sql,.zip" hidden>
+                    <div class="ldz-icon">📁</div>
+                    <div class="ldz-copy">
+                        <strong>Upload Lab File — Drag &amp; Drop or Click to Browse</strong>
+                        <span>Supports <code>.pdf</code> <code>.docx</code> <code>.txt</code> <code>.md</code> <code>.html</code> <code>.css</code> <code>.js</code> <code>.c</code> <code>.cpp</code> <code>.java</code> <code>.py</code> <code>.sql</code> <code>.zip</code> · Max 10 MB · Auto-detects format, code &amp; rubric</span>
                     </div>
-                    <h3>✨ All 3 Formats</h3>
-                    <p>View Web Studio, Code &amp; Test Cases, and Report &amp; Viva separated clearly below.</p>
-                </button>
-
-                <div class="fmt-guide-card fmt-web" data-format="web_live" role="button" tabindex="0">
-                    <div class="fmt-guide-top">
-                        <span class="fmt-pill fmt-pill-web">FORMAT 1 · WEB STUDIO</span>
-                        <span class="fmt-count-tag" id="countFormatWeb">0</span>
-                    </div>
-                    <h3>🌐 HTML / CSS / JS Sandbox</h3>
-                    <p>3 separated code tabs with instant live browser preview &amp; console.</p>
-                    <span class="fmt-inline-create" data-create-format="web_live">+ Create Web Lab</span>
+                    <span class="ldz-browse-pill">Choose File</span>
                 </div>
 
-                <div class="fmt-guide-card fmt-code" data-format="code_algo" role="button" tabindex="0">
-                    <div class="fmt-guide-top">
-                        <span class="fmt-pill fmt-pill-code">FORMAT 2 · CODE &amp; TESTS</span>
-                        <span class="fmt-count-tag" id="countFormatCode">0</span>
+                <div class="lab-upload-file-card hidden" id="mainUploadFileCard">
+                    <div class="luf-main">
+                        <div class="luf-meta">
+                            <strong id="mainUploadFileName">lab.pdf</strong>
+                            <span id="mainUploadFileSize">0 KB</span>
+                            <span class="luf-status" id="mainUploadStatus">Reading file...</span>
+                        </div>
+                        <div class="luf-actions">
+                            <button type="button" class="lab-btn-manage hidden" id="btnOpenWizardWithUpload">Open Auto-Filled Wizard ✦</button>
+                            <button type="button" class="lab-btn-icon is-danger" id="btnRemoveMainUpload" title="Remove file">&times;</button>
+                        </div>
                     </div>
-                    <h3>💻 Programming &amp; SQL</h3>
-                    <p>C/C++/Java/Python/SQL editor with Sample Input &amp; Expected Output checks.</p>
-                    <span class="fmt-inline-create" data-create-format="code_algo">+ Create Code Lab</span>
+                    <div class="luf-progress-track">
+                        <div class="luf-progress-fill" id="mainUploadProgress" style="width:0%"></div>
+                    </div>
+                    <small class="luf-progress-text" id="mainUploadProgressText">0%</small>
                 </div>
 
-                <div class="fmt-guide-card fmt-report" data-format="report_viva" role="button" tabindex="0">
-                    <div class="fmt-guide-top">
-                        <span class="fmt-pill fmt-pill-report">FORMAT 3 · REPORT &amp; VIVA</span>
-                        <span class="fmt-count-tag" id="countFormatReport">0</span>
+                <div class="lab-upload-error hidden" id="mainUploadError" role="alert"></div>
+            </section>
+
+            <!-- ===== EQUAL 3 LAB FORMAT CARDS + SHOW ALL PILL ===== -->
+            <section class="labs-format-section-head">
+                <div class="labs-format-section-title">
+                    <h2>3 Structured Lab Formats</h2>
+                    <button type="button" class="lab-all-formats-pill active" id="btnShowAllFormats" data-format="all">
+                        <span>All Formats</span>
+                        <span class="ef-count" id="countFormatAll">0</span>
+                    </button>
+                </div>
+
+                <div class="labs-formats-showcase equal-3-cards" id="labsFormatFilterBar" aria-label="Choose a Lab Format">
+                    <div class="fmt-guide-card fmt-web" data-format="web_live" role="button" tabindex="0">
+                        <div class="fmt-guide-top">
+                            <span class="fmt-pill fmt-pill-web">FORMAT 1 · WEB STUDIO</span>
+                            <span class="fmt-count-tag" id="countFormatWeb">0</span>
+                        </div>
+                        <div class="fmt-icon-title">
+                            <span class="fmt-big-icon fmt-icon-web">🌐</span>
+                            <h3>HTML / CSS / JS Sandbox</h3>
+                        </div>
+                        <p>Separate HTML, CSS &amp; JS CodeMirror tabs executed live inside a secure browser iframe with console capture.</p>
+                        <div class="fmt-card-foot">
+                            <span class="fmt-foot-hint">Click card to filter</span>
+                            <span class="fmt-inline-create" data-create-format="web_live">+ Create Web Lab</span>
+                        </div>
                     </div>
-                    <h3>📋 Diagrams, Files &amp; Viva</h3>
-                    <p>Viva Q&amp;A checkpoints, observation notes &amp; ER/PDF/GitHub attachments.</p>
-                    <span class="fmt-inline-create" data-create-format="report_viva">+ Create Report Lab</span>
+
+                    <div class="fmt-guide-card fmt-code" data-format="code_algo" role="button" tabindex="0">
+                        <div class="fmt-guide-top">
+                            <span class="fmt-pill fmt-pill-code">FORMAT 2 · CODE &amp; TESTS</span>
+                            <span class="fmt-count-tag" id="countFormatCode">0</span>
+                        </div>
+                        <div class="fmt-icon-title">
+                            <span class="fmt-big-icon fmt-icon-code">💻</span>
+                            <h3>Code &amp; Test Cases</h3>
+                        </div>
+                        <p>C, C++, Java, Python (live Pyodide) &amp; SQL (live sql.js) with Sample Input, Expected Output &amp; CodeMirror.</p>
+                        <div class="fmt-card-foot">
+                            <span class="fmt-foot-hint">Click card to filter</span>
+                            <span class="fmt-inline-create" data-create-format="code_algo">+ Create Code Lab</span>
+                        </div>
+                    </div>
+
+                    <div class="fmt-guide-card fmt-report" data-format="report_viva" role="button" tabindex="0">
+                        <div class="fmt-guide-top">
+                            <span class="fmt-pill fmt-pill-report">FORMAT 3 · REPORT &amp; VIVA</span>
+                            <span class="fmt-count-tag" id="countFormatReport">0</span>
+                        </div>
+                        <div class="fmt-icon-title">
+                            <span class="fmt-big-icon fmt-icon-report">📋</span>
+                            <h3>Practical Report &amp; Viva</h3>
+                        </div>
+                        <p>Diagrams, PDF/GitHub repo submissions, written lab observations &amp; structured Viva checkpoint Q&amp;A.</p>
+                        <div class="fmt-card-foot">
+                            <span class="fmt-foot-hint">Click card to filter</span>
+                            <span class="fmt-inline-create" data-create-format="report_viva">+ Create Report Lab</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -198,16 +275,23 @@
                     <button type="button" class="lab-subj-pill" data-access="open">🌐 Open Labs</button>
                     <button type="button" class="lab-subj-pill" data-access="selective">🔒 Selective Labs</button>
                     <button type="button" class="lab-subj-pill" data-access="created">🛠 Created by Me</button>
-                    <button type="button" class="lab-subj-pill" data-access="joined">📝 My Work</button>
+                    <button type="button" class="lab-subj-pill" data-access="joined">📝 Completed / Submitted</button>
                 </div>
                 <div class="labs-inline-search">
-                    <input type="search" id="labCardSearchInput" placeholder="Search title, creator, subject, roll...">
+                    <input type="search" id="labCardSearchInput" placeholder="Search title, creator, C++, Python, SQL...">
                 </div>
             </div>
 
-            <!-- ===== 3 SEPARATED LAB FORMAT SECTIONS ===== -->
+            <!-- ===== LOADING SKELETON (hidden once data loads) ===== -->
+            <div id="labsLoadingSkeleton" class="labs-skeleton-grid hidden" aria-hidden="true">
+                <div class="lab-skeleton-card"></div>
+                <div class="lab-skeleton-card"></div>
+                <div class="lab-skeleton-card"></div>
+            </div>
+
+            <!-- ===== RESPONSIVE SEPARATED LAB FORMAT SECTIONS ===== -->
             <div id="labsSectionsHost" class="labs-sections-host">
-                <!-- Separated Format sections & cards injected by labs.js -->
+                <!-- Format sections & cards injected by labs.js -->
             </div>
 
             <!-- Toast Banner -->
@@ -234,7 +318,7 @@
                     <span class="rf-logo-rise">RISE</span>
                 </div>
                 <p class="rf-tagline">LEARN. CONNECT. GROW.</p>
-                <p class="rf-sub-desc">Online Lab Practicals · Create, run, submit &amp; earn verified campus badges across 3 structured formats.</p>
+                <p class="rf-sub-desc">Online Lab Practicals · Smart upload, CodeMirror workspaces, Pyodide Python, sql.js SQL &amp; verified campus badges.</p>
                 <div class="rf-powered"><span class="rf-powered-dot"></span><span class="rf-powered-label">Powered by</span><span class="rf-powered-name">Educant</span></div>
                 <p class="rf-copyright">© 2025 RISE Platform · All rights reserved</p>
             </div>
@@ -270,225 +354,390 @@
     </footer>
 
     <!-- ================================================================
-         MODAL 1: CREATE LAB PRACTICAL MODAL (3 FORMATS)
+         MODAL 1: WIDE 1000px 4-STEP CREATE LAB WIZARD
          ================================================================ -->
     <div class="event-modal-overlay" id="labModalOverlay">
-        <div class="event-modal lab-create-modal">
-            <div class="modal-header lab-sticky-modal-head">
-                <div>
-                    <h2>🧪 Create Online Lab Practical</h2>
-                    <p>Configure one of 3 formats, peer access control, tasks &amp; podium medals</p>
+        <div class="event-modal lab-wizard-modal">
+            <!-- Fixed Wizard Top Header + 4-Step Progress Bar -->
+            <div class="wizard-head-wrap">
+                <div class="wizard-head-top">
+                    <div>
+                        <h2>🧪 Create Online Lab Practical</h2>
+                        <p>4-Step Guided Builder · Auto-saves draft automatically</p>
+                    </div>
+                    <div class="wizard-head-actions">
+                        <span class="lab-draft-badge" id="wizardDraftStateBadge">Draft Auto-Saved</span>
+                        <button type="button" class="btn-secondary lab-mini-btn" id="btnDiscardWizardDraft" title="Clear draft and reset form">Reset Draft</button>
+                        <button type="button" class="modal-close lab-inline-close" id="btnCloseCreateLab">&times;</button>
+                    </div>
                 </div>
-                <button type="button" class="modal-close lab-inline-close" id="btnCloseCreateLab">&times;</button>
+
+                <!-- 4-Step Progress Track -->
+                <div class="wizard-progress-track">
+                    <div class="wizard-progress-fill" id="wizardProgressBarFill" style="width: 25%;"></div>
+                </div>
+                <div class="wizard-stepper" id="wizardStepPills">
+                    <button type="button" class="wstep-pill active" data-wstep="1">
+                        <span class="wstep-num">1</span>
+                        <span class="wstep-label">Upload &amp; Details</span>
+                    </button>
+                    <button type="button" class="wstep-pill" data-wstep="2">
+                        <span class="wstep-num">2</span>
+                        <span class="wstep-label">Access</span>
+                    </button>
+                    <button type="button" class="wstep-pill" data-wstep="3">
+                        <span class="wstep-num">3</span>
+                        <span class="wstep-label">Code &amp; Rubric</span>
+                    </button>
+                    <button type="button" class="wstep-pill" data-wstep="4">
+                        <span class="wstep-num">4</span>
+                        <span class="wstep-label">Rewards &amp; Preview</span>
+                    </button>
+                </div>
+
+                <!-- Mismatch Warning Bar -->
+                <div class="wizard-mismatch-banner hidden" id="wizardMismatchBanner" role="status">
+                    <span>⚠️</span>
+                    <span id="wizardMismatchText">Title, Subject, and Code Language look mismatched. Please review before publishing.</span>
+                </div>
             </div>
 
-            <form id="formAddLab" class="event-form lab-create-scroll-body">
-                <!-- STEP 1: CHOOSE ONE OF THE 3 FORMATS -->
-                <div class="form-group">
-                    <label>1. Choose Lab Format (Controls how students work &amp; submit)</label>
-                    <div class="lab-format-picker" id="labFormatPicker">
-                        <button type="button" class="lab-fmt-option active" data-format="web_live">
-                            <span class="lfo-badge fmt-pill-web">FORMAT 1</span>
-                            <strong>🌐 Live Web Studio</strong>
-                            <span>Separate HTML, CSS &amp; JS tabs + live browser preview</span>
-                        </button>
-                        <button type="button" class="lab-fmt-option" data-format="code_algo">
-                            <span class="lfo-badge fmt-pill-code">FORMAT 2</span>
-                            <strong>💻 Code &amp; Test Cases</strong>
-                            <span>C/C++/Java/Python/SQL + Input &amp; Expected Output</span>
-                        </button>
-                        <button type="button" class="lab-fmt-option" data-format="report_viva">
-                            <span class="lfo-badge fmt-pill-report">FORMAT 3</span>
-                            <strong>📋 Report &amp; Viva Lab</strong>
-                            <span>Diagram/PDF/Repo link + Viva Q&amp;A + observation notes</span>
-                        </button>
-                    </div>
-                    <input type="hidden" id="inputLabFormat" value="web_live">
-                </div>
+            <!-- Scrollable Step Content -->
+            <form id="formAddLab" class="event-form wizard-scroll-body" novalidate>
+                <!-- ==================== STEP 1: UPLOAD & DETAILS ==================== -->
+                <div class="wizard-step-pane" id="wizardStep1" data-step-pane="1">
+                    <!-- Drag & Drop Lab File Box Inside Step 1 -->
+                    <div class="wiz-upload-panel">
+                        <div class="lab-dropzone is-compact" id="wizUploadDropzone" tabindex="0" role="button" aria-label="Upload your lab file">
+                            <input type="file" id="wizUploadInput" accept=".pdf,.docx,.txt,.md,.html,.css,.js,.c,.cpp,.java,.py,.sql,.zip" hidden>
+                            <div class="ldz-icon">🪄</div>
+                            <div class="ldz-copy">
+                                <strong>Upload your lab file and we fill the form for you</strong>
+                                <span>Drop <code>.pdf</code>, <code>.docx</code>, <code>.txt</code>, <code>.md</code>, code, or <code>.zip</code> (max 10 MB)</span>
+                            </div>
+                            <span class="ldz-browse-pill">Browse File</span>
+                        </div>
 
-                <div class="lab-form-row-2">
+                        <div class="lab-upload-file-card hidden" id="wizUploadFileCard">
+                            <div class="luf-main">
+                                <div class="luf-meta">
+                                    <strong id="wizUploadFileName">file.pdf</strong>
+                                    <span id="wizUploadFileSize">0 KB</span>
+                                    <span class="luf-status" id="wizUploadStatus">Analyzing...</span>
+                                </div>
+                                <button type="button" class="lab-btn-icon is-danger" id="btnRemoveWizUpload" title="Remove file">&times;</button>
+                            </div>
+                            <div class="luf-progress-track">
+                                <div class="luf-progress-fill" id="wizUploadProgress" style="width:0%"></div>
+                            </div>
+                            <small class="luf-progress-text" id="wizUploadProgressText">0%</small>
+                        </div>
+
+                        <div class="lab-upload-error hidden" id="wizUploadError" role="alert"></div>
+                    </div>
+
+                    <!-- Format Picker -->
                     <div class="form-group">
-                        <label for="inputLabName">Lab Practical Title</label>
-                        <input type="text" id="inputLabName" placeholder="e.g. Portfolio UI, Binary Search, ER Diagram" required>
+                        <div class="wiz-label-flex">
+                            <label>Choose Lab Format (Sets Workspace Mode)</label>
+                            <span class="field-status-pill hidden" id="status_labFormat"></span>
+                        </div>
+                        <div class="lab-format-picker" id="labFormatPicker">
+                            <button type="button" class="lab-fmt-option active" data-format="web_live">
+                                <span class="lfo-badge fmt-pill-web">FORMAT 1</span>
+                                <strong>🌐 Live Web Studio</strong>
+                                <span>HTML, CSS &amp; JS tabs + live iframe preview</span>
+                            </button>
+                            <button type="button" class="lab-fmt-option" data-format="code_algo">
+                                <span class="lfo-badge fmt-pill-code">FORMAT 2</span>
+                                <strong>💻 Code &amp; Test Cases</strong>
+                                <span>C, C++, Java, Python, SQL + Input/Output</span>
+                            </button>
+                            <button type="button" class="lab-fmt-option" data-format="report_viva">
+                                <span class="lfo-badge fmt-pill-report">FORMAT 3</span>
+                                <strong>📋 Report &amp; Viva Lab</strong>
+                                <span>Diagram/PDF/Repo + Viva Q&amp;A + Notes</span>
+                            </button>
+                        </div>
+                        <input type="hidden" id="inputLabFormat" value="web_live">
                     </div>
-                    <div class="form-group">
-                        <label for="inputLabOrganizer">Creator / Mentor Name</label>
-                        <input type="text" id="inputLabOrganizer" placeholder="Your full name" required>
-                    </div>
-                </div>
 
-                <div class="lab-form-row-3">
-                    <div class="form-group">
-                        <label for="inputLabSubject">Subject / Stack</label>
-                        <select id="inputLabSubject" required>
-                            <option value="Web Dev">Web Dev (HTML / CSS / JS)</option>
-                            <option value="C / C++">C / C++</option>
-                            <option value="DBMS / SQL">DBMS / SQL</option>
-                            <option value="Java">Java</option>
-                            <option value="Python">Python</option>
-                            <option value="Data Structures">Data Structures</option>
-                            <option value="System Design / Theory">System Design / Report</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="inputLabMaxMarks">Max Marks</label>
-                        <input type="number" id="inputLabMaxMarks" min="5" max="100" value="25" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="inputLabDeadline">Due Date</label>
-                        <input type="date" id="inputLabDeadline">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="inputLabDesc">Aim, Problem Statement &amp; Instructions</label>
-                    <textarea id="inputLabDesc" rows="2" placeholder="Explain clearly what other students need to build, run, or submit..." required></textarea>
-                </div>
-
-                <!-- Target Semester -->
-                <div class="form-group">
-                    <label>Target Semester</label>
-                    <div class="semester-toggle" id="labSemToggle">
-                        <button type="button" class="sem-toggle-btn active" data-semmode="all">All Semesters</button>
-                        <button type="button" class="sem-toggle-btn" data-semmode="specific">Specific Semester</button>
-                    </div>
-                    <div class="sc-chips hidden" id="labSemChips">
-                        <button type="button" class="sc-chip" data-sem="1">Sem 1</button>
-                        <button type="button" class="sc-chip" data-sem="2">Sem 2</button>
-                        <button type="button" class="sc-chip" data-sem="3">Sem 3</button>
-                        <button type="button" class="sc-chip" data-sem="4">Sem 4</button>
-                        <button type="button" class="sc-chip" data-sem="5">Sem 5</button>
-                        <button type="button" class="sc-chip" data-sem="6">Sem 6</button>
-                        <button type="button" class="sc-chip" data-sem="7">Sem 7</button>
-                        <button type="button" class="sc-chip" data-sem="8">Sem 8</button>
-                    </div>
-                    <input type="hidden" id="inputLabSemester" value="all">
-                </div>
-
-                <!-- Access Mode: OPEN vs SELECTIVE -->
-                <div class="form-group">
-                    <label>2. Who Can Join This Lab? (Creator-to-Peer Access)</label>
-                    <div class="event-type-picker" id="labAccessModePicker">
-                        <button type="button" class="event-type-card active" data-access="open">
-                            <strong>🌐 Open Lab (Anyone Joins)</strong>
-                            <span>Other users can open workspace &amp; submit immediately with no approval wait.</span>
-                        </button>
-                        <button type="button" class="event-type-card" data-access="selective">
-                            <strong>🔒 Selective Lab (Request / Roll List)</strong>
-                            <span>Other users must match pre-approved roll numbers or request your approval first.</span>
-                        </button>
-                    </div>
-                    <input type="hidden" id="inputLabAccessMode" value="open">
-                </div>
-
-                <div class="form-group hidden" id="selectiveRollsWrap">
-                    <label for="inputLabAllowedRolls">Pre-Approved Roll Numbers / Emails (Optional, comma-separated)</label>
-                    <input type="text" id="inputLabAllowedRolls" placeholder="e.g. IMCA2401, IMCA2405, 102 (leave empty to manually approve join requests)">
-                    <small class="lab-field-hint">Matching students enter automatically; anyone else clicks "Request Access" and waits for your approval.</small>
-                </div>
-
-                <!-- FORMAT-SPECIFIC BUILDER A: WEB STARTER (HTML / CSS / JS) -->
-                <div class="form-group" id="createWebStarterWrap">
-                    <div class="lab-label-row">
-                        <label>3. Web Starter Code (Separate HTML, CSS &amp; JS)</label>
-                        <button type="button" class="btn-secondary lab-mini-btn" id="btnResetCreateWebTemplate">↺ Load Sample Web Template</button>
-                    </div>
-                    <div class="lab-code-tabs" id="createWebStarterTabs">
-                        <button type="button" class="lab-ctab active" data-ctab="html">HTML</button>
-                        <button type="button" class="lab-ctab" data-ctab="css">CSS</button>
-                        <button type="button" class="lab-ctab" data-ctab="js">JavaScript</button>
-                    </div>
-                    <textarea id="inputWebStarterHtml" class="lab-code-textarea" rows="4" placeholder="<!-- HTML starter markup -->"></textarea>
-                    <textarea id="inputWebStarterCss" class="lab-code-textarea hidden" rows="4" placeholder="/* CSS starter styles */"></textarea>
-                    <textarea id="inputWebStarterJs" class="lab-code-textarea hidden" rows="4" placeholder="// JS starter logic"></textarea>
-                </div>
-
-                <!-- FORMAT-SPECIFIC BUILDER B: CODE & TEST CASES -->
-                <div class="form-group hidden" id="createCodeStarterWrap">
-                    <div class="lab-label-row">
-                        <label>3. Program Starter Code &amp; Test Case Reference</label>
-                        <button type="button" class="btn-secondary lab-mini-btn" id="btnFillSampleStarter">↺ Load Language Starter</button>
-                    </div>
-                    <div class="lab-form-row-2" style="margin-bottom:8px;">
+                    <div class="lab-form-row-2">
                         <div class="form-group">
-                            <label for="inputLabSampleInput">Sample Input / Query Data</label>
-                            <textarea id="inputLabSampleInput" class="lab-code-textarea" rows="2" placeholder="e.g. arr = [2, 5, 8, 12], target = 8"></textarea>
+                            <div class="wiz-label-flex">
+                                <label for="inputLabName">Lab Practical Title *</label>
+                                <span class="field-status-pill hidden" id="status_inputLabName"></span>
+                            </div>
+                            <input type="text" id="inputLabName" placeholder="e.g. Portfolio UI, Binary Search, SQL Joins" required>
+                            <span class="wizard-field-error" id="err_inputLabName"></span>
                         </div>
                         <div class="form-group">
-                            <label for="inputLabExpectedOutput">Expected Output / Result</label>
-                            <textarea id="inputLabExpectedOutput" class="lab-code-textarea" rows="2" placeholder="e.g. Found at index 2"></textarea>
+                            <label for="inputLabOrganizer">Creator / Mentor Name *</label>
+                            <input type="text" id="inputLabOrganizer" placeholder="Your full name" required>
+                            <span class="wizard-field-error" id="err_inputLabOrganizer"></span>
                         </div>
                     </div>
-                    <textarea id="inputLabStarterCode" class="lab-code-textarea" rows="5" placeholder="// Starter program template for students..."></textarea>
+
+                    <div class="lab-form-row-3">
+                        <div class="form-group">
+                            <div class="wiz-label-flex">
+                                <label for="inputLabSubject">Subject / Language *</label>
+                                <span class="field-status-pill hidden" id="status_inputLabSubject"></span>
+                            </div>
+                            <select id="inputLabSubject" required>
+                                <option value="Web Dev">Web Dev (HTML / CSS / JS)</option>
+                                <option value="C">C</option>
+                                <option value="C++">C++</option>
+                                <option value="Java">Java</option>
+                                <option value="Python">Python</option>
+                                <option value="SQL">SQL (DBMS Queries)</option>
+                                <option value="Data Structures">Data Structures</option>
+                                <option value="System Design / Theory">System Design / Report</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <div class="wiz-label-flex">
+                                <label for="inputLabMaxMarks">Max Marks *</label>
+                                <span class="field-status-pill hidden" id="status_inputLabMaxMarks"></span>
+                            </div>
+                            <input type="number" id="inputLabMaxMarks" min="5" max="100" value="25" required>
+                            <span class="wizard-field-error" id="err_inputLabMaxMarks"></span>
+                        </div>
+                        <div class="form-group">
+                            <div class="wiz-label-flex">
+                                <label for="inputLabDeadline">Due Date</label>
+                                <span class="field-status-pill hidden" id="status_inputLabDeadline"></span>
+                            </div>
+                            <input type="date" id="inputLabDeadline">
+                            <span class="wizard-field-error" id="err_inputLabDeadline"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="wiz-label-flex">
+                            <label for="inputLabDesc">Aim, Problem Statement &amp; Instructions *</label>
+                            <span class="field-status-pill hidden" id="status_inputLabDesc"></span>
+                        </div>
+                        <textarea id="inputLabDesc" rows="3" placeholder="Explain clearly what other students need to build, run, or submit..." required></textarea>
+                        <span class="wizard-field-error" id="err_inputLabDesc"></span>
+                    </div>
                 </div>
 
-                <!-- FORMAT-SPECIFIC BUILDER C: PRACTICAL REPORT & VIVA -->
-                <div class="form-group hidden" id="createReportVivaWrap">
-                    <div class="lab-label-row">
-                        <label>3. Viva / Report Checkpoint Questions</label>
-                        <button type="button" class="btn-secondary lab-mini-btn" id="btnAddVivaQuestion">+ Add Viva Question</button>
+                <!-- ==================== STEP 2: ACCESS & SEMESTER ==================== -->
+                <div class="wizard-step-pane hidden" id="wizardStep2" data-step-pane="2">
+                    <div class="form-group">
+                        <label>Target Semester</label>
+                        <div class="semester-toggle" id="labSemToggle">
+                            <button type="button" class="sem-toggle-btn active" data-semmode="all">All Semesters</button>
+                            <button type="button" class="sem-toggle-btn" data-semmode="specific">Specific Semester</button>
+                        </div>
+                        <div class="sc-chips hidden" id="labSemChips">
+                            <button type="button" class="sc-chip" data-sem="1">Sem 1</button>
+                            <button type="button" class="sc-chip" data-sem="2">Sem 2</button>
+                            <button type="button" class="sc-chip" data-sem="3">Sem 3</button>
+                            <button type="button" class="sc-chip" data-sem="4">Sem 4</button>
+                            <button type="button" class="sc-chip" data-sem="5">Sem 5</button>
+                            <button type="button" class="sc-chip" data-sem="6">Sem 6</button>
+                            <button type="button" class="sc-chip" data-sem="7">Sem 7</button>
+                            <button type="button" class="sc-chip" data-sem="8">Sem 8</button>
+                        </div>
+                        <input type="hidden" id="inputLabSemester" value="all">
                     </div>
-                    <div id="labVivaBuilder" class="lab-tasks-builder"></div>
-                    <div class="form-group" style="margin-top:8px;">
-                        <label for="inputLabProofNote">Expected Submission Proof (Diagram, Screenshot, GitHub, PDF)</label>
-                        <input type="text" id="inputLabProofNote" placeholder="e.g. Upload ER Diagram PNG + summary of normalization steps">
+
+                    <div class="form-group">
+                        <label>Who Can Join This Lab? (Creator-to-Peer Access)</label>
+                        <div class="event-type-picker" id="labAccessModePicker">
+                            <button type="button" class="event-type-card active" data-access="open">
+                                <strong>🌐 Open Lab (Anyone Joins)</strong>
+                                <span>Every eligible student can open the lab workspace and submit immediately without waiting for approval.</span>
+                            </button>
+                            <button type="button" class="event-type-card" data-access="selective">
+                                <strong>🔒 Selective Lab (Request / Roll List)</strong>
+                                <span>Pre-approved roll numbers enter directly; other students request seat approval in your Lab Manager.</span>
+                            </button>
+                        </div>
+                        <input type="hidden" id="inputLabAccessMode" value="open">
+                    </div>
+
+                    <div class="form-group hidden" id="selectiveRollsWrap">
+                        <label for="inputLabAllowedRolls">Pre-Approved Roll Numbers / Emails (Optional, comma-separated)</label>
+                        <input type="text" id="inputLabAllowedRolls" placeholder="e.g. IMCA2401, IMCA2405, 102 (leave blank to review all requests manually)">
+                        <small class="lab-field-hint">Students matching these roll numbers get instant entry; everyone else sees a "🔒 Request Seat" button.</small>
+                    </div>
+
+                    <div class="wizard-info-callout">
+                        <strong>🤝 Creator-to-Peer Flow</strong>
+                        <p>Once published, classmates see your lab live and can join right away or via your shareable <code>?lab=...</code> invite link. All requests &amp; submissions appear inside your <strong>Manage &amp; Score</strong> panel.</p>
                     </div>
                 </div>
 
-                <!-- Practical Tasks Checklist Builder (Shared across all 3 formats) -->
-                <div class="form-group">
-                    <div class="lab-label-row">
-                        <label>4. Graded Rubric / Steps Checklist</label>
-                        <button type="button" class="btn-secondary lab-mini-btn" id="btnAddLabTask">+ Add Step</button>
+                <!-- ==================== STEP 3: CODE & RUBRIC ==================== -->
+                <div class="wizard-step-pane hidden" id="wizardStep3" data-step-pane="3">
+                    <!-- FORMAT 1: WEB STARTER (HTML / CSS / JS CodeMirror Tabs) -->
+                    <div class="form-group" id="createWebStarterWrap">
+                        <div class="lab-label-row" style="margin-bottom:8px;">
+                            <div class="wiz-label-flex">
+                                <label>Web Starter Code (HTML / CSS / JS with Line Numbers)</label>
+                                <span class="field-status-pill hidden" id="status_starterWeb"></span>
+                            </div>
+                            <button type="button" class="btn-secondary lab-mini-btn" id="btnResetCreateWebTemplate">↺ Reset Web Starter</button>
+                        </div>
+                        <div class="lab-editor-toolbar">
+                            <div class="lab-code-tabs is-dark-bar" id="createWebStarterTabs">
+                                <button type="button" class="lab-ctab active" data-ctab="html">index.html</button>
+                                <button type="button" class="lab-ctab" data-ctab="css">styles.css</button>
+                                <button type="button" class="lab-ctab" data-ctab="js">script.js</button>
+                            </div>
+                            <span class="lab-cm-mode-badge">CodeMirror Dark</span>
+                        </div>
+                        <div id="wizWebHtmlHost" class="wiz-cm-host"><textarea id="inputWebStarterHtml" class="lab-code-textarea" rows="7"></textarea></div>
+                        <div id="wizWebCssHost" class="wiz-cm-host hidden"><textarea id="inputWebStarterCss" class="lab-code-textarea" rows="7"></textarea></div>
+                        <div id="wizWebJsHost" class="wiz-cm-host hidden"><textarea id="inputWebStarterJs" class="lab-code-textarea" rows="7"></textarea></div>
                     </div>
-                    <div id="labTasksBuilder" class="lab-tasks-builder"></div>
+
+                    <!-- FORMAT 2: PROGRAM STARTER CODE & TEST CASES -->
+                    <div class="form-group hidden" id="createCodeStarterWrap">
+                        <div class="lab-form-row-2" style="margin-bottom:12px;">
+                            <div class="form-group">
+                                <div class="wiz-label-flex">
+                                    <label for="inputLabSampleInput">Sample Input / Query Data</label>
+                                    <span class="field-status-pill hidden" id="status_inputLabSampleInput"></span>
+                                </div>
+                                <textarea id="inputLabSampleInput" class="lab-code-textarea" rows="2" placeholder="e.g. [2, 5, 8, 12], target = 8"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <div class="wiz-label-flex">
+                                    <label for="inputLabExpectedOutput">Expected Output / Result</label>
+                                    <span class="field-status-pill hidden" id="status_inputLabExpectedOutput"></span>
+                                </div>
+                                <textarea id="inputLabExpectedOutput" class="lab-code-textarea" rows="2" placeholder="e.g. Found at index 2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="lab-label-row" style="margin-bottom:6px;">
+                            <div class="wiz-label-flex">
+                                <label>Starter Code Template</label>
+                                <span class="field-status-pill hidden" id="status_starterCode"></span>
+                            </div>
+                            <button type="button" class="btn-secondary lab-mini-btn" id="btnFillSampleStarter">↺ Load Subject Starter</button>
+                        </div>
+                        <div class="lab-editor-toolbar">
+                            <span class="lab-editor-label" id="wizCodeLangTag">Starter Editor</span>
+                            <span class="lab-cm-mode-badge">CodeMirror · Syntax Highlighted</span>
+                        </div>
+                        <div id="wizCodeHost" class="wiz-cm-host">
+                            <textarea id="inputLabStarterCode" class="lab-code-textarea" rows="8" placeholder="// Starter program template for students..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- FORMAT 3: PRACTICAL REPORT & VIVA -->
+                    <div class="form-group hidden" id="createReportVivaWrap">
+                        <div class="lab-label-row" style="margin-bottom:8px;">
+                            <div class="wiz-label-flex">
+                                <label>Viva / Report Checkpoint Questions</label>
+                                <span class="field-status-pill hidden" id="status_vivaQuestions"></span>
+                            </div>
+                            <button type="button" class="btn-secondary lab-mini-btn" id="btnAddVivaQuestion">+ Add Viva Question</button>
+                        </div>
+                        <div id="labVivaBuilder" class="lab-tasks-builder"></div>
+                        <span class="wizard-field-error" id="err_vivaQuestions"></span>
+                        <div class="form-group" style="margin-top:10px;">
+                            <label for="inputLabProofNote">Expected Submission Proof (Diagram, Screenshot, GitHub, PDF)</label>
+                            <input type="text" id="inputLabProofNote" placeholder="e.g. Upload ER Diagram PNG + summary of normalization steps">
+                        </div>
+                    </div>
+
+                    <!-- WEIGHTED RUBRIC BUILDER (Sum must equal Max Marks) -->
+                    <div class="form-group rubric-builder-box">
+                        <div class="lab-label-row" style="margin-bottom:8px; flex-wrap:wrap;">
+                            <div class="wiz-label-flex">
+                                <label>Graded Rubric Steps (Total Must Equal Max Marks)</label>
+                                <span class="rubric-total-pill" id="rubricMarksSummary">Allocated: 25 / 25 Marks ✓</span>
+                                <span class="field-status-pill hidden" id="status_rubricTasks"></span>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="btn-secondary lab-mini-btn" id="btnAutoBalanceRubric" title="Distribute Max Marks evenly across steps">⚖ Equal Split</button>
+                                <button type="button" class="btn-secondary lab-mini-btn" id="btnAddLabTask">+ Add Step</button>
+                            </div>
+                        </div>
+                        <div id="labTasksBuilder" class="lab-tasks-builder"></div>
+                        <span class="wizard-field-error" id="err_rubricMarks"></span>
+                    </div>
                 </div>
 
-                <!-- Prize Badge / Medal System -->
-                <div class="form-group">
-                    <label>5. Completion Medal &amp; Podium Rewards</label>
-                    <div class="badge-mode-toggle" id="labBadgeModeToggle">
-                        <button type="button" class="bm-btn active" data-bmode="podium">🥇🥈🥉 1st · 2nd · 3rd Medals</button>
-                        <button type="button" class="bm-btn" data-bmode="single">🖼️ Single Custom Badge</button>
-                    </div>
-                    <input type="hidden" id="inputLabBadgeMode" value="podium">
+                <!-- ==================== STEP 4: REWARDS & LIVE PREVIEW ==================== -->
+                <div class="wizard-step-pane hidden" id="wizardStep4" data-step-pane="4">
+                    <div class="wizard-step4-grid">
+                        <!-- Left: Compact 1-Row Medals & Badge Rewards -->
+                        <div class="form-group">
+                            <label>Completion Medals &amp; Badge Rewards</label>
+                            <div class="badge-mode-toggle" id="labBadgeModeToggle">
+                                <button type="button" class="bm-btn active" data-bmode="podium">🥇🥈🥉 1st · 2nd · 3rd Medals</button>
+                                <button type="button" class="bm-btn" data-bmode="single">🖼️ Single Custom Badge</button>
+                            </div>
+                            <input type="hidden" id="inputLabBadgeMode" value="podium">
 
-                    <div class="podium-prize-grid" id="labPodiumGrid">
-                        <div class="podium-prize-card pp-gold">
-                            <span class="pp-rank">1ST PRIZE</span>
-                            <img id="labPreviewGold" class="pp-img" alt="1st Gold Medal">
-                            <span class="pp-label">Gold Medal</span>
-                            <label class="pp-upload-btn" for="inputLabGoldBadge">Upload Custom</label>
-                            <input type="file" id="inputLabGoldBadge" accept="image/png, image/jpeg, image/webp" hidden>
+                            <!-- Compact 1-Row Medals -->
+                            <div class="podium-prize-grid is-compact-row" id="labPodiumGrid">
+                                <div class="podium-prize-card pp-gold">
+                                    <img id="labPreviewGold" class="pp-img" alt="1st Gold Medal">
+                                    <div class="pp-info">
+                                        <span class="pp-rank">1ST PRIZE</span>
+                                        <span class="pp-label">Gold Medal</span>
+                                        <label class="pp-upload-btn" for="inputLabGoldBadge">Change Img</label>
+                                        <input type="file" id="inputLabGoldBadge" accept="image/png, image/jpeg, image/webp" hidden>
+                                    </div>
+                                </div>
+                                <div class="podium-prize-card pp-silver">
+                                    <img id="labPreviewSilver" class="pp-img" alt="2nd Silver Medal">
+                                    <div class="pp-info">
+                                        <span class="pp-rank">2ND PRIZE</span>
+                                        <span class="pp-label">Silver Medal</span>
+                                        <label class="pp-upload-btn" for="inputLabSilverBadge">Change Img</label>
+                                        <input type="file" id="inputLabSilverBadge" accept="image/png, image/jpeg, image/webp" hidden>
+                                    </div>
+                                </div>
+                                <div class="podium-prize-card pp-bronze">
+                                    <img id="labPreviewBronze" class="pp-img" alt="3rd Bronze Medal">
+                                    <div class="pp-info">
+                                        <span class="pp-rank">3RD PRIZE</span>
+                                        <span class="pp-label">Bronze Medal</span>
+                                        <label class="pp-upload-btn" for="inputLabBronzeBadge">Change Img</label>
+                                        <input type="file" id="inputLabBronzeBadge" accept="image/png, image/jpeg, image/webp" hidden>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <label class="badge-upload-box hidden" id="labSingleBadgeBox" for="inputLabSingleBadge">
+                                <input type="file" id="inputLabSingleBadge" accept="image/png, image/jpeg, image/webp" hidden>
+                                <div class="badge-upload-content" id="labSingleBadgeContent">
+                                    <span class="upload-icon">🖼️</span>
+                                    <span class="upload-text">Upload Custom Lab Badge</span>
+                                    <span class="upload-subtext">PNG / JPG (auto-compressed with live preview)</span>
+                                </div>
+                            </label>
+
+                            <div class="wizard-final-checks" id="wizardFinalChecks"></div>
                         </div>
-                        <div class="podium-prize-card pp-silver">
-                            <span class="pp-rank">2ND PRIZE</span>
-                            <img id="labPreviewSilver" class="pp-img" alt="2nd Silver Medal">
-                            <span class="pp-label">Silver Medal</span>
-                            <label class="pp-upload-btn" for="inputLabSilverBadge">Upload Custom</label>
-                            <input type="file" id="inputLabSilverBadge" accept="image/png, image/jpeg, image/webp" hidden>
-                        </div>
-                        <div class="podium-prize-card pp-bronze">
-                            <span class="pp-rank">3RD PRIZE</span>
-                            <img id="labPreviewBronze" class="pp-img" alt="3rd Bronze Medal">
-                            <span class="pp-label">Bronze Medal</span>
-                            <label class="pp-upload-btn" for="inputLabBronzeBadge">Upload Custom</label>
-                            <input type="file" id="inputLabBronzeBadge" accept="image/png, image/jpeg, image/webp" hidden>
+
+                        <!-- Right: Exact Live Student Card Preview -->
+                        <div class="wizard-preview-col">
+                            <label class="wizard-preview-label">Student Card Live Preview (Exactly how classmates see it)</label>
+                            <div id="wizardCardPreview" class="wizard-card-preview-box"></div>
                         </div>
                     </div>
-
-                    <label class="badge-upload-box hidden" id="labSingleBadgeBox" for="inputLabSingleBadge">
-                        <input type="file" id="inputLabSingleBadge" accept="image/png, image/jpeg, image/webp" hidden>
-                        <div class="badge-upload-content" id="labSingleBadgeContent">
-                            <span class="upload-icon">🖼️</span>
-                            <span class="upload-text">Upload Custom Lab Badge</span>
-                            <span class="upload-subtext">PNG / JPG (auto-compressed)</span>
-                        </div>
-                    </label>
                 </div>
-
-                <button type="submit" class="btn-submit-event" id="btnPublishLab">Publish Lab Practical for Peers ✦</button>
             </form>
+
+            <!-- Fixed Bottom Navigation Bar -->
+            <div class="wizard-footer-bar">
+                <button type="button" class="lab-btn-secondary" id="btnWizardBack" disabled>← Back</button>
+                <span class="wizard-validation-hint" id="wizardValidationHint">Step 1 of 4</span>
+                <div class="wizard-footer-right">
+                    <button type="button" class="lab-btn-primary" id="btnWizardNext">Next Step →</button>
+                    <button type="submit" form="formAddLab" class="btn-submit-event lab-publish-btn" id="btnPublishLab" disabled>Publish Lab Practical ✦</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -497,41 +746,45 @@
          ================================================================ -->
     <div class="event-modal-overlay" id="labRequestModalOverlay">
         <div class="event-modal" style="max-width: 470px;">
-            <div class="modal-header">
-                <h2>🔒 Request Lab Access</h2>
-                <button type="button" class="modal-close" id="btnCloseRequestModal">&times;</button>
+            <div class="modal-header lab-sticky-modal-head" style="padding: 18px 22px 12px;">
+                <div>
+                    <h2>🔒 Request Lab Access</h2>
+                </div>
+                <button type="button" class="modal-close lab-inline-close" id="btnCloseRequestModal">&times;</button>
             </div>
-            <p class="lab-req-subtitle" id="reqLabTitleLabel">This is a Selective Lab. Submit your details so the creator can approve your seat.</p>
-            <form id="formRequestLabAccess" class="event-form">
-                <div class="form-group">
-                    <label for="reqStudentName">Your Full Name</label>
-                    <input type="text" id="reqStudentName" placeholder="e.g. Aarav Sharma" required>
-                </div>
-                <div class="lab-form-row-2">
+            <div style="padding: 16px 22px 22px;">
+                <p class="lab-req-subtitle" id="reqLabTitleLabel">This is a Selective Lab. Submit your details so the creator can approve your seat.</p>
+                <form id="formRequestLabAccess" class="event-form">
                     <div class="form-group">
-                        <label for="reqStudentRoll">Roll Number / ID</label>
-                        <input type="text" id="reqStudentRoll" placeholder="e.g. IMCA2401" required>
+                        <label for="reqStudentName">Your Full Name</label>
+                        <input type="text" id="reqStudentName" placeholder="e.g. Aarav Sharma" required>
+                    </div>
+                    <div class="lab-form-row-2">
+                        <div class="form-group">
+                            <label for="reqStudentRoll">Roll Number / ID</label>
+                            <input type="text" id="reqStudentRoll" placeholder="e.g. IMCA2401" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reqStudentSem">Semester</label>
+                            <select id="reqStudentSem" required>
+                                <option value="1">Sem 1</option>
+                                <option value="2">Sem 2</option>
+                                <option value="3">Sem 3</option>
+                                <option value="4">Sem 4</option>
+                                <option value="5">Sem 5</option>
+                                <option value="6">Sem 6</option>
+                                <option value="7">Sem 7</option>
+                                <option value="8">Sem 8</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="form-group">
-                        <label for="reqStudentSem">Semester</label>
-                        <select id="reqStudentSem" required>
-                            <option value="1">Sem 1</option>
-                            <option value="2">Sem 2</option>
-                            <option value="3">Sem 3</option>
-                            <option value="4">Sem 4</option>
-                            <option value="5">Sem 5</option>
-                            <option value="6">Sem 6</option>
-                            <option value="7">Sem 7</option>
-                            <option value="8">Sem 8</option>
-                        </select>
+                        <label for="reqNote">Message for Creator (Optional)</label>
+                        <input type="text" id="reqNote" placeholder="e.g. Section A student ready to attempt!">
                     </div>
-                </div>
-                <div class="form-group">
-                    <label for="reqNote">Message for Creator (Optional)</label>
-                    <input type="text" id="reqNote" placeholder="e.g. Section A student ready to attempt!">
-                </div>
-                <button type="submit" class="btn-submit-event" id="btnSubmitAccessRequest">Send Join Request →</button>
-            </form>
+                    <button type="submit" class="btn-submit-event" id="btnSubmitAccessRequest">Send Join Request →</button>
+                </form>
+            </div>
         </div>
     </div>
 
@@ -623,9 +876,9 @@
                                     <button type="button" class="lab-run-btn" id="btnRunWebSandbox">▶ Run Live Preview</button>
                                 </div>
                             </div>
-                            <textarea id="wsWebHtmlEditor" class="lab-ws-code-editor" spellcheck="false" placeholder="<!-- HTML code here -->"></textarea>
-                            <textarea id="wsWebCssEditor" class="lab-ws-code-editor hidden" spellcheck="false" placeholder="/* CSS styles here */"></textarea>
-                            <textarea id="wsWebJsEditor" class="lab-ws-code-editor hidden" spellcheck="false" placeholder="// JavaScript code here"></textarea>
+                            <div id="wsWebHtmlHost" class="wiz-cm-host"><textarea id="wsWebHtmlEditor" class="lab-ws-code-editor" spellcheck="false"></textarea></div>
+                            <div id="wsWebCssHost" class="wiz-cm-host hidden"><textarea id="wsWebCssEditor" class="lab-ws-code-editor" spellcheck="false"></textarea></div>
+                            <div id="wsWebJsHost" class="wiz-cm-host hidden"><textarea id="wsWebJsEditor" class="lab-ws-code-editor" spellcheck="false"></textarea></div>
 
                             <div class="lab-output-wrap">
                                 <div class="lab-output-head">
@@ -637,25 +890,31 @@
                             </div>
                         </div>
 
-                        <!-- FORMAT 2 VIEW: Program / Algorithm Editor + Check Console + Output Trace -->
+                        <!-- FORMAT 2 VIEW: Program / Algorithm Editor + Live Python/SQL Runtime + Output Trace -->
                         <div id="wsFormat2Wrap" class="lab-format-pane hidden">
                             <div class="lab-editor-toolbar">
                                 <div class="lab-editor-tabs">
-                                    <span class="lab-editor-label" id="wsCodeLangLabel">C++ / Algorithm Editor</span>
+                                    <span class="lab-editor-label" id="wsCodeLangLabel">Code Editor</span>
+                                    <span class="lab-runtime-pill" id="wsRuntimeEngineBadge">Ready</span>
                                 </div>
                                 <div class="lab-editor-actions">
                                     <button type="button" class="btn-secondary lab-mini-btn" id="btnResetCodeStarter">↺ Starter</button>
-                                    <button type="button" class="lab-run-btn" id="btnRunCodeCheck">▶ Check Syntax &amp; Structure</button>
+                                    <button type="button" class="lab-run-btn" id="btnRunCodeCheck">▶ Run Code</button>
                                 </div>
                             </div>
-                            <textarea id="wsCodeEditor" class="lab-ws-code-editor" spellcheck="false" placeholder="// Write or paste your program or SQL query here (Tab inserts 2 spaces)..."></textarea>
+                            <div id="wsCodeHost" class="wiz-cm-host">
+                                <textarea id="wsCodeEditor" class="lab-ws-code-editor" spellcheck="false" placeholder="// Write or paste your program or SQL query here..."></textarea>
+                            </div>
+
+                            <!-- Honest Compiler Backend Info Card (shown only for C, C++, Java) -->
+                            <div id="wsCompilerBackendNotice" class="lab-compiler-notice hidden"></div>
 
                             <div class="lab-output-wrap">
                                 <div class="lab-output-head">
-                                    <span>🖥️ Verification Log &amp; Terminal Output</span>
+                                    <span>🖥️ Runtime Output Console &amp; Submission Notes</span>
                                 </div>
                                 <div id="wsCodeConsole" class="lab-run-console hidden"></div>
-                                <textarea id="wsOutputText" class="lab-output-textarea" rows="4" placeholder="Paste your verified compiler / terminal / SQL query output and time complexity notes here..."></textarea>
+                                <textarea id="wsOutputText" class="lab-output-textarea" rows="4" placeholder="Verified output (auto-captured for Python/SQL, or paste compiler output for C/C++/Java)..."></textarea>
                             </div>
                         </div>
 
@@ -816,7 +1075,17 @@
         </div>
     </div>
 
-    <script type="module" src="labs.js?v=2"></script>
+    <!-- CodeMirror 5 Core & Language Modes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+
+    <!-- Modular Lab Architecture -->
+    <script type="module" src="labs.js?v=3"></script>
     <script defer src="rise-ui.js"></script>
 </body>
 

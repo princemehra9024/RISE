@@ -1,4 +1,5 @@
-// labs.js — 3-Format Online Lab Practicals (Creator-to-Peer Sync, Open/Selective Access, Grading & Badges)
+// labs.js — Orchestrator for RISE Online Lab Practicals
+// Connects UI, upload.js, detector.js, wizard.js, CodeMirror, Pyodide (Python), sql.js (SQL), and Firestore.
 
 import { db, auth } from './firebase-config.js';
 import {
@@ -17,12 +18,24 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
+import { attachDropzoneController } from './upload.js';
+import { extractRawContent, detectLabStructure } from './detector.js';
+import {
+  DEFAULT_WEB_STARTER,
+  SUBJECT_STARTERS,
+  getCodeMirrorMode,
+  formatDeadlineCountdown,
+  createCodeMirrorWrapper,
+  initCreateWizard
+} from './wizard.js';
+
 const STORAGE_KEYS = {
   LABS: 'rise_labs_cache',
   SUBS: 'rise_lab_submissions_cache',
   REQS: 'rise_lab_requests_cache',
   LOCAL_UID: 'rise_local_uid',
-  ROLL: 'rise_student_roll'
+  ROLL: 'rise_student_roll',
+  THEME: 'rise_labs_theme'
 };
 
 const LABS_FIRESTORE_RULES_SNIPPET = `    // ── Online Lab Practicals (Creator -> Peer Collaboration) ──────
@@ -48,7 +61,7 @@ const FORMAT_META = {
     key: 'web_live',
     badge: 'FORMAT 1 · LIVE WEB STUDIO',
     title: '🌐 Live Web Coding Labs (HTML / CSS / JS)',
-    desc: 'Separate index.html, styles.css & script.js editors rendered inside an interactive browser sandbox.',
+    desc: 'Separate index.html, styles.css & script.js CodeMirror tabs rendered in a sandboxed iframe.',
     pillClass: 'fmt-pill-web',
     sectionClass: 'sec-web',
     cardClass: 'fmt-card-web',
@@ -58,7 +71,7 @@ const FORMAT_META = {
     key: 'code_algo',
     badge: 'FORMAT 2 · CODE & TEST CASES',
     title: '💻 Programming & SQL Algorithm Labs',
-    desc: 'C, C++, Java, Python & DBMS/SQL practicals with Sample Input, Expected Output test cases & execution trace.',
+    desc: 'C, C++, Java, Python (Pyodide) & SQL (sql.js) with Sample Input & Expected Output checks.',
     pillClass: 'fmt-pill-code',
     sectionClass: 'sec-code',
     cardClass: 'fmt-card-code',
@@ -68,108 +81,12 @@ const FORMAT_META = {
     key: 'report_viva',
     badge: 'FORMAT 3 · REPORT & VIVA',
     title: '📋 Practical File, Diagram & Viva Labs',
-    desc: 'Submit architectural/ER diagrams, written practical observations, GitHub/PDF links & answer Viva checkpoints.',
+    desc: 'Submit architectural/ER diagrams, written observations, GitHub/PDF links & Viva Q&A.',
     pillClass: 'fmt-pill-report',
     sectionClass: 'sec-report',
     cardClass: 'fmt-card-report',
     addLabel: '+ New Report & Viva Lab'
   }
-};
-
-const DEFAULT_WEB_STARTER = {
-  html: `<div class="profile-card">
-  <span class="tag">IMCA LAB 01</span>
-  <h2>Student Profile Card</h2>
-  <p id="statusMsg">Click the button below to test DOM updates.</p>
-  <button id="verifyBtn" onclick="verifyTask()">Run Interaction</button>
-</div>`,
-  css: `body {
-  margin: 0;
-  padding: 24px;
-  font-family: system-ui, sans-serif;
-  background: #f0fdf4;
-  color: #064e3b;
-}
-.profile-card {
-  max-width: 420px;
-  background: #ffffff;
-  border: 2px solid #10b981;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 8px 20px rgba(6, 78, 59, 0.08);
-}
-.tag {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  background: #d1fae5;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-button {
-  background: #064e3b;
-  color: #c4f135;
-  border: none;
-  padding: 10px 16px;
-  border-radius: 999px;
-  font-weight: 700;
-  cursor: pointer;
-}`,
-  js: `function verifyTask() {
-  const msg = document.getElementById('statusMsg');
-  msg.textContent = '✓ Practical interaction verified!';
-  console.log('Task button clicked & DOM updated!');
-}`
-};
-
-const SUBJECT_STARTERS = {
-  'Web Dev': `${DEFAULT_WEB_STARTER.html}\n<style>\n${DEFAULT_WEB_STARTER.css}\n</style>\n<script>\n${DEFAULT_WEB_STARTER.js}\n<\/script>`,
-  'C / C++': `#include <iostream>
-using namespace std;
-
-int main() {
-    int arr[] = {2, 5, 8, 12, 16};
-    int target = 8;
-    // Write your solution here
-    cout << "Found at index 2" << endl;
-    return 0;
-}`,
-  'DBMS / SQL': `-- RISE DBMS / SQL Practical
-CREATE TABLE Students (
-  roll_no VARCHAR(20) PRIMARY KEY,
-  name VARCHAR(80),
-  marks INT
-);
-
-SELECT roll_no, name, marks
-FROM Students
-WHERE marks >= 75
-ORDER BY marks DESC;`,
-  Java: `public class Main {
-    public static void main(String[] args) {
-        System.out.println("RISE Java Practical");
-    }
-}`,
-  Python: `def solve(arr, target):
-    for idx, val in enumerate(arr):
-        if val == target:
-            return idx
-    return -1
-
-print("Found at index:", solve([2, 5, 8, 12], 8))`,
-  'Data Structures': `#include <stdio.h>
-
-int binarySearch(int arr[], int n, int target) {
-    int l = 0, r = n - 1;
-    while (l <= r) {
-        int mid = l + (r - l) / 2;
-        if (arr[mid] == target) return mid;
-        if (arr[mid] < target) l = mid + 1;
-        else r = mid - 1;
-    }
-    return -1;
-}`,
-  'System Design / Theory': ''
 };
 
 const SEED_LABS = [
@@ -190,9 +107,9 @@ const SEED_LABS = [
     badgeMode: 'podium',
     starterWeb: { ...DEFAULT_WEB_STARTER },
     tasks: [
-      { title: 'Semantic HTML Card Structure', expected: 'Badge, heading, paragraph & action button' },
-      { title: 'Responsive Emerald Card Styling', expected: 'Rounded border, shadow & contrast text' },
-      { title: 'Interactive JavaScript Handler', expected: 'Button updates status message cleanly' }
+      { title: 'Semantic HTML Card Structure', expected: 'Badge, heading, paragraph & button', marks: 8 },
+      { title: 'Responsive Emerald Styling', expected: 'Rounded border, shadow & contrast text', marks: 8 },
+      { title: 'Interactive JS Handler', expected: 'Updates status text & logs console', marks: 9 }
     ],
     createdAt: '2026-12-20T10:00:00.000Z',
     isSeed: true
@@ -200,11 +117,11 @@ const SEED_LABS = [
   {
     id: 'demo_code_lab_1',
     labFormat: 'code_algo',
-    name: 'Binary Search & SQL Joins Test Lab',
+    name: 'Binary Search & Python Execution Lab',
     organizer: 'Prof. Dept Mentor',
     creatorUid: 'system_demo',
-    subject: 'C / C++',
-    desc: 'Selective batch coding practical. Implement iterative Binary Search and record your verified compiler output against the sample test case.',
+    subject: 'Python',
+    desc: 'Selective batch coding practical. Implement Binary Search in Python and execute it live via Pyodide in-browser WebAssembly runtime.',
     semester: 'all',
     maxMarks: 30,
     deadline: '2026-12-31',
@@ -213,13 +130,38 @@ const SEED_LABS = [
     approvedUids: [],
     badgeMode: 'podium',
     sampleInput: 'arr = [2, 5, 8, 12, 16], target = 8',
-    expectedOutput: 'Found at index 2 (O(log n) time)',
-    starterCode: SUBJECT_STARTERS['C / C++'],
+    expectedOutput: 'Found at index: 2',
+    starterCode: SUBJECT_STARTERS.Python,
     tasks: [
-      { title: 'Edge Case Safe Mid Calculation', expected: 'Use l + (r - l) / 2 to avoid overflow' },
-      { title: 'Verified Sample Output Log', expected: 'Matches expected index 2 cleanly' }
+      { title: 'Safe Midpoint Search Logic', expected: 'O(log n) search without off-by-one bugs', marks: 15 },
+      { title: 'Verified Live Pyodide Output', expected: 'Matches expected index 2', marks: 15 }
     ],
     createdAt: '2026-12-19T10:00:00.000Z',
+    isSeed: true
+  },
+  {
+    id: 'demo_sql_lab_1',
+    labFormat: 'code_algo',
+    name: 'Student Marks SQLite Query Lab',
+    organizer: 'DBMS Mentor',
+    creatorUid: 'system_demo',
+    subject: 'SQL',
+    desc: 'Create a normalized Students table, insert sample student rows, and query high scorers using SQL executed live with sql.js.',
+    semester: 'all',
+    maxMarks: 25,
+    deadline: '2026-12-31',
+    accessMode: 'open',
+    allowedRolls: [],
+    approvedUids: [],
+    badgeMode: 'podium',
+    sampleInput: 'Students table with 3 rows (Aarav 88, Diya 92, Karan 71)',
+    expectedOutput: 'Diya (92), Aarav (88)',
+    starterCode: SUBJECT_STARTERS.SQL,
+    tasks: [
+      { title: 'Create Table & Seed Records', expected: 'Primary key + marks column created', marks: 10 },
+      { title: 'SELECT WHERE + ORDER BY Query', expected: 'Runs cleanly via sql.js returning ranked rows', marks: 15 }
+    ],
+    createdAt: '2026-12-18T12:00:00.000Z',
     isSeed: true
   },
   {
@@ -228,7 +170,7 @@ const SEED_LABS = [
     name: 'Library DBMS ER Diagram & 3NF Report Lab',
     organizer: 'DBMS Lab Coordinator',
     creatorUid: 'system_demo',
-    subject: 'DBMS / SQL',
+    subject: 'System Design / Theory',
     desc: 'Design an Entity-Relationship diagram for a Campus Library system, normalize entities to 3NF, attach your diagram/PDF proof, and answer Viva questions.',
     semester: 'all',
     maxMarks: 20,
@@ -243,10 +185,10 @@ const SEED_LABS = [
       'What transitive dependency must be eliminated to achieve Third Normal Form (3NF)?'
     ],
     tasks: [
-      { title: 'Entities, Attributes & Cardinality Diagram', expected: 'Books, Members, Issues clearly connected' },
-      { title: '1NF → 2NF → 3NF Justification', expected: 'Written neatly in Work Summary' }
+      { title: 'Entities & Cardinality Diagram', expected: 'Books, Members, Issues clearly connected', marks: 10 },
+      { title: '1NF → 2NF → 3NF Justification', expected: 'Written neatly in Work Summary', marks: 10 }
     ],
-    createdAt: '2026-12-18T10:00:00.000Z',
+    createdAt: '2026-12-17T10:00:00.000Z',
     isSeed: true
   }
 ];
@@ -411,6 +353,93 @@ ${jsPart || ''}
 </html>`;
 }
 
+// Lazy WASM Runtimes for In-Browser Python (Pyodide) and SQL (sql.js)
+const runtimeLoadPromises = new Map();
+let pyodideInstance = null;
+let sqlJsFactory = null;
+
+function loadRuntimeScript(src) {
+  if (runtimeLoadPromises.has(src)) return runtimeLoadPromises.get(src);
+  const p = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error(`Could not load runtime script: ${src}`));
+    document.head.appendChild(script);
+  });
+  runtimeLoadPromises.set(src, p);
+  return p;
+}
+
+async function runPythonWithPyodide(code, stdinSample = '') {
+  if (!pyodideInstance) {
+    await loadRuntimeScript('https://cdn.jsdelivr.net/pyodide/v0.27.4/full/pyodide.js');
+    if (typeof window.loadPyodide !== 'function') throw new Error('Pyodide runtime failed to initialize.');
+    pyodideInstance = await window.loadPyodide({
+      indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.4/full/'
+    });
+  }
+  pyodideInstance.globals.set('__rise_user_code', code);
+  pyodideInstance.globals.set('__rise_stdin_data', stdinSample || '');
+  const pyOut = await pyodideInstance.runPythonAsync(`
+import sys, io, traceback
+_buf = io.StringIO()
+_err = io.StringIO()
+_old_out, _old_err, _old_in = sys.stdout, sys.stderr, sys.stdin
+sys.stdout = _buf
+sys.stderr = _err
+sys.stdin = io.StringIO(__rise_stdin_data)
+try:
+    exec(__rise_user_code, {})
+except Exception:
+    traceback.print_exc(file=_err)
+finally:
+    sys.stdout = _old_out
+    sys.stderr = _old_err
+    sys.stdin = _old_in
+(_buf.getvalue(), _err.getvalue())
+`);
+  const [stdout, stderr] = pyOut.toJs();
+  return { stdout: String(stdout || ''), stderr: String(stderr || '') };
+}
+
+async function runSqlWithSqlJs(sqlText) {
+  if (!sqlJsFactory) {
+    await loadRuntimeScript('https://cdn.jsdelivr.net/npm/sql.js@1.14.0/dist/sql-wasm.js');
+    if (typeof window.initSqlJs !== 'function') throw new Error('sql.js failed to load.');
+    sqlJsFactory = await window.initSqlJs({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/sql.js@1.14.0/dist/${file}`
+    });
+  }
+  const sqliteDb = new sqlJsFactory.Database();
+  try {
+    const results = sqliteDb.exec(sqlText);
+    if (!results || results.length === 0) {
+      return '✓ SQL statements executed successfully (0 SELECT result rows returned).';
+    }
+    return results.map((res, idx) => {
+      const cols = res.columns || [];
+      const rows = res.values || [];
+      const widths = cols.map((c, ci) =>
+        Math.max(String(c).length, ...rows.map(r => String(r[ci] ?? 'NULL').length))
+      );
+      const sep = '+' + widths.map(w => '-'.repeat(w + 2)).join('+') + '+';
+      const fmtRow = (vals) => '| ' + vals.map((v, i) => String(v ?? 'NULL').padEnd(widths[i], ' ')).join(' | ') + ' |';
+      return [
+        results.length > 1 ? `Result Set #${idx + 1}:` : '',
+        sep,
+        fmtRow(cols),
+        sep,
+        ...rows.map(fmtRow),
+        sep
+      ].filter(Boolean).join('\n');
+    }).join('\n\n');
+  } finally {
+    sqliteDb.close();
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   // ===== STATE =====
   let currentUser = null;
@@ -432,13 +461,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let searchTerm = '';
 
   let pendingDeepLinkLabId = new URLSearchParams(window.location.search).get('lab') || '';
+  let pendingMainDetected = null;
+  let pendingMainFileSummary = null;
 
   let podiumBadgesState = {
     gold: createMedalSvgUri('gold'),
     silver: createMedalSvgUri('silver'),
     bronze: createMedalSvgUri('bronze')
   };
-  let singleBadgeBase64 = null;
 
   let activeRequestLabId = null;
   let activeWorkspaceLabId = null;
@@ -452,6 +482,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ===== ELEMENTS =====
   const labsSectionsHost = document.getElementById('labsSectionsHost');
+  const skeletonEl = document.getElementById('labsLoadingSkeleton');
   const cloudRulesBanner = document.getElementById('cloudRulesBanner');
   const labModalOverlay = document.getElementById('labModalOverlay');
   const labRequestModalOverlay = document.getElementById('labRequestModalOverlay');
@@ -459,19 +490,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const labGradingOverlay = document.getElementById('labGradingOverlay');
   const badgeClaimModalOverlay = document.getElementById('badgeClaimModalOverlay');
 
-  const formAddLab = document.getElementById('formAddLab');
-  const labTasksBuilder = document.getElementById('labTasksBuilder');
-  const labVivaBuilder = document.getElementById('labVivaBuilder');
-
   const wsLivePreviewFrame = document.getElementById('wsLivePreviewFrame');
   const wsWebConsole = document.getElementById('wsWebConsole');
-  const wsCodeEditor = document.getElementById('wsCodeEditor');
   const wsCodeConsole = document.getElementById('wsCodeConsole');
   const wsOutputText = document.getElementById('wsOutputText');
-  const wsWebHtmlEditor = document.getElementById('wsWebHtmlEditor');
-  const wsWebCssEditor = document.getElementById('wsWebCssEditor');
-  const wsWebJsEditor = document.getElementById('wsWebJsEditor');
   const wsReportNotes = document.getElementById('wsReportNotes');
+
+  // Show loading skeleton initially until remote snapshot or timeout settles
+  if (skeletonEl) {
+    skeletonEl.classList.remove('hidden');
+    setTimeout(() => skeletonEl.classList.add('hidden'), 2500);
+  }
 
   function showToast(msg) {
     const el = document.getElementById('labToast');
@@ -479,9 +508,24 @@ document.addEventListener('DOMContentLoaded', () => {
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => el.classList.add('hidden'), 3600);
+    showToast._timer = setTimeout(() => el.classList.add('hidden'), 3800);
   }
 
+  // ===== DARK MODE TOGGLE =====
+  const themeBtn = document.getElementById('btnThemeToggle');
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.body.classList.toggle('labs-dark', isDark);
+    if (themeBtn) themeBtn.textContent = isDark ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'light');
+  themeBtn?.addEventListener('click', () => {
+    const next = document.body.classList.contains('labs-dark') ? 'light' : 'dark';
+    localStorage.setItem(STORAGE_KEYS.THEME, next);
+    applyTheme(next);
+  });
+
+  // ===== CLOUD RULES BANNER =====
   let cloudBannerDismissed = false;
   function showCloudRulesNoticeIfNeeded(err) {
     if (cloudBannerDismissed) return;
@@ -520,54 +564,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function mergeAllLabs() {
-    const localLabs = readJsonStore(STORAGE_KEYS.LABS, []);
-    const map = new Map();
-    if (!remoteLabsLoaded || (remoteLabs.length === 0 && localLabs.length === 0)) {
-      SEED_LABS.forEach(l => map.set(l.id, l));
-    }
-    remoteLabs.forEach(l => map.set(l.id, l));
-    localLabs.forEach(l => {
-      if (!map.has(l.id)) map.set(l.id, l);
-    });
-    allLabs = Array.from(map.values())
-      .map(l => ({ ...l, labFormat: normalizeLabFormat(l) }))
-      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-
-    renderLabs();
-    handleDeepLinkIfPending();
-  }
-
-  function handleDeepLinkIfPending() {
-    if (!pendingDeepLinkLabId) return;
-    const found = allLabs.find(l => l.id === pendingDeepLinkLabId);
-    if (!found) return;
-    pendingDeepLinkLabId = '';
-    try {
-      const cleanUrl = window.location.pathname;
-      window.history.replaceState({}, '', cleanUrl);
-    } catch {}
-    const state = getUserAccessState(found);
-    if (state === 'creator' || state === 'approved') {
-      openWorkspaceModal(found.id);
-    } else if (state === 'pending') {
-      showToast(`Your access request for "${found.name}" is pending creator approval.`);
-    } else {
-      openRequestAccessModal(found.id);
-    }
-  }
-
-  // ===== SANDBOX CONSOLE LISTENER FOR WEB DEV PREVIEW =====
-  window.addEventListener('message', (event) => {
-    if (!wsLivePreviewFrame || event.source !== wsLivePreviewFrame.contentWindow) return;
-    if (event.data && event.data.type === 'rise-lab-console' && wsWebConsole) {
-      wsWebConsole.classList.remove('hidden');
-      const prefix = event.data.level === 'error' ? '[Error] ' : '> ';
-      wsWebConsole.textContent += (wsWebConsole.textContent ? '\n' : '') + prefix + event.data.text;
-    }
-  });
-
-  // ===== ACCESS & PERMISSION HELPERS =====
+  // ===== ACCESS & DATA HELPERS =====
   function isLabCreator(lab) {
     if (!lab) return false;
     return lab.creatorUid === activeUid() || Boolean(lab._localOwner && !lab.isSeed);
@@ -677,370 +674,270 @@ document.addEventListener('DOMContentLoaded', () => {
     badgeClaimModalOverlay?.classList.remove('active');
   });
 
-  // ===== CREATE LAB MODAL: 3-FORMAT SWITCHING & BUILDERS =====
-  function initPodiumPreviews() {
-    podiumBadgesState = {
-      gold: createMedalSvgUri('gold'),
-      silver: createMedalSvgUri('silver'),
-      bronze: createMedalSvgUri('bronze')
-    };
-    const pg = document.getElementById('labPreviewGold');
-    const ps = document.getElementById('labPreviewSilver');
-    const pb = document.getElementById('labPreviewBronze');
-    if (pg) pg.src = podiumBadgesState.gold;
-    if (ps) ps.src = podiumBadgesState.silver;
-    if (pb) pb.src = podiumBadgesState.bronze;
-  }
-  initPodiumPreviews();
-
-  function addTaskBuilderRow(title = '', expected = '') {
-    if (!labTasksBuilder) return;
-    const idx = labTasksBuilder.children.length + 1;
-    const row = document.createElement('div');
-    row.className = 'lab-task-item-edit';
-    row.innerHTML = `
-      <input type="text" class="lt-title-inp" placeholder="Step ${idx} (e.g. Implement solution)" value="${escapeHtml(title)}" required>
-      <input type="text" class="lt-exp-inp" placeholder="Expected result / grading criteria" value="${escapeHtml(expected)}">
-      <button type="button" class="lab-task-remove-btn" title="Remove step">&times;</button>
-    `;
-    row.querySelector('.lab-task-remove-btn').addEventListener('click', () => {
-      if (labTasksBuilder.children.length <= 1) {
-        showToast('At least 1 rubric step is required.');
-        return;
+  // ===== RENDER LAB CARD & STATS (Shared between Live Grid & Wizard Step 4 Preview) =====
+  function computeCardProgress(lab, mySub, uid) {
+    const totalTasks = Math.max(1, (lab.tasks || []).length);
+    if (mySub) {
+      if (mySub.status === 'graded') {
+        const pct = Math.min(100, Math.round(((mySub.score || 0) / Math.max(1, Number(lab.maxMarks) || 25)) * 100));
+        return { pct: 100, label: `Completed · Scored ${mySub.score}/${lab.maxMarks} (${pct}%)` };
       }
-      row.remove();
-    });
-    labTasksBuilder.appendChild(row);
-  }
-
-  function addVivaBuilderRow(questionText = '') {
-    if (!labVivaBuilder) return;
-    const idx = labVivaBuilder.children.length + 1;
-    const row = document.createElement('div');
-    row.className = 'lab-task-item-edit';
-    row.style.gridTemplateColumns = '1fr auto';
-    row.innerHTML = `
-      <input type="text" class="lv-q-inp" placeholder="Viva Question ${idx}..." value="${escapeHtml(questionText)}" required>
-      <button type="button" class="lab-task-remove-btn" title="Remove question">&times;</button>
-    `;
-    row.querySelector('.lab-task-remove-btn').addEventListener('click', () => {
-      if (labVivaBuilder.children.length <= 1) {
-        showToast('Keep at least 1 viva checkpoint question.');
-        return;
-      }
-      row.remove();
-    });
-    labVivaBuilder.appendChild(row);
-  }
-
-  function resetCreateBuilders() {
-    if (labTasksBuilder) {
-      labTasksBuilder.innerHTML = '';
-      addTaskBuilderRow('Core Implementation / Deliverable', 'Clean, well-structured work');
-      addTaskBuilderRow('Verification & Final Output', 'Expected result verified');
-    }
-    if (labVivaBuilder) {
-      labVivaBuilder.innerHTML = '';
-      addVivaBuilderRow('Explain the core logic or architecture behind your practical.');
-      addVivaBuilderRow('What edge case or real-world optimization applies here?');
-    }
-  }
-  resetCreateBuilders();
-
-  document.getElementById('btnAddLabTask')?.addEventListener('click', () => addTaskBuilderRow());
-  document.getElementById('btnAddVivaQuestion')?.addEventListener('click', () => addVivaBuilderRow());
-
-  function setCreateLabFormat(fmtKey) {
-    const fmt = FORMAT_META[fmtKey] ? fmtKey : 'web_live';
-    const inpFmt = document.getElementById('inputLabFormat');
-    if (inpFmt) inpFmt.value = fmt;
-
-    document.querySelectorAll('#labFormatPicker .lab-fmt-option').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.format === fmt);
-    });
-
-    document.getElementById('createWebStarterWrap')?.classList.toggle('hidden', fmt !== 'web_live');
-    document.getElementById('createCodeStarterWrap')?.classList.toggle('hidden', fmt !== 'code_algo');
-    document.getElementById('createReportVivaWrap')?.classList.toggle('hidden', fmt !== 'report_viva');
-
-    // Disable hidden required viva inputs when not Format 3 so form submit never gets blocked
-    labVivaBuilder?.querySelectorAll('.lv-q-inp').forEach(inp => {
-      inp.required = (fmt === 'report_viva');
-    });
-
-    const subjSel = document.getElementById('inputLabSubject');
-    if (subjSel) {
-      if (fmt === 'web_live') {
-        subjSel.value = 'Web Dev';
-      } else if (fmt === 'code_algo') {
-        if (subjSel.value === 'Web Dev' || subjSel.value === 'System Design / Theory') {
-          subjSel.value = 'C / C++';
-        }
-      } else if (fmt === 'report_viva') {
-        if (subjSel.value === 'Web Dev') {
-          subjSel.value = 'System Design / Theory';
-        }
+      if (mySub.status === 'submitted') {
+        return { pct: 100, label: `Submitted Online · Pending Review` };
       }
     }
+    const draft = lab.isPreview ? null : readJsonStore(`rise_lab_draft_${lab.id}_${uid}`, null);
+    const doneSteps = mySub ? (mySub.checkedTasks || []).length : (draft?.checked?.length || 0);
+    const pct = Math.min(100, Math.round((doneSteps / totalTasks) * 100));
+    return { pct, label: `Progress: ${doneSteps}/${totalTasks} steps (${pct}%)` };
   }
 
-  document.querySelectorAll('#labFormatPicker .lab-fmt-option').forEach(btn => {
-    btn.addEventListener('click', () => setCreateLabFormat(btn.dataset.format));
-  });
+  function renderLabCardHtml(lab, metaOverride = null) {
+    const fmt = normalizeLabFormat(lab);
+    const meta = metaOverride || FORMAT_META[fmt] || FORMAT_META.web_live;
+    const uid = activeUid();
+    const isCreator = lab.isPreview ? false : isLabCreator(lab);
+    const accessState = lab.isPreview ? (lab.accessMode === 'selective' ? 'locked' : 'approved') : getUserAccessState(lab);
+    const isSelective = lab.accessMode === 'selective';
+    const subs = lab.isPreview ? [] : getLabSubmissions(lab.id);
+    const reqs = lab.isPreview ? [] : getLabRequests(lab.id);
+    const pendingReqCount = reqs.filter(r => r.status === 'pending').length;
+    const mySub = lab.isPreview ? null : (subsByLab[lab.id] || {})[uid];
 
-  // Create Web Starter HTML / CSS / JS tabs
-  document.querySelectorAll('#createWebStarterTabs .lab-ctab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('#createWebStarterTabs .lab-ctab').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      const target = tab.dataset.ctab;
-      document.getElementById('inputWebStarterHtml')?.classList.toggle('hidden', target !== 'html');
-      document.getElementById('inputWebStarterCss')?.classList.toggle('hidden', target !== 'css');
-      document.getElementById('inputWebStarterJs')?.classList.toggle('hidden', target !== 'js');
-    });
-  });
+    const semLabel = !lab.semester || lab.semester === 'all' ? 'All Sem' : `Sem ${escapeHtml(lab.semester)}`;
+    const cd = formatDeadlineCountdown(lab.deadline);
+    const prog = computeCardProgress(lab, mySub, uid);
 
-  function fillCreateWebTemplate() {
-    document.getElementById('inputWebStarterHtml').value = DEFAULT_WEB_STARTER.html;
-    document.getElementById('inputWebStarterCss').value = DEFAULT_WEB_STARTER.css;
-    document.getElementById('inputWebStarterJs').value = DEFAULT_WEB_STARTER.js;
-  }
-
-  document.getElementById('btnResetCreateWebTemplate')?.addEventListener('click', fillCreateWebTemplate);
-  document.getElementById('btnFillSampleStarter')?.addEventListener('click', () => {
-    const subj = document.getElementById('inputLabSubject')?.value || 'C / C++';
-    const inp = document.getElementById('inputLabStarterCode');
-    if (inp) inp.value = SUBJECT_STARTERS[subj] || SUBJECT_STARTERS['C / C++'];
-  });
-
-  function openCreateLabModal(preselectedFormat = 'web_live') {
-    const orgInput = document.getElementById('inputLabOrganizer');
-    if (orgInput && !orgInput.value.trim()) orgInput.value = userProfile.name || '';
-    if (!document.getElementById('inputWebStarterHtml').value.trim()) fillCreateWebTemplate();
-    if (!document.getElementById('inputLabStarterCode').value.trim()) {
-      document.getElementById('inputLabStarterCode').value = SUBJECT_STARTERS['C / C++'];
-    }
-    setCreateLabFormat(preselectedFormat);
-    labModalOverlay?.classList.add('active');
-  }
-
-  document.getElementById('btnHeroCreateLab')?.addEventListener('click', () => openCreateLabModal('web_live'));
-
-  // Unified Format Showcase / Switcher Cards
-  document.querySelectorAll('#labsFormatFilterBar [data-format]').forEach(card => {
-    card.addEventListener('click', (e) => {
-      const createBtn = e.target.closest('[data-create-format]');
-      if (createBtn) {
-        e.stopPropagation();
-        openCreateLabModal(createBtn.dataset.createFormat);
-        return;
-      }
-      setFormatFilter(card.dataset.format);
-    });
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        setFormatFilter(card.dataset.format);
-      }
-    });
-  });
-
-  // Semester Toggle inside Create Lab Modal
-  const semToggleBtns = document.querySelectorAll('#labSemToggle .sem-toggle-btn');
-  const labSemChipsWrap = document.getElementById('labSemChips');
-  const inputLabSemester = document.getElementById('inputLabSemester');
-
-  semToggleBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      semToggleBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (btn.dataset.semmode === 'all') {
-        labSemChipsWrap?.classList.add('hidden');
-        if (inputLabSemester) inputLabSemester.value = 'all';
+    let statusStripHtml = '';
+    if (mySub) {
+      if (mySub.status === 'graded') {
+        statusStripHtml = `<div class="lab-user-status-strip status-graded"><span>✓ Graded: ${mySub.score}/${lab.maxMarks} Marks</span><span>View Score ↗</span></div>`;
+      } else if (mySub.status === 'revision') {
+        statusStripHtml = `<div class="lab-user-status-strip status-revision"><span>↺ Revision Requested</span><span>Edit &amp; Resubmit</span></div>`;
       } else {
-        labSemChipsWrap?.classList.remove('hidden');
-        const activeChip = labSemChipsWrap?.querySelector('.sc-chip.active') || labSemChipsWrap?.querySelector('.sc-chip');
-        if (activeChip) {
-          labSemChipsWrap.querySelectorAll('.sc-chip').forEach(c => c.classList.remove('active'));
-          activeChip.classList.add('active');
-          if (inputLabSemester) inputLabSemester.value = activeChip.dataset.sem || '1';
-        }
+        statusStripHtml = `<div class="lab-user-status-strip status-submitted"><span>📝 Submitted Online</span><span>Waiting Review</span></div>`;
       }
-    });
-  });
+    } else if (!isCreator && isSelective && !lab.isPreview) {
+      if (accessState === 'approved') {
+        statusStripHtml = `<div class="lab-user-status-strip status-approved"><span>✓ Approved Seat</span><span>Open &amp; Solve</span></div>`;
+      } else if (accessState === 'pending') {
+        statusStripHtml = `<div class="lab-user-status-strip status-pending"><span>⏳ Join Request Pending</span><span>Creator Review</span></div>`;
+      } else if (accessState === 'rejected') {
+        statusStripHtml = `<div class="lab-user-status-strip status-revision"><span>✕ Request Declined</span><span>Re-apply with Roll No.</span></div>`;
+      }
+    }
 
-  labSemChipsWrap?.querySelectorAll('.sc-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      labSemChipsWrap.querySelectorAll('.sc-chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      if (inputLabSemester) inputLabSemester.value = chip.dataset.sem || '1';
-    });
-  });
-
-  // Access Mode Picker (Open vs Selective)
-  const accessCards = document.querySelectorAll('#labAccessModePicker .event-type-card');
-  const inputLabAccessMode = document.getElementById('inputLabAccessMode');
-  const selectiveRollsWrap = document.getElementById('selectiveRollsWrap');
-
-  accessCards.forEach(card => {
-    card.addEventListener('click', () => {
-      accessCards.forEach(c => c.classList.remove('active'));
-      card.classList.add('active');
-      const mode = card.dataset.access || 'open';
-      if (inputLabAccessMode) inputLabAccessMode.value = mode;
-      selectiveRollsWrap?.classList.toggle('hidden', mode !== 'selective');
-    });
-  });
-
-  // Badge Mode Toggle
-  const badgeModeBtns = document.querySelectorAll('#labBadgeModeToggle .bm-btn');
-  const inputLabBadgeMode = document.getElementById('inputLabBadgeMode');
-  const labPodiumGrid = document.getElementById('labPodiumGrid');
-  const labSingleBadgeBox = document.getElementById('labSingleBadgeBox');
-
-  badgeModeBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      badgeModeBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const mode = btn.dataset.bmode || 'podium';
-      if (inputLabBadgeMode) inputLabBadgeMode.value = mode;
-      labPodiumGrid?.classList.toggle('hidden', mode !== 'podium');
-      labSingleBadgeBox?.classList.toggle('hidden', mode !== 'single');
-    });
-  });
-
-  [
-    ['inputLabGoldBadge', 'gold', 'labPreviewGold'],
-    ['inputLabSilverBadge', 'silver', 'labPreviewSilver'],
-    ['inputLabBronzeBadge', 'bronze', 'labPreviewBronze']
-  ].forEach(([inpId, tier, previewId]) => {
-    document.getElementById(inpId)?.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const uri = await compressImageFile(file, 400, true);
-        podiumBadgesState[tier] = uri;
-        const img = document.getElementById(previewId);
-        if (img) img.src = uri;
-      } catch (err) { console.warn('Medal compress skipped:', err); }
-    });
-  });
-
-  document.getElementById('inputLabSingleBadge')?.addEventListener('change', async (e) => {
-    const file = e.target.files?.[0];
-    const content = document.getElementById('labSingleBadgeContent');
-    if (!file || !content) return;
-    try {
-      singleBadgeBase64 = await compressImageFile(file, 400, true);
-      content.innerHTML = `<img src="${singleBadgeBase64}" class="badge-preview-img" alt="Lab Badge Preview"><span class="upload-subtext" style="color:#065f46;font-weight:700;">✓ Custom Badge Ready</span>`;
-    } catch (err) { console.warn('Single badge upload skipped:', err); }
-  });
-
-  // Publish Lab Form Submit
-  formAddLab?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('btnPublishLab');
-    if (btn) { btn.disabled = true; btn.textContent = 'Publishing Lab...'; }
-
-    const labFormat = document.getElementById('inputLabFormat').value || 'web_live';
-    const name = document.getElementById('inputLabName').value.trim();
-    const organizer = document.getElementById('inputLabOrganizer').value.trim() || userProfile.name;
-    const subject = document.getElementById('inputLabSubject').value;
-    const maxMarks = Math.min(100, Math.max(5, Number(document.getElementById('inputLabMaxMarks').value) || 25));
-    const deadline = document.getElementById('inputLabDeadline').value || '';
-    const desc = document.getElementById('inputLabDesc').value.trim();
-    const semester = inputLabSemester?.value || 'all';
-    const accessMode = inputLabAccessMode?.value || 'open';
-    const allowedRollsRaw = document.getElementById('inputLabAllowedRolls')?.value || '';
-    const allowedRolls = accessMode === 'selective'
-      ? allowedRollsRaw.split(',').map(s => s.trim()).filter(Boolean)
-      : [];
-
-    const tasks = Array.from(labTasksBuilder.querySelectorAll('.lab-task-item-edit')).map(row => ({
-      title: row.querySelector('.lt-title-inp').value.trim(),
-      expected: row.querySelector('.lt-exp-inp').value.trim()
-    })).filter(t => t.title);
-
-    const badgeMode = inputLabBadgeMode?.value || 'podium';
-
-    const newLabPayload = {
-      labFormat,
-      name,
-      organizer,
-      creatorUid: activeUid(),
-      subject,
-      maxMarks,
-      deadline,
-      desc,
-      semester,
-      accessMode,
-      allowedRolls,
-      approvedUids: [],
-      tasks: tasks.length ? tasks : [{ title: 'Complete Practical Task', expected: 'Verified result' }],
-      badgeMode,
-      podiumBadges: badgeMode === 'podium' ? { ...podiumBadgesState } : null,
-      badgeImage: badgeMode === 'single' ? (singleBadgeBase64 || createMedalSvgUri('finisher')) : null,
-      createdAt: new Date().toISOString()
-    };
-
-    if (labFormat === 'web_live') {
-      newLabPayload.starterWeb = {
-        html: document.getElementById('inputWebStarterHtml').value || '',
-        css: document.getElementById('inputWebStarterCss').value || '',
-        js: document.getElementById('inputWebStarterJs').value || ''
-      };
-    } else if (labFormat === 'code_algo') {
-      newLabPayload.sampleInput = document.getElementById('inputLabSampleInput').value.trim();
-      newLabPayload.expectedOutput = document.getElementById('inputLabExpectedOutput').value.trim();
-      newLabPayload.starterCode = document.getElementById('inputLabStarterCode').value || SUBJECT_STARTERS[subject] || '';
+    let primaryBtnHtml = '';
+    if (accessState === 'creator' || accessState === 'approved') {
+      const label = mySub ? 'Open My Submission →' : (isCreator ? 'Preview Workspace →' : 'Join & Solve →');
+      primaryBtnHtml = `<button type="button" class="lab-btn-primary" data-open-ws="${escapeHtml(lab.id)}">${label}</button>`;
+    } else if (accessState === 'pending') {
+      primaryBtnHtml = `<button type="button" class="lab-btn-primary is-waiting" disabled>⏳ Approval Pending</button>`;
     } else {
-      newLabPayload.proofNote = document.getElementById('inputLabProofNote').value.trim();
-      newLabPayload.vivaQuestions = Array.from(labVivaBuilder.querySelectorAll('.lv-q-inp'))
-        .map(inp => inp.value.trim())
-        .filter(Boolean);
+      primaryBtnHtml = `<button type="button" class="lab-btn-primary is-request" data-req-lab="${escapeHtml(lab.id)}">🔒 Request Seat</button>`;
     }
 
-    let createdId = 'local_lab_' + Date.now();
-    let syncedRemote = false;
+    const manageBtnHtml = isCreator
+      ? `<button type="button" class="lab-btn-manage" data-manage-lab="${escapeHtml(lab.id)}">Manage &amp; Score (${subs.length}${pendingReqCount ? ` · ${pendingReqCount} req` : ''})</button>`
+      : `<button type="button" class="lab-btn-secondary" data-board-lab="${escapeHtml(lab.id)}">🏆 Ranks</button>`;
 
-    try {
-      const ref = await addDoc(collection(db, 'labs'), newLabPayload);
-      createdId = ref.id;
-      syncedRemote = true;
-    } catch (err) {
-      console.warn('Firestore labs write blocked or offline:', err);
-      showCloudRulesNoticeIfNeeded(err);
+    const shareBtnHtml = `<button type="button" class="lab-btn-icon" data-share-lab="${escapeHtml(lab.id)}" title="Copy Invite Link">🔗</button>`;
+    const deleteBtnHtml = (isCreator && !lab.isSeed)
+      ? `<button type="button" class="lab-btn-icon is-danger" data-del-lab="${escapeHtml(lab.id)}" title="Delete Lab">🗑</button>`
+      : '';
+
+    const initials = String(lab.organizer || 'R').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    const extraCount = fmt === 'report_viva' ? `${(lab.vivaQuestions || []).length}Q` : `${(lab.tasks || []).length}`;
+    const extraLabel = fmt === 'report_viva' ? 'Viva' : 'Steps';
+
+    return `
+      <div class="event-card lab-card ${meta.cardClass}">
+        <div class="ec-header">
+          <div class="lab-card-badges">
+            <span class="lab-access-pill ${isSelective ? 'is-selective' : 'is-open'}">
+              ${isSelective ? '🔒 Selective' : '🌐 Open'}
+            </span>
+            <span class="lab-subject-pill">${escapeHtml(lab.subject || 'Practical')}</span>
+          </div>
+          <span class="lab-countdown-pill ${cd.cls}">${escapeHtml(cd.text)}</span>
+        </div>
+
+        <h3 class="ec-title">${escapeHtml(lab.name)}</h3>
+        <p class="ec-desc">${escapeHtml(lab.desc)}</p>
+
+        <div class="lab-meta-grid">
+          <span class="lab-meta-item"><span>Marks</span><strong>${Number(lab.maxMarks) || 25}</strong></span>
+          <span class="lab-meta-item"><span>${extraLabel}</span><strong>${extraCount}</strong></span>
+          <span class="lab-meta-item"><span>Peers</span><strong>${subs.length}</strong></span>
+          <span class="lab-meta-item"><span>Batch</span><strong>${semLabel}</strong></span>
+        </div>
+
+        <div class="lab-card-progress-wrap">
+          <div class="lab-card-progress-top">
+            <span>${escapeHtml(prog.label)}</span>
+            <span>${prog.pct}%</span>
+          </div>
+          <div class="lab-card-progress-track">
+            <div class="lab-card-progress-fill" style="width:${prog.pct}%;"></div>
+          </div>
+        </div>
+
+        ${statusStripHtml}
+
+        <div class="ec-footer" style="margin-top:6px;">
+          <div class="ec-org">
+            <div class="ec-org-av" style="background:#062D27; color:#c6f36b;">${escapeHtml(initials)}</div>
+            <span class="ec-org-name">${escapeHtml(lab.organizer || 'Mentor')}${isCreator ? ' · Creator (You)' : ''}</span>
+          </div>
+        </div>
+
+        <div class="lab-card-actions">
+          ${primaryBtnHtml}
+          ${manageBtnHtml}
+          ${shareBtnHtml}
+          ${deleteBtnHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function updateHeroStats() {
+    const uid = activeUid();
+    const total = allLabs.length;
+    const openCount = allLabs.filter(l => (l.accessMode || 'open') === 'open').length;
+    let completed = 0;
+    let myScoreSum = 0;
+
+    for (const lab of allLabs) {
+      const sub = (subsByLab[lab.id] || {})[uid];
+      if (!sub) continue;
+      if (sub.status === 'submitted' || sub.status === 'graded') completed += 1;
+      if (sub.status === 'graded') myScoreSum += (Number(sub.score) || 0);
     }
 
-    const cachedLab = { id: createdId, ...newLabPayload, _localOwner: true };
-    const existingCache = readJsonStore(STORAGE_KEYS.LABS, []);
-    writeJsonStore(STORAGE_KEYS.LABS, [cachedLab, ...existingCache.filter(l => l.id !== createdId)]);
+    const setStat = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    setStat('statTotalLabs', total);
+    setStat('statOpenLabs', openCount);
+    setStat('statCompletedLabs', completed);
+    setStat('statMyScore', myScoreSum);
+  }
 
-    if (!syncedRemote) {
-      mergeAllLabs();
+  // ===== INITIALIZE 4-STEP WIZARD =====
+  const wizardCtrl = initCreateWizard({
+    getUserProfile: () => userProfile,
+    getActiveUid: () => activeUid(),
+    podiumBadgesState,
+    createMedalSvgUri,
+    compressImageFile,
+    renderPreviewCardHtml: (previewLab) => renderLabCardHtml(previewLab),
+    showToast,
+    onPublishLab: async (newLabPayload) => {
+      let createdId = 'local_lab_' + Date.now();
+      let syncedRemote = false;
+      try {
+        const ref = await addDoc(collection(db, 'labs'), newLabPayload);
+        createdId = ref.id;
+        syncedRemote = true;
+      } catch (err) {
+        console.warn('Firestore labs write fallback:', err);
+        showCloudRulesNoticeIfNeeded(err);
+      }
+
+      const cachedLab = { id: createdId, ...newLabPayload, _localOwner: true };
+      const existingCache = readJsonStore(STORAGE_KEYS.LABS, []);
+      writeJsonStore(STORAGE_KEYS.LABS, [cachedLab, ...existingCache.filter(l => l.id !== createdId)]);
+
+      if (!syncedRemote) mergeAllLabs();
+      closeAllModals();
+      showToast(syncedRemote ? '✓ Published live for all campus peers!' : '✓ Saved locally (publish Firestore rules for cross-account sync).');
     }
-
-    if (btn) { btn.disabled = false; btn.textContent = 'Publish Lab Practical for Peers ✦'; }
-    formAddLab.reset();
-    resetCreateBuilders();
-    initPodiumPreviews();
-    singleBadgeBase64 = null;
-    if (inputLabAccessMode) inputLabAccessMode.value = 'open';
-    accessCards.forEach(c => c.classList.toggle('active', c.dataset.access === 'open'));
-    selectiveRollsWrap?.classList.add('hidden');
-
-    closeAllModals();
-    showToast(syncedRemote ? '✓ Published live for all campus peers!' : '✓ Saved locally (see Cloud Sync notice to share across accounts).');
   });
 
-  // ===== FILTER & SEARCH LISTENERS =====
+  // ===== MAIN PAGE DROPZONE INTEGRATION =====
+  attachDropzoneController({
+    zoneEl: document.getElementById('mainUploadDropzone'),
+    inputEl: document.getElementById('mainUploadInput'),
+    fileCardEl: document.getElementById('mainUploadFileCard'),
+    fileNameEl: document.getElementById('mainUploadFileName'),
+    fileSizeEl: document.getElementById('mainUploadFileSize'),
+    statusEl: document.getElementById('mainUploadStatus'),
+    progressFillEl: document.getElementById('mainUploadProgress'),
+    progressTextEl: document.getElementById('mainUploadProgressText'),
+    errorEl: document.getElementById('mainUploadError'),
+    removeBtnEl: document.getElementById('btnRemoveMainUpload'),
+    onFileProcessed: async ({ file, ext, arrayBuffer, textContent, setProgress }) => {
+      const unpacked = await extractRawContent({
+        file,
+        ext,
+        arrayBuffer,
+        textContent,
+        onProgress: setProgress
+      });
+      setProgress(95, 'Extracting lab fields...');
+      pendingMainDetected = detectLabStructure({
+        fileName: file.name,
+        ext,
+        rawText: unpacked.rawText,
+        files: unpacked.files
+      });
+      pendingMainFileSummary = { name: file.name, size: file.size, status: 'Detected ✓' };
+      document.getElementById('btnOpenWizardWithUpload')?.classList.remove('hidden');
+      showToast(`✓ Detected ${pendingMainDetected.fields.format === 'web_live' ? 'Web Studio' : pendingMainDetected.fields.format === 'code_algo' ? 'Code & Test Cases' : 'Report & Viva'} from ${file.name}!`);
+      wizardCtrl?.openWizard({
+        detectedPayload: pendingMainDetected,
+        fileSummary: pendingMainFileSummary
+      });
+    },
+    onFileCleared: () => {
+      pendingMainDetected = null;
+      pendingMainFileSummary = null;
+      document.getElementById('btnOpenWizardWithUpload')?.classList.add('hidden');
+    }
+  });
+
+  document.getElementById('btnOpenWizardWithUpload')?.addEventListener('click', () => {
+    if (!pendingMainDetected) return;
+    wizardCtrl?.openWizard({
+      detectedPayload: pendingMainDetected,
+      fileSummary: pendingMainFileSummary
+    });
+  });
+
+  document.getElementById('btnHeroCreateLab')?.addEventListener('click', () => wizardCtrl?.openWizard());
+  document.getElementById('btnHeroJumpUpload')?.addEventListener('click', () => {
+    document.getElementById('mainUploadDropzone')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('mainUploadInput')?.click();
+  });
+
+  // ===== FILTER & FORMAT SHOWCASE LISTENERS =====
   function setFormatFilter(fmtKey) {
     filterFormat = fmtKey || 'all';
+    document.getElementById('btnShowAllFormats')?.classList.toggle('active', filterFormat === 'all');
     document.querySelectorAll('#labsFormatFilterBar [data-format]').forEach(t => {
       t.classList.toggle('active', t.dataset.format === filterFormat);
     });
     renderLabs();
   }
+
+  document.getElementById('btnShowAllFormats')?.addEventListener('click', () => setFormatFilter('all'));
+
+  document.querySelectorAll('#labsFormatFilterBar [data-format]').forEach(card => {
+    card.addEventListener('click', (e) => {
+      const createBtn = e.target.closest('[data-create-format]');
+      if (createBtn) {
+        e.stopPropagation();
+        wizardCtrl?.openWizard({ preselectedFormat: createBtn.dataset.createFormat });
+        return;
+      }
+      setFormatFilter(filterFormat === card.dataset.format ? 'all' : card.dataset.format);
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setFormatFilter(filterFormat === card.dataset.format ? 'all' : card.dataset.format);
+      }
+    });
+  });
 
   document.querySelectorAll('#labsAccessFilterBar .lab-subj-pill').forEach(pill => {
     pill.addEventListener('click', () => {
@@ -1056,10 +953,42 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLabs();
   });
 
-  // ===== RENDER 3 SEPARATED FORMAT SECTIONS & LAB CARDS =====
+  // ===== MERGE & RENDER LABS =====
+  function mergeAllLabs() {
+    const localLabs = readJsonStore(STORAGE_KEYS.LABS, []);
+    const map = new Map();
+    if (!remoteLabsLoaded || (remoteLabs.length === 0 && localLabs.length === 0)) {
+      SEED_LABS.forEach(l => map.set(l.id, l));
+    }
+    remoteLabs.forEach(l => map.set(l.id, l));
+    localLabs.forEach(l => {
+      if (!map.has(l.id)) map.set(l.id, l);
+    });
+    allLabs = Array.from(map.values())
+      .map(l => ({ ...l, labFormat: normalizeLabFormat(l) }))
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+    if (skeletonEl && remoteLabsLoaded) skeletonEl.classList.add('hidden');
+    renderLabs();
+    handleDeepLinkIfPending();
+  }
+
+  function handleDeepLinkIfPending() {
+    if (!pendingDeepLinkLabId) return;
+    const found = allLabs.find(l => l.id === pendingDeepLinkLabId);
+    if (!found) return;
+    pendingDeepLinkLabId = '';
+    try { window.history.replaceState({}, '', window.location.pathname); } catch {}
+    const state = getUserAccessState(found);
+    if (state === 'creator' || state === 'approved') openWorkspaceModal(found.id);
+    else if (state === 'pending') showToast(`Access request for "${found.name}" is pending creator approval.`);
+    else openRequestAccessModal(found.id);
+  }
+
   function renderLabs() {
     if (!labsSectionsHost) return;
     const uid = activeUid();
+    updateHeroStats();
 
     const webCount = allLabs.filter(l => l.labFormat === 'web_live').length;
     const codeCount = allLabs.filter(l => l.labFormat === 'code_algo').length;
@@ -1083,9 +1012,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     };
 
-    const formatOrder = filterFormat === 'all'
-      ? ['web_live', 'code_algo', 'report_viva']
-      : [filterFormat];
+    const formatOrder = filterFormat === 'all' ? ['web_live', 'code_algo', 'report_viva'] : [filterFormat];
 
     labsSectionsHost.innerHTML = formatOrder.map(fmtKey => {
       const meta = FORMAT_META[fmtKey];
@@ -1095,7 +1022,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="lab-card-create-slot" data-sec-create="${fmtKey}" role="button" tabindex="0">
           <div class="add-icon-wrap">+</div>
           <strong>${escapeHtml(meta.addLabel)}</strong>
-          <span>${escapeHtml(meta.desc)}</span>
+          <span>${labsInFmt.length === 0 ? 'No matching labs yet — click to create in this format.' : meta.desc}</span>
         </div>
       `;
 
@@ -1117,131 +1044,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('');
 
     labsSectionsHost.querySelectorAll('[data-sec-create]').forEach(btn => {
-      btn.addEventListener('click', () => openCreateLabModal(btn.dataset.secCreate));
+      btn.addEventListener('click', () => wizardCtrl?.openWizard({ preselectedFormat: btn.dataset.secCreate }));
       if (btn.classList.contains('lab-card-create-slot')) {
         btn.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            openCreateLabModal(btn.dataset.secCreate);
+            wizardCtrl?.openWizard({ preselectedFormat: btn.dataset.secCreate });
           }
         });
       }
     });
-    labsSectionsHost.querySelectorAll('[data-open-ws]').forEach(btn => {
-      btn.addEventListener('click', () => openWorkspaceModal(btn.dataset.openWs));
-    });
-    labsSectionsHost.querySelectorAll('[data-req-lab]').forEach(btn => {
-      btn.addEventListener('click', () => openRequestAccessModal(btn.dataset.reqLab));
-    });
-    labsSectionsHost.querySelectorAll('[data-manage-lab]').forEach(btn => {
-      btn.addEventListener('click', () => openGradingModal(btn.dataset.manageLab, 'submissions'));
-    });
-    labsSectionsHost.querySelectorAll('[data-board-lab]').forEach(btn => {
-      btn.addEventListener('click', () => openGradingModal(btn.dataset.boardLab, 'scoreboard'));
-    });
-    labsSectionsHost.querySelectorAll('[data-share-lab]').forEach(btn => {
-      btn.addEventListener('click', () => copyLabShareLink(btn.dataset.shareLab));
-    });
-    labsSectionsHost.querySelectorAll('[data-del-lab]').forEach(btn => {
-      btn.addEventListener('click', () => handleDeleteLab(btn.dataset.delLab));
-    });
-  }
-
-  function renderLabCardHtml(lab, meta) {
-    const uid = activeUid();
-    const isCreator = isLabCreator(lab);
-    const accessState = getUserAccessState(lab);
-    const isSelective = lab.accessMode === 'selective';
-    const subs = getLabSubmissions(lab.id);
-    const reqs = getLabRequests(lab.id);
-    const pendingReqCount = reqs.filter(r => r.status === 'pending').length;
-    const mySub = (subsByLab[lab.id] || {})[uid];
-
-    const semLabel = !lab.semester || lab.semester === 'all' ? 'All Semesters' : `Sem ${escapeHtml(lab.semester)}`;
-    const deadlineText = lab.deadline ? escapeHtml(lab.deadline) : 'Flexible';
-
-    let statusStripHtml = '';
-    if (mySub) {
-      if (mySub.status === 'graded') {
-        statusStripHtml = `<div class="lab-user-status-strip status-graded"><span>✓ Graded: ${mySub.score}/${lab.maxMarks} Marks</span><span>View Result ↗</span></div>`;
-      } else if (mySub.status === 'revision') {
-        statusStripHtml = `<div class="lab-user-status-strip status-revision"><span>↺ Revision Requested</span><span>Edit &amp; Resubmit</span></div>`;
-      } else {
-        statusStripHtml = `<div class="lab-user-status-strip status-submitted"><span>📝 Submitted Online</span><span>Waiting Review</span></div>`;
-      }
-    } else if (!isCreator && isSelective) {
-      if (accessState === 'approved') {
-        statusStripHtml = `<div class="lab-user-status-strip status-approved"><span>✓ Approved Seat</span><span>Open &amp; Solve</span></div>`;
-      } else if (accessState === 'pending') {
-        statusStripHtml = `<div class="lab-user-status-strip status-pending"><span>⏳ Join Request Pending</span><span>Creator Review</span></div>`;
-      } else if (accessState === 'rejected') {
-        statusStripHtml = `<div class="lab-user-status-strip status-revision"><span>✕ Request Declined</span><span>Re-apply with Roll No.</span></div>`;
-      }
-    }
-
-    let primaryBtnHtml = '';
-    if (accessState === 'creator' || accessState === 'approved') {
-      const label = mySub ? 'Open My Submission →' : (isCreator ? 'Preview Workspace →' : 'Join & Solve Online →');
-      primaryBtnHtml = `<button type="button" class="lab-btn-primary" data-open-ws="${escapeHtml(lab.id)}">${label}</button>`;
-    } else if (accessState === 'pending') {
-      primaryBtnHtml = `<button type="button" class="lab-btn-primary is-waiting" disabled>⏳ Approval Pending</button>`;
-    } else {
-      primaryBtnHtml = `<button type="button" class="lab-btn-primary is-request" data-req-lab="${escapeHtml(lab.id)}">🔒 Request Seat</button>`;
-    }
-
-    const manageBtnHtml = isCreator
-      ? `<button type="button" class="lab-btn-manage" data-manage-lab="${escapeHtml(lab.id)}">Manage &amp; Score (${subs.length}${pendingReqCount ? ` · ${pendingReqCount} req` : ''})</button>`
-      : `<button type="button" class="lab-btn-secondary" data-board-lab="${escapeHtml(lab.id)}">🏆 Scoreboard</button>`;
-
-    const shareBtnHtml = `<button type="button" class="lab-btn-icon" data-share-lab="${escapeHtml(lab.id)}" title="Copy Invite Link for Peers">🔗</button>`;
-    const deleteBtnHtml = (isCreator && !lab.isSeed)
-      ? `<button type="button" class="lab-btn-icon is-danger" data-del-lab="${escapeHtml(lab.id)}" title="Delete Lab">🗑</button>`
-      : '';
-
-    const initials = String(lab.organizer || 'R').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    const extraCountLabel = lab.labFormat === 'report_viva'
-      ? `Viva: <strong>${(lab.vivaQuestions || []).length}Q</strong>`
-      : `Steps: <strong>${(lab.tasks || []).length}</strong>`;
-
-    return `
-      <div class="event-card lab-card ${meta.cardClass}">
-        <div class="ec-header">
-          <div class="lab-card-badges">
-            <span class="lab-access-pill ${isSelective ? 'is-selective' : 'is-open'}">
-              ${isSelective ? '🔒 Selective' : '🌐 Open'}
-            </span>
-            <span class="lab-subject-pill">${escapeHtml(lab.subject || 'Practical')}</span>
-          </div>
-          <span class="ec-date">${semLabel}</span>
-        </div>
-
-        <h3 class="ec-title">${escapeHtml(lab.name)}</h3>
-        <p class="ec-desc">${escapeHtml(lab.desc)}</p>
-
-        <div class="lab-meta-grid">
-          <span class="lab-meta-item">Marks: <strong>${Number(lab.maxMarks) || 25}</strong></span>
-          <span class="lab-meta-item">${extraCountLabel}</span>
-          <span class="lab-meta-item">Peers: <strong>${subs.length}</strong></span>
-          <span class="lab-meta-item">Due: <strong>${deadlineText}</strong></span>
-        </div>
-
-        ${statusStripHtml}
-
-        <div class="ec-footer" style="margin-top:8px;">
-          <div class="ec-org">
-            <div class="ec-org-av" style="background:var(--primary); color:var(--accent);">${escapeHtml(initials)}</div>
-            <span class="ec-org-name">${escapeHtml(lab.organizer || 'Mentor')}${isCreator ? ' · Creator (You)' : ''}</span>
-          </div>
-        </div>
-
-        <div class="lab-card-actions">
-          ${primaryBtnHtml}
-          ${manageBtnHtml}
-          ${shareBtnHtml}
-          ${deleteBtnHtml}
-        </div>
-      </div>
-    `;
+    labsSectionsHost.querySelectorAll('[data-open-ws]').forEach(btn => btn.addEventListener('click', () => openWorkspaceModal(btn.dataset.openWs)));
+    labsSectionsHost.querySelectorAll('[data-req-lab]').forEach(btn => btn.addEventListener('click', () => openRequestAccessModal(btn.dataset.reqLab)));
+    labsSectionsHost.querySelectorAll('[data-manage-lab]').forEach(btn => btn.addEventListener('click', () => openGradingModal(btn.dataset.manageLab, 'submissions')));
+    labsSectionsHost.querySelectorAll('[data-board-lab]').forEach(btn => btn.addEventListener('click', () => openGradingModal(btn.dataset.boardLab, 'scoreboard')));
+    labsSectionsHost.querySelectorAll('[data-share-lab]').forEach(btn => btn.addEventListener('click', () => copyLabShareLink(btn.dataset.shareLab)));
+    labsSectionsHost.querySelectorAll('[data-del-lab]').forEach(btn => btn.addEventListener('click', () => handleDeleteLab(btn.dataset.delLab)));
   }
 
   async function handleDeleteLab(labId) {
@@ -1255,7 +1073,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Lab removed.');
   }
 
-  // ===== SELECTIVE REQUEST ACCESS FLOW =====
+  // ===== SELECTIVE REQUEST ACCESS =====
   function openRequestAccessModal(labId) {
     const lab = allLabs.find(l => l.id === labId);
     if (!lab) return;
@@ -1273,32 +1091,17 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     const lab = allLabs.find(l => l.id === activeRequestLabId);
     if (!lab) return;
-
     const uid = activeUid();
     const name = document.getElementById('reqStudentName').value.trim();
     const rollNumber = document.getElementById('reqStudentRoll').value.trim();
     const semester = document.getElementById('reqStudentSem').value;
     const note = document.getElementById('reqNote').value.trim();
 
-    if (rollNumber) {
-      userProfile.rollNumber = rollNumber;
-      localStorage.setItem(STORAGE_KEYS.ROLL, rollNumber);
-    }
-    if (name) {
-      userProfile.name = name;
-      localStorage.setItem('studentName', name);
-    }
+    if (rollNumber) { userProfile.rollNumber = rollNumber; localStorage.setItem(STORAGE_KEYS.ROLL, rollNumber); }
+    if (name) { userProfile.name = name; localStorage.setItem('studentName', name); }
 
     const autoApproved = isRollPreApproved(lab, rollNumber, name);
-    const reqObj = {
-      uid,
-      name,
-      rollNumber,
-      semester,
-      note,
-      status: autoApproved ? 'approved' : 'pending',
-      requestedAt: new Date().toISOString()
-    };
+    const reqObj = { uid, name, rollNumber, semester, note, status: autoApproved ? 'approved' : 'pending', requestedAt: new Date().toISOString() };
 
     if (!reqsByLab[lab.id]) reqsByLab[lab.id] = {};
     reqsByLab[lab.id][uid] = reqObj;
@@ -1311,10 +1114,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await updateDoc(doc(db, 'labs', lab.id), { approvedUids: nextApproved });
         lab.approvedUids = nextApproved;
       }
-    } catch (err) {
-      console.warn('Request write note:', err);
-      showCloudRulesNoticeIfNeeded(err);
-    }
+    } catch (err) { showCloudRulesNoticeIfNeeded(err); }
 
     closeAllModals();
     renderLabs();
@@ -1326,32 +1126,50 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ===== SPACIOUS 3-FORMAT LAB WORKSPACE =====
+  // ===== SPACIOUS WORKSPACE STUDIO WITH CODEMIRROR + PYODIDE + SQL.JS =====
+  let wsDraftTimer = null;
+  function saveWorkspaceDraft() {
+    if (!activeWorkspaceLabId) return;
+    clearTimeout(wsDraftTimer);
+    wsDraftTimer = setTimeout(() => {
+      const key = `rise_lab_draft_${activeWorkspaceLabId}_${activeUid()}`;
+      const draft = {
+        webHtml: wsCmHtml?.getValue() || '',
+        webCss: wsCmCss?.getValue() || '',
+        webJs: wsCmJs?.getValue() || '',
+        code: wsCmCode?.getValue() || '',
+        outputText: wsOutputText?.value || '',
+        reportNotes: wsReportNotes?.value || '',
+        vivaAnswers: collectVivaAnswersFromUi(),
+        repoLink: document.getElementById('wsRepoLink')?.value || '',
+        checked: Array.from(activeWorkspaceChecked),
+        screenshot: activeWorkspaceScreenshot || ''
+      };
+      writeJsonStore(key, draft);
+      const badge = document.getElementById('wsDraftStatus');
+      if (badge) badge.textContent = 'Draft saved ✓';
+    }, 100);
+  }
+
+  const wsCmHtml = createCodeMirrorWrapper(document.getElementById('wsWebHtmlEditor'), 'xml', saveWorkspaceDraft);
+  const wsCmCss = createCodeMirrorWrapper(document.getElementById('wsWebCssEditor'), 'css', saveWorkspaceDraft);
+  const wsCmJs = createCodeMirrorWrapper(document.getElementById('wsWebJsEditor'), 'javascript', saveWorkspaceDraft);
+  const wsCmCode = createCodeMirrorWrapper(document.getElementById('wsCodeEditor'), 'text/x-python', saveWorkspaceDraft);
+
+  window.addEventListener('message', (event) => {
+    if (!wsLivePreviewFrame || event.source !== wsLivePreviewFrame.contentWindow) return;
+    if (event.data && event.data.type === 'rise-lab-console' && wsWebConsole) {
+      wsWebConsole.classList.remove('hidden');
+      const prefix = event.data.level === 'error' ? '[Error] ' : '> ';
+      wsWebConsole.textContent += (wsWebConsole.textContent ? '\n' : '') + prefix + event.data.text;
+    }
+  });
+
   function collectVivaAnswersFromUi() {
     return Array.from(document.querySelectorAll('#wsVivaAnswersList [data-viva-idx]')).map(ta => ({
       question: ta.dataset.vivaQ || '',
       answer: ta.value || ''
     }));
-  }
-
-  function saveWorkspaceDraft() {
-    if (!activeWorkspaceLabId) return;
-    const key = `rise_lab_draft_${activeWorkspaceLabId}_${activeUid()}`;
-    const draft = {
-      webHtml: wsWebHtmlEditor?.value || '',
-      webCss: wsWebCssEditor?.value || '',
-      webJs: wsWebJsEditor?.value || '',
-      code: wsCodeEditor?.value || '',
-      outputText: wsOutputText?.value || '',
-      reportNotes: wsReportNotes?.value || '',
-      vivaAnswers: collectVivaAnswersFromUi(),
-      repoLink: document.getElementById('wsRepoLink')?.value || '',
-      checked: Array.from(activeWorkspaceChecked),
-      screenshot: activeWorkspaceScreenshot || ''
-    };
-    writeJsonStore(key, draft);
-    const badge = document.getElementById('wsDraftStatus');
-    if (badge) badge.textContent = 'Draft saved ✓';
   }
 
   function renderWorkspaceTasks(lab) {
@@ -1362,12 +1180,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     list.innerHTML = tasks.map((t, idx) => {
       const done = activeWorkspaceChecked.has(idx);
+      const marksChip = t.marks ? ` <small style="color:#059669;">(${t.marks}m)</small>` : '';
       return `
         <label class="lab-ws-task-check ${done ? 'is-done' : ''}">
           <input type="checkbox" data-ws-task="${idx}" ${done ? 'checked' : ''}>
           <div>
-            <span class="lab-ws-task-title">${escapeHtml(t.title)}</span>
-            ${t.expected ? `<span class="lab-ws-task-expected">Expected: ${escapeHtml(t.expected)}</span>` : ''}
+            <span class="lab-ws-task-title">${escapeHtml(t.title)}${marksChip}</span>
+            ${t.expected ? `<span class="lab-ws-task-expected">Criteria: ${escapeHtml(t.expected)}</span>` : ''}
           </div>
         </label>
       `;
@@ -1383,6 +1202,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cb.closest('.lab-ws-task-check')?.classList.toggle('is-done', cb.checked);
         if (prog) prog.textContent = `${activeWorkspaceChecked.size} / ${tasks.length} done`;
         saveWorkspaceDraft();
+        renderLabs();
       });
     });
   }
@@ -1405,13 +1225,38 @@ document.addEventListener('DOMContentLoaded', () => {
   function runWebSandboxPreview() {
     if (!wsLivePreviewFrame) return;
     if (wsWebConsole) wsWebConsole.textContent = '';
-    const html = wsWebHtmlEditor?.value || '';
-    const css = wsWebCssEditor?.value || '';
-    const js = wsWebJsEditor?.value || '';
+    const html = wsCmHtml?.getValue() || '';
+    const css = wsCmCss?.getValue() || '';
+    const js = wsCmJs?.getValue() || '';
     wsLivePreviewFrame.srcdoc = buildWebSandboxDocument(html, css, js, true);
     if (wsWebConsole) {
       wsWebConsole.textContent = '✓ Live HTML + CSS + JS preview rendered in sandbox.';
       wsWebConsole.classList.remove('hidden');
+    }
+  }
+
+  function updateWorkspaceRuntimeInfo(subject) {
+    const s = String(subject || '');
+    const badgeEl = document.getElementById('wsRuntimeEngineBadge');
+    const runBtn = document.getElementById('btnRunCodeCheck');
+    const noticeEl = document.getElementById('wsCompilerBackendNotice');
+
+    if (s === 'Python') {
+      if (badgeEl) badgeEl.textContent = '🐍 Pyodide Python WASM';
+      if (runBtn) runBtn.textContent = '▶ Run Python (Pyodide)';
+      noticeEl?.classList.add('hidden');
+    } else if (s === 'SQL' || s === 'DBMS / SQL') {
+      if (badgeEl) badgeEl.textContent = '🗄️ sql.js SQLite Engine';
+      if (runBtn) runBtn.textContent = '▶ Execute SQL (sql.js)';
+      noticeEl?.classList.add('hidden');
+    } else {
+      if (badgeEl) badgeEl.textContent = '⚙ Compiled Language';
+      if (runBtn) runBtn.textContent = '✓ Check Syntax Structure';
+      if (noticeEl) {
+        noticeEl.innerHTML =
+          `<strong>Compiler Backend Required for ${escapeHtml(s)}:</strong> Static browser pages cannot natively compile and run <code>C / C++ / Java</code> binaries safely without a server sandbox, so RISE never fakes output. To enable one-click compilation, connect a backend endpoint wrapping <strong>Judge0 CE</strong>, <strong>Piston</strong>, or a containerized <code>gcc/g++/javac</code> API (store any API keys strictly on the backend, never in client JS).`;
+        noticeEl.classList.remove('hidden');
+      }
     }
   }
 
@@ -1444,10 +1289,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <span class="lab-subject-pill">${escapeHtml(lab.subject)}</span>
     `;
 
-    // Share Link inside Workspace Header
     document.getElementById('btnWsShareLink').onclick = () => copyLabShareLink(lab.id);
 
-    // Current Status / Grade Banner
     const banner = document.getElementById('wsStatusBanner');
     if (banner) {
       banner.className = 'lab-status-banner';
@@ -1457,10 +1300,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (mySub.status === 'graded') {
         banner.classList.add('status-graded');
         banner.innerHTML = `
-          <div>
-            <strong>✓ Graded: ${mySub.score} / ${lab.maxMarks} Marks</strong>
-            ${mySub.feedback ? ` · Feedback: "${escapeHtml(mySub.feedback)}"` : ''}
-          </div>
+          <div><strong>✓ Graded: ${mySub.score} / ${lab.maxMarks} Marks</strong>${mySub.feedback ? ` · Feedback: "${escapeHtml(mySub.feedback)}"` : ''}</div>
           <button type="button" class="lab-btn-manage" id="btnWsClaimBadge">🏅 View &amp; Claim Medal</button>
         `;
         document.getElementById('btnWsClaimBadge')?.addEventListener('click', () => openBadgeClaimModalForLab(lab, mySub));
@@ -1473,7 +1313,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Left format-specific info
     const testCasePanel = document.getElementById('wsTestCasePanel');
     const proofGuidePanel = document.getElementById('wsProofGuidePanel');
     if (fmt === 'code_algo' && (lab.sampleInput || lab.expectedOutput)) {
@@ -1491,22 +1330,27 @@ document.addEventListener('DOMContentLoaded', () => {
       proofGuidePanel?.classList.add('hidden');
     }
 
-    // Show matching Right Format View
     document.getElementById('wsFormat1Wrap')?.classList.toggle('hidden', fmt !== 'web_live');
     document.getElementById('wsFormat2Wrap')?.classList.toggle('hidden', fmt !== 'code_algo');
     document.getElementById('wsFormat3Wrap')?.classList.toggle('hidden', fmt !== 'report_viva');
 
     if (fmt === 'web_live') {
       const sw = lab.starterWeb || DEFAULT_WEB_STARTER;
-      if (wsWebHtmlEditor) wsWebHtmlEditor.value = mySub?.webFiles?.html ?? draft?.webHtml ?? sw.html ?? '';
-      if (wsWebCssEditor) wsWebCssEditor.value = mySub?.webFiles?.css ?? draft?.webCss ?? sw.css ?? '';
-      if (wsWebJsEditor) wsWebJsEditor.value = mySub?.webFiles?.js ?? draft?.webJs ?? sw.js ?? '';
+      wsCmHtml?.setValue(mySub?.webFiles?.html ?? draft?.webHtml ?? sw.html ?? '');
+      wsCmCss?.setValue(mySub?.webFiles?.css ?? draft?.webCss ?? sw.css ?? '');
+      wsCmJs?.setValue(mySub?.webFiles?.js ?? draft?.webJs ?? sw.js ?? '');
       runWebSandboxPreview();
+      wsCmHtml?.refresh();
+      wsCmCss?.refresh();
+      wsCmJs?.refresh();
     } else if (fmt === 'code_algo') {
       document.getElementById('wsCodeLangLabel').textContent = `${lab.subject || 'Code'} Editor`;
-      if (wsCodeEditor) wsCodeEditor.value = mySub?.code ?? draft?.code ?? lab.starterCode ?? '';
+      wsCmCode?.setMode(getCodeMirrorMode(lab.subject));
+      wsCmCode?.setValue(mySub?.code ?? draft?.code ?? lab.starterCode ?? SUBJECT_STARTERS[lab.subject] ?? '');
       if (wsOutputText) wsOutputText.value = mySub?.outputText ?? draft?.outputText ?? '';
       wsCodeConsole?.classList.add('hidden');
+      updateWorkspaceRuntimeInfo(lab.subject);
+      wsCmCode?.refresh();
     } else {
       const questions = (lab.vivaQuestions && lab.vivaQuestions.length)
         ? lab.vivaQuestions
@@ -1525,7 +1369,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (wsReportNotes) wsReportNotes.value = mySub?.reportNotes ?? mySub?.outputText ?? draft?.reportNotes ?? '';
     }
 
-    // Attachments & Checklists
     activeWorkspaceChecked = new Set((mySub?.checkedTasks ?? draft?.checked ?? []).map(Number));
     activeWorkspaceScreenshot = mySub?.screenshotBase64 ?? draft?.screenshot ?? '';
     renderWorkspaceTasks(lab);
@@ -1539,33 +1382,21 @@ document.addEventListener('DOMContentLoaded', () => {
     subscribeToLabSubcollections(labId);
   }
 
-  // Format 1 Web Tab Switching
   document.querySelectorAll('#wsWebCodeTabs .lab-wtab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('#wsWebCodeTabs .lab-wtab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       const target = tab.dataset.wtab;
-      wsWebHtmlEditor?.classList.toggle('hidden', target !== 'html');
-      wsWebCssEditor?.classList.toggle('hidden', target !== 'css');
-      wsWebJsEditor?.classList.toggle('hidden', target !== 'js');
+      document.getElementById('wsWebHtmlHost')?.classList.toggle('hidden', target !== 'html');
+      document.getElementById('wsWebCssHost')?.classList.toggle('hidden', target !== 'css');
+      document.getElementById('wsWebJsHost')?.classList.toggle('hidden', target !== 'js');
+      if (target === 'html') wsCmHtml?.refresh();
+      if (target === 'css') wsCmCss?.refresh();
+      if (target === 'js') wsCmJs?.refresh();
     });
   });
 
-  // Tab indentation on all workspace code editors
-  [wsWebHtmlEditor, wsWebCssEditor, wsWebJsEditor, wsCodeEditor].forEach(ed => {
-    ed?.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        const s = ed.selectionStart;
-        const end = ed.selectionEnd;
-        ed.value = ed.value.slice(0, s) + '  ' + ed.value.slice(end);
-        ed.selectionStart = ed.selectionEnd = s + 2;
-        saveWorkspaceDraft();
-      }
-    });
-  });
-
-  [wsWebHtmlEditor, wsWebCssEditor, wsWebJsEditor, wsCodeEditor, wsOutputText, wsReportNotes, document.getElementById('wsRepoLink')].forEach(el => {
+  [wsOutputText, wsReportNotes, document.getElementById('wsRepoLink')].forEach(el => {
     el?.addEventListener('input', saveWorkspaceDraft);
   });
 
@@ -1573,9 +1404,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
     if (!lab || !confirm('Reset HTML, CSS & JS back to starter template?')) return;
     const sw = lab.starterWeb || DEFAULT_WEB_STARTER;
-    if (wsWebHtmlEditor) wsWebHtmlEditor.value = sw.html || '';
-    if (wsWebCssEditor) wsWebCssEditor.value = sw.css || '';
-    if (wsWebJsEditor) wsWebJsEditor.value = sw.js || '';
+    wsCmHtml?.setValue(sw.html || '');
+    wsCmCss?.setValue(sw.css || '');
+    wsCmJs?.setValue(sw.js || '');
     runWebSandboxPreview();
     saveWorkspaceDraft();
   });
@@ -1583,7 +1414,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnResetCodeStarter')?.addEventListener('click', () => {
     const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
     if (!lab || !confirm('Reset code back to starter template?')) return;
-    if (wsCodeEditor) wsCodeEditor.value = lab.starterCode || '';
+    wsCmCode?.setValue(lab.starterCode || SUBJECT_STARTERS[lab.subject] || '');
     saveWorkspaceDraft();
   });
 
@@ -1603,22 +1434,67 @@ document.addEventListener('DOMContentLoaded', () => {
     return stack.length === 0;
   }
 
-  document.getElementById('btnRunCodeCheck')?.addEventListener('click', () => {
+  document.getElementById('btnRunCodeCheck')?.addEventListener('click', async () => {
     const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
-    if (!lab || !wsCodeEditor) return;
-    const code = wsCodeEditor.value || '';
+    if (!lab || !wsCodeConsole) return;
+    const code = wsCmCode?.getValue() || '';
+    const subj = String(lab.subject || '');
+    const runBtn = document.getElementById('btnRunCodeCheck');
+
+    if (subj === 'Python') {
+      wsCodeConsole.classList.remove('hidden');
+      wsCodeConsole.textContent = '🐍 Loading Pyodide Python WASM runtime (first run only)...';
+      if (runBtn) runBtn.disabled = true;
+      try {
+        const res = await runPythonWithPyodide(code, lab.sampleInput || '');
+        const out = [
+          res.stdout ? res.stdout.trimEnd() : '',
+          res.stderr ? `[Python Error]\n${res.stderr.trimEnd()}` : ''
+        ].filter(Boolean).join('\n') || '✓ Python script ran cleanly (no stdout output).';
+        wsCodeConsole.textContent = out;
+        if (wsOutputText && !res.stderr && res.stdout) {
+          wsOutputText.value = res.stdout.trimEnd();
+          saveWorkspaceDraft();
+        }
+      } catch (err) {
+        wsCodeConsole.textContent = `Pyodide Error: ${err?.message || err}`;
+      } finally {
+        if (runBtn) runBtn.disabled = false;
+      }
+      return;
+    }
+
+    if (subj === 'SQL' || subj === 'DBMS / SQL') {
+      wsCodeConsole.classList.remove('hidden');
+      wsCodeConsole.textContent = '🗄️ Loading sql.js SQLite WASM engine...';
+      if (runBtn) runBtn.disabled = true;
+      try {
+        const tableOut = await runSqlWithSqlJs(code);
+        wsCodeConsole.textContent = tableOut;
+        if (wsOutputText && !tableOut.startsWith('SQL Error')) {
+          wsOutputText.value = tableOut;
+          saveWorkspaceDraft();
+        }
+      } catch (err) {
+        wsCodeConsole.textContent = `SQL Error: ${err?.message || err}`;
+      } finally {
+        if (runBtn) runBtn.disabled = false;
+      }
+      return;
+    }
+
+    // C, C++, Java — honest syntax check only, ZERO fake execution output
     const lines = code.split('\n').filter(l => l.trim().length > 0).length;
     const balanced = checkBalancedBrackets(code);
-    const hasEntry = /(main\s*\(|SELECT\s+|CREATE\s+TABLE|def\s+|class\s+|function\s+)/i.test(code);
-    if (wsCodeConsole) {
-      wsCodeConsole.textContent = [
-        `[RISE Practical Check · ${lab.subject}]`,
-        `• Non-empty lines: ${lines}`,
-        `• Bracket / Delimiter Balance: ${balanced ? '✓ Balanced' : '⚠ Unmatched brackets detected'}`,
-        `• Code Structure: ${hasEntry ? '✓ Entry point / SQL / Function detected' : 'ℹ Custom snippet'}`
-      ].join('\n');
-      wsCodeConsole.classList.remove('hidden');
-    }
+    const hasEntry = /(main\s*\(|class\s+\w+)/i.test(code);
+    wsCodeConsole.textContent = [
+      `[Static Syntax Check · ${subj}]`,
+      `• Non-empty lines: ${lines}`,
+      `• Bracket / Brace Check: ${balanced ? '✓ Balanced' : '⚠ Unmatched brackets/braces detected'}`,
+      `• Entry Structure: ${hasEntry ? '✓ main() / class detected' : 'ℹ No main() detected yet'}`,
+      `• Execution Note: Local compiler runtime requires a server backend (see notice above). Paste your real compiler output below before submitting.`
+    ].join('\n');
+    wsCodeConsole.classList.remove('hidden');
   });
 
   document.getElementById('wsScreenshotInput')?.addEventListener('change', async (e) => {
@@ -1639,11 +1515,9 @@ document.addEventListener('DOMContentLoaded', () => {
     saveWorkspaceDraft();
   });
 
-  // Submit Practical Online
   document.getElementById('btnSubmitLabOnline')?.addEventListener('click', async () => {
     const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
     if (!lab) return;
-
     const uid = activeUid();
     const fmt = lab.labFormat;
     const studentName = document.getElementById('wsSubmitName').value.trim();
@@ -1662,20 +1536,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let payloadFields = {};
     if (fmt === 'web_live') {
-      const html = wsWebHtmlEditor?.value || '';
-      const css = wsWebCssEditor?.value || '';
-      const js = wsWebJsEditor?.value || '';
+      const html = wsCmHtml?.getValue() || '';
+      const css = wsCmCss?.getValue() || '';
+      const js = wsCmJs?.getValue() || '';
       if (!html.trim() && !css.trim() && !repoLink && !activeWorkspaceScreenshot) {
         showToast('Write HTML/CSS/JS code or attach proof before submitting.');
         return;
       }
-      payloadFields = {
-        webFiles: { html, css, js },
-        code: buildWebSandboxDocument(html, css, js, false),
-        outputText: 'Live HTML/CSS/JS Web Practical'
-      };
+      payloadFields = { webFiles: { html, css, js }, code: buildWebSandboxDocument(html, css, js, false), outputText: 'Live HTML/CSS/JS Web Practical' };
     } else if (fmt === 'code_algo') {
-      const code = wsCodeEditor?.value || '';
+      const code = wsCmCode?.getValue() || '';
       const outputText = wsOutputText?.value.trim() || '';
       if (!code.trim() && !repoLink && !activeWorkspaceScreenshot) {
         showToast('Write your program/SQL code or attach proof first.');
@@ -1727,7 +1597,6 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       await setDoc(doc(db, 'labs', lab.id, 'submissions', uid), submissionObj, { merge: true });
     } catch (err) {
-      console.warn('Submission write fallback to cache:', err);
       showCloudRulesNoticeIfNeeded(err);
     }
 
@@ -1737,24 +1606,19 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('✓ Practical submitted online! Creator can review & score it.');
   });
 
-  // ===== CREATOR REVIEW, REQUESTS & SCORING MODAL =====
+  // ===== CREATOR REVIEW, REQUESTS & SCOREBOARD =====
   function switchGradingTab(tabName) {
-    document.querySelectorAll('#gmTabsBar .lab-gm-tab').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.gmtab === tabName);
-    });
+    document.querySelectorAll('#gmTabsBar .lab-gm-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.gmtab === tabName));
     document.getElementById('gmPaneSubmissions')?.classList.toggle('hidden', tabName !== 'submissions');
     document.getElementById('gmPaneRequests')?.classList.toggle('hidden', tabName !== 'requests');
     document.getElementById('gmPaneScoreboard')?.classList.toggle('hidden', tabName !== 'scoreboard');
   }
 
-  document.querySelectorAll('#gmTabsBar .lab-gm-tab').forEach(btn => {
-    btn.addEventListener('click', () => switchGradingTab(btn.dataset.gmtab));
-  });
+  document.querySelectorAll('#gmTabsBar .lab-gm-tab').forEach(btn => btn.addEventListener('click', () => switchGradingTab(btn.dataset.gmtab)));
 
   function openGradingModal(labId, initialTab = 'submissions') {
     const lab = allLabs.find(l => l.id === labId);
     if (!lab) return;
-
     activeGradingLabId = labId;
     activeInspectorUid = null;
     const isCreator = isLabCreator(lab);
@@ -1766,10 +1630,8 @@ document.addEventListener('DOMContentLoaded', () => {
       `${lab.subject} · Max ${lab.maxMarks} Marks · ${lab.accessMode === 'selective' ? 'Selective Access' : 'Open Access'}`;
     document.getElementById('btnGmShareLink').onclick = () => copyLabShareLink(lab.id);
 
-    const subTabBtn = document.querySelector('#gmTabsBar [data-gmtab="submissions"]');
-    const reqTabBtn = document.querySelector('#gmTabsBar [data-gmtab="requests"]');
-    if (subTabBtn) subTabBtn.classList.toggle('hidden', !isCreator);
-    if (reqTabBtn) reqTabBtn.classList.toggle('hidden', !isCreator);
+    document.querySelector('#gmTabsBar [data-gmtab="submissions"]')?.classList.toggle('hidden', !isCreator);
+    document.querySelector('#gmTabsBar [data-gmtab="requests"]')?.classList.toggle('hidden', !isCreator);
 
     switchGradingTab(isCreator ? initialTab : 'scoreboard');
     renderGradingModalContents(lab);
@@ -1800,13 +1662,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (subs.length === 0) {
       listEl.innerHTML = `<div class="lab-empty-inspector">No peer submissions yet.</div>`;
-      inspEl.innerHTML = `<div class="lab-empty-inspector">Share this lab link with classmates. When they submit online, their work appears here for scoring.</div>`;
+      inspEl.innerHTML = `<div class="lab-empty-inspector">Share your lab link with classmates. Submissions appear here for scoring.</div>`;
       return;
     }
 
-    if (!activeInspectorUid || !subs.some(s => s.uid === activeInspectorUid)) {
-      activeInspectorUid = subs[0].uid;
-    }
+    if (!activeInspectorUid || !subs.some(s => s.uid === activeInspectorUid)) activeInspectorUid = subs[0].uid;
 
     listEl.innerHTML = subs.map(s => {
       const chipCls = s.status === 'graded' ? 'is-graded' : s.status === 'revision' ? 'is-revision' : 'is-pending';
@@ -1823,10 +1683,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('');
 
     listEl.querySelectorAll('[data-select-sub]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeInspectorUid = btn.dataset.selectSub;
-        renderSubmissionsTab(lab, subs);
-      });
+      btn.addEventListener('click', () => { activeInspectorUid = btn.dataset.selectSub; renderSubmissionsTab(lab, subs); });
     });
 
     const sub = subs.find(s => s.uid === activeInspectorUid);
@@ -1837,63 +1694,42 @@ document.addEventListener('DOMContentLoaded', () => {
     const initScore = sub.score !== null && sub.score !== undefined ? sub.score : Math.round(maxM * 0.85);
     const repoHref = safeExternalUrl(sub.repoLink);
 
-    let formatSpecificInspectorHtml = '';
+    let formatSpecificHtml = '';
     if (fmt === 'web_live') {
       const wf = sub.webFiles || {};
-      const srcPreview = wf.html || wf.css || wf.js
-        ? `<!-- HTML -->\n${wf.html || ''}\n\n/* CSS */\n${wf.css || ''}\n\n// JS\n${wf.js || ''}`
-        : (sub.code || '');
-      formatSpecificInspectorHtml = `
-        <div style="margin:8px 0;">
-          <button type="button" class="lab-run-btn" id="btnInspPreviewWeb">▶ Run Submitted Web Live Preview</button>
-        </div>
+      const srcPreview = wf.html || wf.css || wf.js ? `<!-- HTML -->\n${wf.html || ''}\n\n/* CSS */\n${wf.css || ''}\n\n// JS\n${wf.js || ''}` : (sub.code || '');
+      formatSpecificHtml = `
+        <div style="margin:8px 0;"><button type="button" class="lab-run-btn" id="btnInspPreviewWeb">▶ Run Submitted Web Live Preview</button></div>
         <iframe id="inspWebFrame" class="lab-preview-iframe hidden" sandbox="allow-scripts" title="Student Web Preview" style="margin-bottom:8px;"></iframe>
         <pre class="lab-insp-code">${escapeHtml(srcPreview || '(Empty code)')}</pre>
       `;
     } else if (fmt === 'code_algo') {
-      formatSpecificInspectorHtml = `
+      formatSpecificHtml = `
         <pre class="lab-insp-code">${escapeHtml(sub.code || '(No code submitted)')}</pre>
-        ${sub.outputText ? `
-          <div style="margin-bottom:10px;">
-            <strong style="font-size:0.78rem;color:var(--primary);">Student Terminal / Output:</strong>
-            <div style="background:var(--surface);border:1px solid var(--border);padding:8px 10px;border-radius:10px;font-size:0.8rem;margin-top:4px;white-space:pre-wrap;">${escapeHtml(sub.outputText)}</div>
-          </div>
-        ` : ''}
+        ${sub.outputText ? `<div style="margin-bottom:10px;"><strong style="font-size:0.78rem;">Student Output:</strong><div style="background:var(--surface);border:1px solid var(--border);padding:8px 10px;border-radius:10px;font-size:0.8rem;margin-top:4px;white-space:pre-wrap;">${escapeHtml(sub.outputText)}</div></div>` : ''}
       `;
     } else {
       const vivaHtml = (sub.vivaAnswers || []).map((v, idx) => `
         <div class="lab-viva-card" style="margin-bottom:6px;">
-          <strong style="font-size:0.79rem;color:var(--primary);">Q${idx + 1}: ${escapeHtml(v.question)}</strong>
-          <div style="font-size:0.81rem;margin-top:4px;color:var(--text-primary);white-space:pre-wrap;">${escapeHtml(v.answer || '(No answer)')}</div>
+          <strong style="font-size:0.79rem;">Q${idx + 1}: ${escapeHtml(v.question)}</strong>
+          <div style="font-size:0.81rem;margin-top:4px;white-space:pre-wrap;">${escapeHtml(v.answer || '(No answer)')}</div>
         </div>
       `).join('');
-      formatSpecificInspectorHtml = `
+      formatSpecificHtml = `
         ${vivaHtml ? `<div style="margin:8px 0;">${vivaHtml}</div>` : ''}
-        <div style="margin-bottom:10px;">
-          <strong style="font-size:0.78rem;color:var(--primary);">Report / Observation Summary:</strong>
-          <div style="background:var(--surface);border:1px solid var(--border);padding:10px;border-radius:10px;font-size:0.82rem;margin-top:4px;white-space:pre-wrap;">${escapeHtml(sub.reportNotes || sub.outputText || '(No written summary)')}</div>
-        </div>
+        <div style="margin-bottom:10px;"><strong style="font-size:0.78rem;">Report / Summary:</strong><div style="background:var(--surface);border:1px solid var(--border);padding:10px;border-radius:10px;font-size:0.82rem;margin-top:4px;white-space:pre-wrap;">${escapeHtml(sub.reportNotes || sub.outputText || '(No written summary)')}</div></div>
       `;
     }
 
     inspEl.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
-        <div>
-          <h3 style="margin:0;color:var(--primary);">${escapeHtml(sub.studentName)} <small style="font-weight:600;color:var(--text-secondary);">(${escapeHtml(sub.rollNumber || 'No Roll')})</small></h3>
-          <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:3px;">
-            Steps done: ${(sub.checkedTasks || []).length}/${(lab.tasks || []).length} · Submitted: ${new Date(sub.submittedAt).toLocaleString()}
-          </div>
-        </div>
+      <div>
+        <h3 style="margin:0;">${escapeHtml(sub.studentName)} <small style="font-weight:600;color:var(--text-secondary);">(${escapeHtml(sub.rollNumber || 'No Roll')})</small></h3>
+        <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:3px;">Steps done: ${(sub.checkedTasks || []).length}/${(lab.tasks || []).length} · Submitted: ${new Date(sub.submittedAt).toLocaleString()}</div>
       </div>
 
-      ${formatSpecificInspectorHtml}
-      ${repoHref ? `<div style="margin-bottom:10px;font-size:0.82rem;">🔗 Attachment Link: <a href="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;">${escapeHtml(repoHref)}</a></div>` : ''}
-      ${sub.screenshotBase64 ? `
-        <div style="margin-bottom:10px;">
-          <strong style="font-size:0.78rem;color:var(--primary);">Attached Screenshot / Diagram:</strong>
-          <img src="${sub.screenshotBase64}" alt="Submission Screenshot" style="display:block;max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border);margin-top:5px;">
-        </div>
-      ` : ''}
+      ${formatSpecificHtml}
+      ${repoHref ? `<div style="margin-bottom:10px;font-size:0.82rem;">🔗 Attachment Link: <a href="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer" style="font-weight:700;">${escapeHtml(repoHref)}</a></div>` : ''}
+      ${sub.screenshotBase64 ? `<div style="margin-bottom:10px;"><strong style="font-size:0.78rem;">Attached Screenshot:</strong><img src="${sub.screenshotBase64}" alt="Submission Screenshot" style="display:block;max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border);margin-top:5px;"></div>` : ''}
 
       <form id="formGradeSubmission" class="lab-grade-box event-form">
         <div class="lab-form-row-2">
@@ -1909,19 +1745,16 @@ document.addEventListener('DOMContentLoaded', () => {
             </select>
           </div>
         </div>
-
         <div class="lab-grade-presets">
           <button type="button" class="lab-preset-btn" data-preset="${maxM}">Full (${maxM})</button>
           <button type="button" class="lab-preset-btn" data-preset="${Math.round(maxM * 0.85)}">85% (${Math.round(maxM * 0.85)})</button>
           <button type="button" class="lab-preset-btn" data-preset="${Math.round(maxM * 0.7)}">70% (${Math.round(maxM * 0.7)})</button>
           <button type="button" class="lab-preset-btn" data-preset="${Math.round(maxM * 0.5)}">50% (${Math.round(maxM * 0.5)})</button>
         </div>
-
         <div class="form-group">
           <label for="gradeFeedbackInput">Mentor Feedback</label>
           <textarea id="gradeFeedbackInput" rows="2" placeholder="Praise good work or note corrections...">${escapeHtml(sub.feedback || '')}</textarea>
         </div>
-
         <button type="submit" class="btn-submit-event" style="margin-top:2px;">Save Score &amp; Update Scoreboard ✓</button>
       </form>
     `;
@@ -1930,9 +1763,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const frame = inspEl.querySelector('#inspWebFrame');
       if (frame) {
         const wf = sub.webFiles;
-        frame.srcdoc = wf
-          ? buildWebSandboxDocument(wf.html, wf.css, wf.js, false)
-          : (sub.code || '');
+        frame.srcdoc = wf ? buildWebSandboxDocument(wf.html, wf.css, wf.js, false) : (sub.code || '');
         frame.classList.remove('hidden');
       }
     });
@@ -1949,30 +1780,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const scoreVal = Math.min(maxM, Math.max(0, Number(inspEl.querySelector('#gradeScoreInput').value) || 0));
       const verdict = inspEl.querySelector('#gradeVerdictSelect').value;
       const feedback = inspEl.querySelector('#gradeFeedbackInput').value.trim();
-
       const nextAwarded = verdict === 'graded' ? Math.max(1, Math.round(scoreVal)) : 0;
 
-      const updatedSub = {
-        ...sub,
-        score: scoreVal,
-        status: verdict,
-        feedback,
-        awardedDeltaPoints: nextAwarded,
-        gradedAt: new Date().toISOString()
-      };
-
+      const updatedSub = { ...sub, score: scoreVal, status: verdict, feedback, awardedDeltaPoints: nextAwarded, gradedAt: new Date().toISOString() };
       if (!subsByLab[lab.id]) subsByLab[lab.id] = {};
       subsByLab[lab.id][sub.uid] = updatedSub;
       writeJsonStore(STORAGE_KEYS.SUBS, subsByLab);
 
       try {
         await setDoc(doc(db, 'labs', lab.id, 'submissions', sub.uid), updatedSub, { merge: true });
-        // If current user graded themselves in preview, sync right away cleanly; other students auto-sync on load
         await syncPendingStudentPoints([lab]);
-      } catch (err) {
-        console.warn('Grade save note:', err);
-        showCloudRulesNoticeIfNeeded(err);
-      }
+      } catch (err) { showCloudRulesNoticeIfNeeded(err); }
 
       renderLabs();
       renderGradingModalContents(lab);
@@ -1986,7 +1804,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (chipsEl) {
       const rolls = lab.allowedRolls || [];
       chipsEl.innerHTML = rolls.length === 0
-        ? `<span style="font-size:0.78rem;color:var(--text-secondary);">No pre-approved roll numbers yet. Anyone requesting joins via Approve below.</span>`
+        ? `<span style="font-size:0.78rem;color:var(--text-secondary);">No pre-approved roll numbers yet. Approve requests below or add one above.</span>`
         : rolls.map(r => `<span class="lab-whitelist-chip">✓ ${escapeHtml(r)}</span>`).join('');
     }
 
@@ -1998,12 +1816,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!val) return;
         const nextRolls = Array.from(new Set([...(lab.allowedRolls || []), val]));
         lab.allowedRolls = nextRolls;
-        try {
-          await updateDoc(doc(db, 'labs', lab.id), { allowedRolls: nextRolls });
-        } catch (err) {
-          console.warn('Whitelist cache update:', err);
-          showCloudRulesNoticeIfNeeded(err);
-        }
+        try { await updateDoc(doc(db, 'labs', lab.id), { allowedRolls: nextRolls }); } catch (err) { showCloudRulesNoticeIfNeeded(err); }
         const existingCache = readJsonStore(STORAGE_KEYS.LABS, []);
         writeJsonStore(STORAGE_KEYS.LABS, existingCache.map(l => l.id === lab.id ? { ...l, allowedRolls: nextRolls } : l));
         if (inp) inp.value = '';
@@ -2052,20 +1865,14 @@ document.addEventListener('DOMContentLoaded', () => {
         writeJsonStore(STORAGE_KEYS.REQS, reqsByLab);
 
         let nextApproved = [...(lab.approvedUids || [])];
-        if (nextStatus === 'approved') {
-          if (!nextApproved.includes(targetUid)) nextApproved.push(targetUid);
-        } else {
-          nextApproved = nextApproved.filter(id => id !== targetUid);
-        }
+        if (nextStatus === 'approved' && !nextApproved.includes(targetUid)) nextApproved.push(targetUid);
+        if (nextStatus !== 'approved') nextApproved = nextApproved.filter(id => id !== targetUid);
         lab.approvedUids = nextApproved;
 
         try {
           await setDoc(doc(db, 'labs', lab.id, 'requests', targetUid), { status: nextStatus }, { merge: true });
           await updateDoc(doc(db, 'labs', lab.id), { approvedUids: nextApproved });
-        } catch (err) {
-          console.warn('Request update note:', err);
-          showCloudRulesNoticeIfNeeded(err);
-        }
+        } catch (err) { showCloudRulesNoticeIfNeeded(err); }
 
         const existingCache = readJsonStore(STORAGE_KEYS.LABS, []);
         writeJsonStore(STORAGE_KEYS.LABS, existingCache.map(l => l.id === lab.id ? { ...l, approvedUids: nextApproved } : l));
@@ -2095,7 +1902,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <img src="${imgUri}" class="rb-badge-img" alt="Earned Lab Badge">
             <div class="rb-badge-details">
               <div class="rb-badge-eyebrow">RANK #${rank} OF ${ranked.length} · LAB REWARD</div>
-              <strong style="color:var(--primary);">${escapeHtml(lab.name)} — ${rank <= 3 ? `Rank #${rank} Medal` : 'Merit Badge'}</strong>
+              <strong>${escapeHtml(lab.name)} — ${rank <= 3 ? `Rank #${rank} Medal` : 'Merit Badge'}</strong>
               <div style="font-size:0.8rem;color:var(--text-secondary);">Verified Score: ${mySub.score}/${lab.maxMarks}</div>
             </div>
             <button type="button" class="btn-claim-badge" id="btnBoardClaimBadge">Claim &amp; Upgrade ✦</button>
@@ -2123,7 +1930,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
         <div class="sb-row ${isMe ? 'sb-row-you' : ''}">
           <strong>${medal}</strong>
-          <div class="sb-row-avatar" style="background:var(--primary);">${escapeHtml(initials)}</div>
+          <div class="sb-row-avatar" style="background:#062D27;">${escapeHtml(initials)}</div>
           <div>
             <strong>${escapeHtml(r.studentName)}</strong>
             ${isMe ? `<span class="sb-you-badge">YOU</span>` : ''}
@@ -2288,7 +2095,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             dedup.set(`id_${canonicalQuizId}`, badgeData);
             await setDoc(uRef, { badges: Array.from(dedup.values()) }, { merge: true });
-          } catch (err) { console.warn('Badge profile sync note:', err); }
+          } catch {}
         }
 
         setTimeout(() => {
@@ -2333,7 +2140,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function subscribeToLabSubcollections(labId) {
     if (unsubActiveSubs) { unsubActiveSubs(); unsubActiveSubs = null; }
     if (unsubActiveReqs) { unsubActiveReqs(); unsubActiveReqs = null; }
-
     try {
       unsubActiveSubs = onSnapshot(collection(db, 'labs', labId, 'submissions'), (snap) => {
         if (!subsByLab[labId]) subsByLab[labId] = {};
@@ -2359,10 +2165,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch {}
   }
 
-  // Initial local render
   mergeAllLabs();
 
-  // Live Firestore labs listener
   try {
     const qLabs = query(collection(db, 'labs'), orderBy('createdAt', 'desc'));
     onSnapshot(qLabs, (snap) => {
@@ -2373,15 +2177,16 @@ document.addEventListener('DOMContentLoaded', () => {
       mergeAllLabs();
       preloadLabCounts(allLabs);
     }, (err) => {
-      console.warn('Firestore labs listener fallback to local cache:', err);
+      console.warn('Firestore labs fallback:', err);
+      remoteLabsLoaded = true;
       showCloudRulesNoticeIfNeeded(err);
       mergeAllLabs();
     });
   } catch {
+    remoteLabsLoaded = true;
     mergeAllLabs();
   }
 
-  // Auth listener (keeps zero-blink rise_is_logged_in synced)
   onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     if (user) {
@@ -2398,7 +2203,7 @@ document.addEventListener('DOMContentLoaded', () => {
           localStorage.setItem('studentSemester', userProfile.semester);
           if (userProfile.rollNumber) localStorage.setItem(STORAGE_KEYS.ROLL, userProfile.rollNumber);
         }
-      } catch (err) { console.warn('Profile load note:', err); }
+      } catch {}
       renderLabs();
       await syncPendingStudentPoints(allLabs);
     } else {
