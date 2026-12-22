@@ -581,28 +581,44 @@ body.sidebar-collapsed .sb-collapse-btn svg { transform: rotate(180deg); }
   width: calc(100% - var(--sidebar-width));
   min-width: 0;
   min-height: 100vh;
-  padding: 20px 32px 48px;
+  padding: 0 clamp(16px, 2.6vw, 32px) 52px;
   position: relative;
   transition: margin-left 0.28s var(--transition-smooth), width 0.28s var(--transition-smooth);
 }
 
+.dash-main > header,
+.dash-main > section,
+.dash-main > .home-grid,
+.dash-main > .work-container,
+.dash-main > .leaderboard-card,
+.dash-main > .sv-toolbar,
+.dash-main > .sv-studio-dock,
+.dash-main > .sv-cloud-alert,
+.dash-main > .lab-cloud-alert {
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 /* ==========================================================================
-   TOP NAVIGATION BAR + NOTIFICATION CENTER
+   TOP NAVIGATION BAR + NOTIFICATION CENTER (Sticky Flush, Zero Overlap)
    ========================================================================== */
 .rise-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 24px;
+  max-width: 1400px;
+  margin: 0 auto 22px;
   padding: 10px 16px;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: 0 -20px 0 var(--bg-main), 0 8px 22px rgba(6, 45, 39, 0.06);
   position: sticky;
-  top: 12px;
-  z-index: 150;
+  top: 0;
+  z-index: 220;
 }
 
 .rise-topbar-left {
@@ -1072,7 +1088,7 @@ body.mobile-nav-open .rise-sidebar-backdrop { display: block; }
   body.sidebar-collapsed .dash-main {
     margin-left: 0;
     width: 100%;
-    padding: 16px 16px 96px;
+    padding: 0 14px 92px;
   }
   .sb-collapse-btn { display: none; }
   .rise-mobile-menu-btn { display: inline-flex; }
@@ -1130,9 +1146,10 @@ body.mobile-nav-open .rise-sidebar-backdrop { display: block; }
 }
 
 /* ==========================================================================
-   AI ASSISTANT FAB
+   AI ASSISTANT FAB (Retired to keep bottom-right corner uncluttered)
    ========================================================================== */
 .ai-fab {
+  display: none !important;
   position: fixed;
   bottom: 26px;
   right: 26px;
@@ -1141,7 +1158,6 @@ body.mobile-nav-open .rise-sidebar-backdrop { display: block; }
   border-radius: 50%;
   background: var(--deep-green);
   color: var(--brand-gold);
-  display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;

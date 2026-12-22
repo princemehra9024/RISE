@@ -166,9 +166,9 @@ function renderScheduleCard({ classes, assignments, events }) {
     container.innerHTML = `
       <div class="eco-mini-row" style="flex-direction:column; align-items:flex-start; gap:6px;">
         <strong>No classes or deadlines scheduled for ${escapeHtml(getTodayWeekdayName())}</strong>
-        <span>Add your timetable or coursework deadlines to view today's plan here.</span>
+        <span>Add coursework deadlines or study blocks to view today's plan here.</span>
         <div style="display:flex; gap:12px; margin-top:4px;">
-          <a href="timetable.html" class="eco-card-link">Add Timetable →</a>
+          <a href="productivity.html" class="eco-card-link">Open Planner →</a>
           <a href="academics.html" class="eco-card-link">Add Assignment →</a>
         </div>
       </div>

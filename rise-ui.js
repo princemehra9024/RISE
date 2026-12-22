@@ -10,6 +10,8 @@
         { label: 'Community & Chat', url: 'index.html#create-post', match: [], icon: 'MessageSquare' },
         { label: 'Events & Quizzes', url: 'events.html', match: ['events.html'], icon: 'CalendarCheck' },
         { label: 'Lab Practicals', url: 'labs.html', match: ['labs.html'], icon: 'FlaskConical', badge: 'New' },
+        { label: 'Community Videos', url: 'suggestions.html', match: ['suggestions.html'], icon: 'PlaySquare', badge: 'New' },
+        { label: 'Video Library', url: 'library.html', match: ['library.html'], icon: 'BookmarkCheck' },
         { label: 'Leaderboard', url: 'leaderboard.html', match: ['leaderboard.html'], icon: 'Trophy' }
       ]
     },
@@ -18,14 +20,12 @@
       items: [
         { label: 'Study Hub & Syllabus', url: 'study.html', match: ['study.html', 'topics.html'], icon: 'GraduationCap' },
         { label: 'Assignments & Exams', url: 'academics.html', match: ['academics.html'], icon: 'ClipboardCheck' },
-        { label: 'Old Papers', url: 'old-papers.html', match: ['old-papers.html', 'upload-paper.html'], icon: 'Files' },
-        { label: 'Timetable', url: 'timetable.html', match: ['timetable.html'], icon: 'CalendarDays' }
+        { label: 'Old Papers', url: 'old-papers.html', match: ['old-papers.html', 'upload-paper.html'], icon: 'Files' }
       ]
     },
     {
       title: 'MY PRODUCTIVITY',
       items: [
-        { label: 'Astra AI', url: 'ai-study.html', match: ['ai-study.html'], icon: 'Sparkles', badge: 'AI' },
         { label: 'Productivity & Planner', url: 'productivity.html', match: ['productivity.html'], icon: 'Timer' },
         { label: 'Projects', url: 'work.html', match: ['work.html'], icon: 'FolderKanban' }
       ]
@@ -52,14 +52,14 @@
     { title: 'Syllabus Tracker', sub: 'Unit & topic mastery', url: 'topics.html', keys: 'topics syllabus units progress' },
     { title: 'Assignments & Exams', sub: 'Deadlines & exam prep', url: 'academics.html', keys: 'assignments deadlines exams revision' },
     { title: 'Old Question Papers', sub: 'University paper archives', url: 'old-papers.html', keys: 'old papers pyq exam pdf' },
-    { title: 'Class Timetable', sub: 'Weekly schedule & editor', url: 'timetable.html', keys: 'timetable schedule classes' },
-    { title: 'Astra AI Assistant', sub: 'Context-aware study buddy', url: 'ai-study.html', keys: 'astra ai assistant study helper' },
     { title: 'Smart Scheduler & Focus', sub: 'Timer, tasks, goals & schedule', url: 'productivity.html', keys: 'scheduler focus timer pomodoro tasks goals habits' },
     { title: 'Projects & Quick Timer', sub: 'Classic 100x task board', url: 'work.html', keys: 'projects work todo pomodoro' },
     { title: 'Wellness Overview', sub: 'Hydration, activity, sleep & mood', url: 'wellness.html', keys: 'wellness water hydration activity sleep mood' },
     { title: 'Unified Analytics', sub: 'Academic, productivity & wellness', url: 'analytics.html', keys: 'analytics charts progress settings preferences' },
     { title: 'Events & Quizzes', sub: 'Campus quizzes & challenges', url: 'events.html', keys: 'events quizzes challenge badges' },
     { title: 'Online Lab Practicals', sub: 'Create & solve coding labs', url: 'labs.html', keys: 'lab practicals coding open selective submit score' },
+    { title: 'Community Video Suggestions', sub: 'RISE, tech & semester study videos', url: 'suggestions.html', keys: 'community suggestions videos youtube tech semester playlist' },
+    { title: 'My Video Library', sub: 'All saved study videos & playlists', url: 'library.html', keys: 'library saved videos bookmarks watch later notes' },
     { title: 'Leaderboard', sub: 'Top campus scholars', url: 'leaderboard.html', keys: 'leaderboard ranking points' },
     { title: 'Profile & Badges', sub: 'Identity, backlogs & achievements', url: 'profile.html', keys: 'profile account badges report' },
     { title: 'Upload Question Paper', sub: 'Contribute & earn +10 pts', url: 'upload-paper.html', keys: 'upload contribute paper pdf' }
@@ -114,6 +114,37 @@
     if (currentPage === 'index.html' && currentHash === '#chat') {
       setTimeout(() => document.getElementById('tabGroupChat')?.click(), 120);
     }
+  }
+
+  function populateChromeIcons(iconSvg) {
+    const collapseBtn = document.getElementById('sidebarCollapseBtn');
+    if (collapseBtn && !collapseBtn.querySelector('svg')) {
+      collapseBtn.innerHTML = iconSvg('ChevronLeft', 16);
+    }
+    const mobileMenuBtn = document.getElementById('riseMobileMenuBtn');
+    if (mobileMenuBtn && !mobileMenuBtn.querySelector('svg')) {
+      mobileMenuBtn.innerHTML = iconSvg('Menu', 20);
+    }
+    document.querySelectorAll('.rise-search-icon').forEach(el => {
+      if (!el.querySelector('svg')) el.innerHTML = iconSvg('Search', 16);
+    });
+  }
+
+  function renderUnifiedMobileNav(iconSvg) {
+    const mob = document.querySelector('.mobile-bottom-nav');
+    if (!mob) return;
+    const currentPage = getActiveFilename();
+    const tabs = [
+      { label: 'Home', url: 'index.html', match: ['index.html', ''], icon: 'Home' },
+      { label: 'Study', url: 'study.html', match: ['study.html', 'topics.html', 'academics.html', 'old-papers.html'], icon: 'GraduationCap' },
+      { label: 'Videos', url: 'suggestions.html', match: ['suggestions.html', 'library.html'], icon: 'PlaySquare' },
+      { label: 'Labs', url: 'labs.html', match: ['labs.html', 'events.html'], icon: 'FlaskConical' },
+      { label: 'Profile', url: 'profile.html', match: ['profile.html', 'analytics.html', 'leaderboard.html', 'wellness.html', 'productivity.html', 'work.html'], icon: 'CircleUserRound' }
+    ];
+    mob.innerHTML = tabs.map(t => {
+      const active = t.match.includes(currentPage);
+      return `<a href="${t.url}" class="${active ? 'active' : ''}"><span class="mob-icon">${iconSvg(t.icon, 20)}</span><span>${t.label}</span></a>`;
+    }).join('');
   }
 
   async function initNotificationCenter(dataMod, iconSvg) {
@@ -267,6 +298,8 @@
     ]);
 
     renderUnifiedSidebar(iconSvg);
+    populateChromeIcons(iconSvg);
+    renderUnifiedMobileNav(iconSvg);
     initNotificationCenter(dataMod, iconSvg).catch(err => console.warn('Notif init note:', err));
 
     const collapseBtn = document.getElementById('sidebarCollapseBtn');

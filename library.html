@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RISE — My Video Library</title>
+    <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
+    <meta name="description" content="Personal saved video library on RISE with playlists, watched tracking, study notes, and instant player.">
+
+    <!-- Official Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Shared CSS -->
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="events.css">
+    <link rel="stylesheet" href="suggestions.css">
+    <link rel="stylesheet" href="library.css">
+    <link rel="stylesheet" href="footer.css">
+</head>
+
+<body>
+
+    <div class="dash-wrap">
+        <div class="rise-sidebar-backdrop" id="riseSidebarBackdrop"></div>
+
+        <!-- ===== DEEP EMERALD SIDEBAR (synced by rise-ui.js) ===== -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="index.html" class="sb-brand-link">
+                    <span class="sb-logo-mark">
+                        <img src="assets/rise-logo-r.png" alt="RISE Logo" class="rise-logo-symbol-img">
+                    </span>
+                    <div class="sb-brand-text">
+                        <div class="sb-brand-row"><span class="sb-rise">RISE</span></div>
+                        <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
+                    </div>
+                </a>
+                <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" title="Toggle sidebar" aria-label="Toggle sidebar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="index.html" class="sb-nav-item"><span class="sb-icon"></span><span>Campus Dashboard</span></a>
+                <a href="suggestions.html" class="sb-nav-item"><span class="sb-icon"></span><span>Community Videos</span></a>
+                <a href="library.html" class="sb-nav-item active"><span class="sb-icon"></span><span>Video Library</span></a>
+                <a href="events.html" class="sb-nav-item"><span class="sb-icon"></span><span>Events &amp; Quizzes</span></a>
+                <a href="labs.html" class="sb-nav-item"><span class="sb-icon"></span><span>Lab Practicals</span></a>
+            </nav>
+
+            <div class="sb-user-footer">
+                <a href="profile.html" class="sb-user-link">
+                    <div class="sb-user-avatar" id="sbUserAvatar">RS</div>
+                    <div class="sb-user-meta">
+                        <div class="sb-user-name" id="sbUserName">RISE Scholar</div>
+                        <div class="sb-user-role" id="sbUserRole">IMCA Campus</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ===== MOBILE BOTTOM NAV ===== -->
+        <nav class="mobile-bottom-nav">
+            <a href="index.html"><span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span>Home</span></a>
+            <a href="suggestions.html"><span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m10 8 6 4-6 4Z"/></svg></span><span>Videos</span></a>
+            <a href="library.html" class="active"><span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/><path d="m9 10 2 2 4-4"/></svg></span><span>Library</span></a>
+            <a href="labs.html"><span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"></path><path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"></path></svg></span><span>Labs</span></a>
+            <a href="profile.html"><span class="mob-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span><span>Profile</span></a>
+        </nav>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="dash-main events-main sv-main lib-main">
+            <!-- Sticky Topbar -->
+            <div class="rise-topbar sv-topbar">
+                <div class="rise-topbar-left">
+                    <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
+                    <a href="index.html" class="rise-topbar-mobile-logo" aria-label="RISE Home">
+                        <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    </a>
+                    <nav class="rise-breadcrumb" aria-label="Breadcrumb">
+                        <a href="index.html" class="rise-breadcrumb-brand">RISE</a>
+                        <span class="rise-breadcrumb-sep">/</span>
+                        <a href="suggestions.html" class="rise-breadcrumb-brand">Videos</a>
+                        <span class="rise-breadcrumb-sep">/</span>
+                        <span class="rise-breadcrumb-current">My Library</span>
+                    </nav>
+                </div>
+
+                <div class="rise-search-wrap">
+                    <span class="rise-search-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
+                    <input type="search" id="riseSearchInput" class="rise-search-input" placeholder="Search modules, papers, AI, videos..." autocomplete="off">
+                    <div id="riseSearchResults" class="rise-search-results"></div>
+                </div>
+
+                <div class="rise-topbar-right">
+                    <button type="button" class="rise-icon-btn sv-theme-toggle" id="btnThemeToggle" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌙</button>
+                    <button type="button" class="rise-avatar-btn" id="riseUserMenuBtn" aria-label="Student menu">
+                        <span class="rise-avatar-circle" id="topbarUserAvatar">RS</span>
+                        <span class="rise-avatar-name" id="topbarUserName">Student</span>
+                    </button>
+                    <div id="riseUserMenu" class="rise-dropdown">
+                        <div class="rise-dropdown-header"><span class="rise-dropdown-title">Student Account</span></div>
+                        <a href="profile.html" class="rise-dropdown-link">My Profile</a>
+                        <a href="suggestions.html" class="rise-dropdown-link">Community Videos</a>
+                        <a href="events.html" class="rise-dropdown-link">Events &amp; Quizzes</a>
+                        <a href="labs.html" class="rise-dropdown-link">Lab Practicals</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== HERO BANNER ===== -->
+            <header class="events-hero sv-hero lib-hero">
+                <div class="sv-hero-grid">
+                    <div class="events-hero-content">
+                        <div class="events-hero-tag">📚 Personal Study Vault · Synced to Account</div>
+                        <h1 class="events-title">My Video <span class="hero-star">Library</span></h1>
+                        <p class="events-subtitle">All your saved Community Videos &amp; custom study links in one structured library — organize into playlists, track watched progress, and save study notes.</p>
+                        <div class="sv-hero-actions">
+                            <button type="button" class="sv-btn-primary" id="btnLibAddVideo">
+                                <span>+ Add Video to Library</span>
+                            </button>
+                            <a href="suggestions.html" class="sv-btn-ghost">← Browse Community Videos</a>
+                        </div>
+                    </div>
+
+                    <div class="sv-hero-stats" aria-label="Library stats">
+                        <div class="sv-stat-card">
+                            <strong id="statLibTotal">0</strong>
+                            <span>Total Saved</span>
+                        </div>
+                        <div class="sv-stat-card">
+                            <strong id="statLibUnwatched">0</strong>
+                            <span>To Watch</span>
+                        </div>
+                        <div class="sv-stat-card">
+                            <strong id="statLibWatched">0</strong>
+                            <span>Watched</span>
+                        </div>
+                        <div class="sv-stat-card sv-stat-gold">
+                            <strong id="statLibPlaylists">0</strong>
+                            <span>Active Playlists</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===== LIBRARY CONTROLS BAR ===== -->
+            <section class="lib-controls-card" aria-label="Library filters and view controls">
+                <div class="lib-controls-top">
+                    <div class="lib-status-tabs" role="tablist" aria-label="Watch status">
+                        <button type="button" class="lib-tab-btn active" data-status="all" id="tabLibAll">All Saved (<span id="countTabAll">0</span>)</button>
+                        <button type="button" class="lib-tab-btn" data-status="unwatched" id="tabLibUnwatched">To Watch (<span id="countTabUnwatched">0</span>)</button>
+                        <button type="button" class="lib-tab-btn" data-status="watched" id="tabLibWatched">✓ Watched (<span id="countTabWatched">0</span>)</button>
+                    </div>
+
+                    <div class="lib-controls-right">
+                        <button type="button" class="lib-share-pl-btn" id="btnShareLibPlaylist" title="Copy shareable playlist link">🔗 Share Playlist</button>
+                        <div class="lib-view-switch" aria-label="Layout mode">
+                            <button type="button" class="lib-view-btn active" id="btnViewGrid" title="Grid View">⊞ Grid</button>
+                            <button type="button" class="lib-view-btn" id="btnViewList" title="List View">☰ List</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Playlist Folder Pills -->
+                <div class="lib-playlist-strip" id="libPlaylistPills">
+                    <button type="button" class="lib-pl-pill active" data-playlist="all">📁 All Playlists</button>
+                    <button type="button" class="lib-pl-pill" data-playlist="Watch Later">⏱ Watch Later</button>
+                    <button type="button" class="lib-pl-pill" data-playlist="Exam Prep">📝 Exam Prep</button>
+                    <button type="button" class="lib-pl-pill" data-playlist="DSA & Coding">💻 DSA &amp; Coding</button>
+                    <button type="button" class="lib-pl-pill" data-playlist="Favorites">⭐ Favorites</button>
+                </div>
+
+                <!-- Search + Dropdown Filters -->
+                <div class="lib-filter-row">
+                    <div class="sv-search-box lib-search-box">
+                        <span class="sv-search-ico">🔍</span>
+                        <input type="search" id="libSearchInput" placeholder="Search saved title, channel, topic, playlist, or study notes...">
+                    </div>
+
+                    <div class="lib-select-group">
+                        <select id="libFilterCategory" aria-label="Filter by source row">
+                            <option value="all">All Categories</option>
+                            <option value="rise_suggested">🌟 RISE Picks</option>
+                            <option value="tech_videos">💻 Tech Videos</option>
+                            <option value="semester_videos">🎓 Semester Videos</option>
+                        </select>
+
+                        <select id="libFilterSemester" aria-label="Filter by semester">
+                            <option value="all">All Semesters</option>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+
+                        <select id="libSortSelect" aria-label="Sort videos">
+                            <option value="recent">Recently Saved</option>
+                            <option value="unwatched_first">To Watch First</option>
+                            <option value="title_az">Title A → Z</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== SAVED VIDEOS GRID / LIST ===== -->
+            <section class="lib-results-section" aria-label="Saved videos">
+                <div class="lib-grid" id="libraryGrid"></div>
+
+                <!-- Empty State -->
+                <div class="lib-empty-state hidden" id="libraryEmptyState">
+                    <div class="lib-empty-icon">📚</div>
+                    <h2 id="libraryEmptyTitle">Your Video Library is Empty</h2>
+                    <p id="libraryEmptyDesc">Save any video from Community Suggestions by clicking <strong>🔖 Save</strong>, or paste your own YouTube / study video link right here.</p>
+                    <div class="lib-empty-actions">
+                        <a href="suggestions.html" class="sv-btn-primary">Browse Community Videos ↗</a>
+                        <button type="button" class="sv-card-act lib-empty-add-btn" id="btnEmptyAddVideo">+ Add Video Link</button>
+                        <button type="button" class="sv-card-act hidden" id="btnResetLibFilters">↺ Clear Filters</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Toast Banner -->
+            <div id="svToast" class="sv-toast hidden" role="status" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <!-- ===== OFFICIAL SITE FOOTER ===== -->
+    <footer class="rise-footer dash-footer">
+        <div class="rf-blob rf-blob-1"></div>
+        <div class="rf-blob rf-blob-2"></div>
+        <div class="rf-blob rf-blob-3"></div>
+        <div class="rf-acronym-strip">
+            <div class="rf-acronym-item"><span class="rf-acr-letter">R</span><span class="rf-acr-word">Review</span></div>
+            <div class="rf-acronym-item"><span class="rf-acr-letter">I</span><span class="rf-acr-word">Improve</span></div>
+            <div class="rf-acronym-item"><span class="rf-acr-letter">S</span><span class="rf-acr-word">Study</span></div>
+            <div class="rf-acronym-item"><span class="rf-acr-letter">E</span><span class="rf-acr-word">Excel</span></div>
+        </div>
+        <div class="rf-acronym-rule"></div>
+        <div class="rise-footer-inner">
+            <div class="rf-brand-col">
+                <div class="rf-logo">
+                    <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    <span class="rf-logo-rise">RISE</span>
+                </div>
+                <p class="rf-tagline">LEARN. CONNECT. GROW.</p>
+                <p class="rf-sub-desc">My Video Library · Organize saved lectures, playlists, study notes &amp; watched progress.</p>
+                <div class="rf-powered"><span class="rf-powered-dot"></span><span class="rf-powered-label">Powered by</span><span class="rf-powered-name">Educant</span></div>
+                <p class="rf-copyright">© 2025 RISE Platform · All rights reserved</p>
+            </div>
+            <div class="rf-links-col">
+                <span class="rf-col-heading">Navigate</span>
+                <a href="study.html">Study Hub</a>
+                <a href="old-papers.html">Old Papers</a>
+                <a href="profile.html">My Profile</a>
+                <a href="library.html">Video Library</a>
+            </div>
+            <div class="rf-links-col">
+                <span class="rf-col-heading">Community</span>
+                <a href="index.html">Campus Home</a>
+                <a href="suggestions.html">Community Videos</a>
+                <a href="events.html">Events &amp; Quizzes</a>
+                <a href="labs.html">Lab Practicals</a>
+            </div>
+            <div class="rf-credits-col">
+                <span class="rf-made-label">Crafted for Campus</span>
+                <p class="rf-made-love">Built with <strong>✦</strong> for IMCA peers</p>
+                <div class="rf-credits-grid">
+                    <div class="rf-credit-item is-founder"><span class="rf-credit-av">P</span><div class="rf-credit-info"><span class="rf-credit-name">Priyanshu</span><span class="rf-credit-role">Founder</span></div></div>
+                    <div class="rf-credit-item"><span class="rf-credit-av">P</span><div class="rf-credit-info"><span class="rf-credit-name">Prince Mehra</span><span class="rf-credit-role">Lead Developer</span></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="rf-bottom-bar">
+            <div class="rf-bottom-left">
+                <span class="rf-bottom-copy">© 2025 RISE &nbsp;·&nbsp; Review · Improve · Study · Excel</span>
+                <div class="rf-bottom-pills"><span class="rf-bottom-pill">IMCA</span><span class="rf-bottom-pill">Video Library</span><span class="rf-bottom-pill">Student First</span></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================================================================
+         MODAL 1: ADD VIDEO TO LIBRARY (Auto-Detects Title & Thumbnail)
+         ================================================================ -->
+    <div class="event-modal-overlay" id="libAddModalOverlay">
+        <div class="event-modal sv-upload-modal">
+            <div class="modal-header sv-sticky-head">
+                <div>
+                    <h2>📚 Add Video to Personal Library</h2>
+                    <p>Paste a YouTube, Shorts, or Vimeo link — title, channel &amp; thumbnail auto-detect immediately</p>
+                </div>
+                <button type="button" class="modal-close sv-inline-close" id="btnCloseLibAdd">&times;</button>
+            </div>
+
+            <form id="formLibAddVideo" class="event-form sv-modal-scroll">
+                <div class="sv-upload-grid">
+                    <div class="sv-upload-fields">
+                        <div class="form-group">
+                            <div class="sv-label-row">
+                                <label for="inputLibUrl">Video Link *</label>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span class="sv-platform-pill" id="libDetectedBadge">Paste URL</span>
+                                    <button type="button" class="sv-mini-detect-btn hidden" id="btnLibRetryDetect" title="Re-detect title & channel">↻ Detect</button>
+                                </div>
+                            </div>
+                            <input type="url" id="inputLibUrl" placeholder="https://www.youtube.com/watch?v=..." required>
+                            <small class="sv-hint" id="libDetectHint">Paste a YouTube or Vimeo link — Title, Channel, Topic &amp; Thumbnail auto-fill.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="sv-label-row">
+                                <label for="inputLibTitle">Video Title *</label>
+                                <span class="sv-auto-tag hidden" id="tagLibAutoTitle">Auto-detected ✓</span>
+                            </div>
+                            <input type="text" id="inputLibTitle" placeholder="e.g. DBMS Normalization Complete One-Shot" required>
+                        </div>
+
+                        <div class="sv-row-2">
+                            <div class="form-group">
+                                <div class="sv-label-row">
+                                    <label for="inputLibCreator">Channel / Creator *</label>
+                                    <span class="sv-auto-tag hidden" id="tagLibAutoCreator">Auto-detected ✓</span>
+                                </div>
+                                <input type="text" id="inputLibCreator" placeholder="e.g. Gate Smashers" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="inputLibPlaylist">Save to Playlist</label>
+                                <select id="inputLibPlaylist">
+                                    <option value="Watch Later">⏱ Watch Later</option>
+                                    <option value="Exam Prep">📝 Exam Prep</option>
+                                    <option value="DSA & Coding">💻 DSA &amp; Coding</option>
+                                    <option value="Favorites">⭐ Favorites</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="sv-row-2">
+                            <div class="form-group">
+                                <label for="inputLibCategory">Category</label>
+                                <select id="inputLibCategory">
+                                    <option value="rise_suggested">🌟 RISE Suggested</option>
+                                    <option value="tech_videos">💻 Tech Videos</option>
+                                    <option value="semester_videos">🎓 Semester Videos</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="inputLibSemester">Semester</label>
+                                <select id="inputLibSemester">
+                                    <option value="all">All Semesters</option>
+                                    <option value="1">Semester 1</option>
+                                    <option value="2">Semester 2</option>
+                                    <option value="3">Semester 3</option>
+                                    <option value="4">Semester 4</option>
+                                    <option value="5">Semester 5</option>
+                                    <option value="6">Semester 6</option>
+                                    <option value="7">Semester 7</option>
+                                    <option value="8">Semester 8</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="sv-row-2">
+                            <div class="form-group">
+                                <div class="sv-label-row">
+                                    <label for="inputLibTopic">Topic Tag</label>
+                                    <span class="sv-auto-tag hidden" id="tagLibAutoTopic">Auto-detected ✓</span>
+                                </div>
+                                <select id="inputLibTopic">
+                                    <option value="Web Dev">Web Dev</option>
+                                    <option value="C / C++">C / C++</option>
+                                    <option value="DSA">DSA</option>
+                                    <option value="DBMS / SQL">DBMS / SQL</option>
+                                    <option value="Python">Python</option>
+                                    <option value="Java">Java</option>
+                                    <option value="CS Core / COA">CS Core / COA</option>
+                                    <option value="AI / Cloud">AI / Cloud</option>
+                                    <option value="Exam Prep">Exam Prep</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="inputLibThumbUrl">Thumbnail URL (Optional)</label>
+                                <input type="url" id="inputLibThumbUrl" placeholder="https://... (auto if YouTube)">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inputLibNote">Personal Study Note (Optional)</label>
+                            <textarea id="inputLibNote" rows="2" placeholder="Timestamp highlights, exam unit, or key takeaways..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="sv-upload-preview-col">
+                        <label>Live Visible Thumbnail Preview</label>
+                        <div class="sv-live-thumb-card">
+                            <div class="sv-thumb-wrap is-preview">
+                                <img id="libThumbPreviewImg" src="" alt="Video thumbnail preview">
+                                <span class="sv-play-badge">▶</span>
+                                <span class="sv-thumb-corner" id="libPreviewCorner">Video</span>
+                            </div>
+                            <div class="sv-thumb-caption">
+                                <strong id="libPreviewTitle">Video Title Preview</strong>
+                                <span id="libPreviewMeta">Channel · Topic</span>
+                            </div>
+                        </div>
+
+                        <div class="sv-custom-thumb-upload">
+                            <label class="sv-thumb-file-btn" for="inputLibThumbFile">📷 Custom Thumbnail Image</label>
+                            <input type="file" id="inputLibThumbFile" accept="image/png, image/jpeg, image/webp" hidden>
+                            <button type="button" class="sv-btn-clear hidden" id="btnResetLibThumb">↺ Use Auto Thumbnail</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <div class="sv-pinned-modal-foot">
+                <button type="button" class="sv-card-act" id="btnCancelLibAdd">Cancel</button>
+                <button type="submit" form="formLibAddVideo" class="btn-submit-event sv-pub-btn" id="btnSubmitLibAdd">Save to My Library ✦</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 2: VIDEO PLAYER + PLAYLIST + STUDY NOTES
+         ================================================================ -->
+    <div class="event-modal-overlay" id="libPlayerModalOverlay">
+        <div class="event-modal sv-player-modal lib-player-modal">
+            <div class="modal-header sv-sticky-head">
+                <div>
+                    <div id="libPlayerBadges" class="sv-player-badges"></div>
+                    <h2 id="libPlayerTitle">Video Title</h2>
+                    <p id="libPlayerMeta">Channel · Saved date</p>
+                </div>
+                <button type="button" class="modal-close sv-inline-close" id="btnCloseLibPlayer">&times;</button>
+            </div>
+
+            <div class="sv-player-body lib-player-scroll">
+                <div class="sv-player-stage" id="libPlayerStageHost"></div>
+                <p id="libPlayerDesc" class="sv-player-desc"></p>
+
+                <div class="lib-player-organizer">
+                    <div class="lib-pl-field">
+                        <label for="libPlayerPlaylistSelect">📁 Playlist Folder</label>
+                        <select id="libPlayerPlaylistSelect">
+                            <option value="Watch Later">⏱ Watch Later</option>
+                            <option value="Exam Prep">📝 Exam Prep</option>
+                            <option value="DSA & Coding">💻 DSA &amp; Coding</option>
+                            <option value="Favorites">⭐ Favorites</option>
+                        </select>
+                    </div>
+
+                    <div class="lib-notes-field">
+                        <label for="libPlayerNoteInput">📝 Personal Study Notes</label>
+                        <div class="lib-notes-row">
+                            <textarea id="libPlayerNoteInput" rows="2" placeholder="Write key timestamps, formulas, or exam notes for this video..."></textarea>
+                            <button type="button" class="sv-act-btn is-active" id="btnLibSaveNote">Save Note</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sv-player-actions">
+                    <button type="button" class="sv-act-btn" id="btnLibPlayerWatched">✓ Mark Watched</button>
+                    <button type="button" class="sv-act-btn" id="btnLibPlayerShare">🔗 Copy Link</button>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="sv-act-btn is-watch-ext" id="btnLibPlayerExternal">Open Original Link ↗</a>
+                    <button type="button" class="sv-act-btn is-danger" id="btnLibPlayerRemove">🗑 Remove from Library</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="library.js?v=1"></script>
+    <script defer src="rise-ui.js"></script>
+</body>
+
+</html>
