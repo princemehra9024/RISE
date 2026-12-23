@@ -217,6 +217,7 @@ export function attachDropzoneController({
   inputEl.addEventListener('change', () => {
     const file = inputEl.files?.[0];
     if (file) handleFile(file);
+    inputEl.value = '';
   });
 
   removeBtnEl?.addEventListener('click', (e) => {

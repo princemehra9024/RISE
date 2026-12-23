@@ -237,26 +237,28 @@ function normalizeDateString(raw) {
  */
 export function parseDocumentMetadata(rawText) {
   const text = String(rawText || '').replace(/\r\n/g, '\n');
-  const lines = text.split('\n').map(l => l.trim());
+  // Strip single-line comment prefixes (#, //, --, *) on metadata-style lines so code headers parse cleanly
+  const cleanMetaText = text.replace(/^[ \t]*(?:#+|\/\/|--|\*)[ \t]*/gm, '');
+  const lines = cleanMetaText.split('\n').map(l => l.trim());
 
   let title = null;
-  const titleMatch = text.match(/^(?:Lab\s*Title|Practical\s*(?:Title|Name)?|Experiment\s*(?:Title|No\.?)?|Title)\s*[:\-]\s*(.+)$/im);
+  const titleMatch = cleanMetaText.match(/^(?:Lab\s*Title|Practical\s*(?:Title|Name)?|Experiment\s*(?:Title|No\.?)?|Title)\s*[:\-]\s*(.+)$/im);
   if (titleMatch) {
     title = titleMatch[1].trim();
   } else {
     const mdHeading = text.match(/^#\s+(.+)$/m);
-    if (mdHeading) {
+    if (mdHeading && !/^(?:Lab\s*Title|Practical|Experiment|Title|Aim|Objective|Max\s*Marks)/i.test(mdHeading[1].trim())) {
       title = mdHeading[1].trim();
     } else {
-      const candidate = lines.find(l => l.length >= 6 && l.length <= 90 && !/^(#|<!|<html|import |package |using |CREATE |SELECT |\/\/|\/\*|--|\{|\}|def )/i.test(l) && !/:$/.test(l));
-      if (candidate && /(?:lab|practical|experiment|program|assignment|er diagram|database|sort|search|card|page|algorithm|viva)/i.test(candidate)) {
+      const candidate = lines.find(l => l.length >= 6 && l.length <= 90 && !/^(?:<!|<html|import |package |using |CREATE |SELECT |\{|\}|def |include )/i.test(l) && !/:$/.test(l) && !/^(?:Aim|Objective|Description|Max\s*Marks|Total\s*Marks|Due\s*Date|Sample\s*Input|Expected\s*Output)\s*[:\-]/i.test(l));
+      if (candidate && /(?:lab|practical|experiment|program|assignment|er diagram|database|sort|search|card|page|algorithm|viva|finder|manager|app)/i.test(candidate)) {
         title = candidate;
       }
     }
   }
 
   let aim = null;
-  const aimMatch = text.match(/(?:Aim|Objective|Problem\s*Statement|Description|Overview)\s*[:\-]\s*([\s\S]*?)(?=\n\s*(?:Sample\s*Input|Expected\s*Output|Input|Output|Steps?|Tasks?|Rubric|Viva|Max\s*Marks|Total\s*Marks|Due\s*Date|Starter\s*Code|Code)\s*[:\-]|$)/i);
+  const aimMatch = cleanMetaText.match(/(?:Aim|Objective|Problem\s*Statement|Description|Overview)\s*[:\-]\s*([\s\S]*?)(?=\n\s*(?:Sample\s*Input|Expected\s*Output|Input|Output|Steps?|Tasks?|Rubric|Viva|Max\s*Marks|Total\s*Marks|Due\s*Date|Starter\s*Code|Code|def |int\s+main|public\s+class|#include|<!DOCTYPE)\b|$)/i);
   if (aimMatch && aimMatch[1].trim().length >= 8) {
     aim = aimMatch[1].trim().replace(/\n{3,}/g, '\n\n').slice(0, 800);
   } else {
@@ -269,27 +271,27 @@ export function parseDocumentMetadata(rawText) {
   }
 
   let maxMarks = null;
-  const marksMatch = text.match(/(?:Max(?:imum)?\s*Marks?|Total\s*Marks?|Marks)\s*[:\-]\s*(\d{1,3})/i)
-    || text.match(/\((\d{1,3})\s*Marks?\)/i);
+  const marksMatch = cleanMetaText.match(/(?:Max(?:imum)?\s*Marks?|Total\s*Marks?|Marks)\s*[:\-]\s*(\d{1,3})/i)
+    || cleanMetaText.match(/\((\d{1,3})\s*Marks?\)/i);
   if (marksMatch) {
     const val = Number(marksMatch[1]);
     if (val >= 5 && val <= 100) maxMarks = val;
   }
 
   let deadline = null;
-  const dateMatch = text.match(/(?:Due\s*Date|Deadline|Submission\s*Date|Last\s*Date)\s*[:\-]\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/i);
+  const dateMatch = cleanMetaText.match(/(?:Due\s*Date|Deadline|Submission\s*Date|Last\s*Date)\s*[:\-]\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/i);
   if (dateMatch) {
     deadline = normalizeDateString(dateMatch[1]);
   }
 
   let sampleInput = null;
-  const inputMatch = text.match(/(?:Sample\s*Input|Test\s*Input|Input)\s*[:\-]\s*([\s\S]*?)(?=\n\s*(?:Expected\s*Output|Sample\s*Output|Output|Steps?|Tasks?|Rubric|Viva|Starter|Code)\s*[:\-]|$)/i);
+  const inputMatch = cleanMetaText.match(/(?:Sample\s*Input|Test\s*Input|Input)\s*[:\-]\s*([\s\S]*?)(?=\n\s*(?:Expected\s*Output|Sample\s*Output|Output|Steps?|Tasks?|Rubric|Viva|Starter|Code)\s*[:\-]|$)/i);
   if (inputMatch && inputMatch[1].trim()) {
     sampleInput = inputMatch[1].trim().slice(0, 500);
   }
 
   let expectedOutput = null;
-  const outputMatch = text.match(/(?:Expected\s*Output|Sample\s*Output|Output)\s*[:\-]\s*([\s\S]*?)(?=\n\s*(?:Steps?|Tasks?|Rubric|Viva|Starter|Code|Notes)\s*[:\-]|$)/i);
+  const outputMatch = cleanMetaText.match(/(?:Expected\s*Output|Sample\s*Output|Output)\s*[:\-]\s*([\s\S]*?)(?=\n\s*(?:Steps?|Tasks?|Rubric|Viva|Starter|Code|Notes)\s*[:\-]|$)/i);
   if (outputMatch && outputMatch[1].trim()) {
     expectedOutput = outputMatch[1].trim().slice(0, 500);
   }

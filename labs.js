@@ -442,12 +442,17 @@ async function runSqlWithSqlJs(sqlText) {
 
 document.addEventListener('DOMContentLoaded', () => {
   // ===== STATE =====
+  let cachedProfileSnapshot = {};
+  try {
+    cachedProfileSnapshot = JSON.parse(localStorage.getItem('rise_cached_profile') || '{}') || {};
+  } catch {}
+
   let currentUser = null;
   let userProfile = {
     uid: getLocalUid(),
-    name: localStorage.getItem('studentName') || 'RISE Scholar',
-    rollNumber: localStorage.getItem(STORAGE_KEYS.ROLL) || '',
-    semester: String(localStorage.getItem('studentSemester') || '1')
+    name: cachedProfileSnapshot.studentName || cachedProfileSnapshot.name || localStorage.getItem('studentName') || 'RISE Scholar',
+    rollNumber: cachedProfileSnapshot.rollNumber || localStorage.getItem(STORAGE_KEYS.ROLL) || '',
+    semester: String(cachedProfileSnapshot.semester || localStorage.getItem('studentSemester') || '1')
   };
 
   let allLabs = [];
@@ -957,7 +962,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function mergeAllLabs() {
     const localLabs = readJsonStore(STORAGE_KEYS.LABS, []);
     const map = new Map();
-    if (!remoteLabsLoaded || (remoteLabs.length === 0 && localLabs.length === 0)) {
+    if (!remoteLabsLoaded || remoteLabs.length === 0) {
       SEED_LABS.forEach(l => map.set(l.id, l));
     }
     remoteLabs.forEach(l => map.set(l.id, l));
@@ -1374,11 +1379,18 @@ document.addEventListener('DOMContentLoaded', () => {
     renderWorkspaceTasks(lab);
     renderScreenshotPreview(activeWorkspaceScreenshot);
     document.getElementById('wsRepoLink').value = mySub?.repoLink ?? draft?.repoLink ?? '';
-    document.getElementById('wsSubmitName').value = mySub?.studentName || userProfile.name || '';
+    document.getElementById('wsSubmitName').value = mySub?.studentName || (userProfile.name && userProfile.name !== 'RISE Scholar' ? userProfile.name : '') || userProfile.name || '';
     document.getElementById('wsSubmitRoll').value = mySub?.rollNumber || userProfile.rollNumber || '';
     document.getElementById('wsDraftStatus').textContent = mySub ? 'Loaded Submission' : 'Draft Ready';
 
     labWorkspaceOverlay?.classList.add('active');
+    if (fmt === 'web_live') {
+      wsCmHtml?.refresh();
+      wsCmCss?.refresh();
+      wsCmJs?.refresh();
+    } else if (fmt === 'code_algo') {
+      wsCmCode?.refresh();
+    }
     subscribeToLabSubcollections(labId);
   }
 
@@ -2195,13 +2207,34 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const uSnap = await getDoc(doc(db, 'users', user.uid));
         if (uSnap.exists()) {
-          const data = uSnap.data();
-          userProfile.name = data.name || user.displayName || userProfile.name;
-          userProfile.rollNumber = data.rollNumber || data.rollNo || userProfile.rollNumber;
-          userProfile.semester = String(data.semester || userProfile.semester || '1');
+          const data = uSnap.data() || {};
+          const prof = (data.profile && typeof data.profile === 'object') ? data.profile : {};
+          userProfile.name = prof.studentName || prof.name || data.studentName || data.name || user.displayName || userProfile.name;
+          userProfile.rollNumber = prof.rollNumber || prof.rollNo || data.rollNumber || data.rollNo || userProfile.rollNumber;
+          userProfile.semester = String(prof.semester || data.semester || userProfile.semester || '1');
           localStorage.setItem('studentName', userProfile.name);
           localStorage.setItem('studentSemester', userProfile.semester);
           if (userProfile.rollNumber) localStorage.setItem(STORAGE_KEYS.ROLL, userProfile.rollNumber);
+
+          try {
+            const mergedCache = {
+              ...(JSON.parse(localStorage.getItem('rise_cached_profile') || '{}') || {}),
+              studentName: userProfile.name,
+              rollNumber: userProfile.rollNumber,
+              semester: userProfile.semester
+            };
+            localStorage.setItem('rise_cached_profile', JSON.stringify(mergedCache));
+          } catch {}
+
+          const topName = document.getElementById('topbarUserName');
+          if (topName && userProfile.name) topName.textContent = userProfile.name;
+          const sbName = document.getElementById('sbUserName');
+          if (sbName && userProfile.name) sbName.textContent = userProfile.name;
+          const orgInput = document.getElementById('inputLabOrganizer');
+          if (orgInput && (!orgInput.value.trim() || orgInput.value.trim() === 'RISE Scholar')) {
+            orgInput.value = userProfile.name;
+          }
+          if (window.RISE_UI?.syncIdentityUI) window.RISE_UI.syncIdentityUI();
         }
       } catch {}
       renderLabs();

@@ -1,16 +1,118 @@
 /* ==========================================================================
-   WELLNESS.CSS — Private Student Basic Wellness Overview & Trackers
+   WELLNESS.CSS — Stage 5 Calming My Wellness Workspace
+   Palette: Soft Lavender (#F3F1FF), Light Peach (#FFE1D9), Warm Cream (#FFF8EC),
+   White (#FFFFFF), Purple Accents (#5546D8), Golden Yellow (#F5C542)
    ========================================================================== */
 
-.well-tabs {
+.well-scope-main {
+  --bg-main: #FFF8EC;
+  --background: #FFF8EC;
+  background: #FFF8EC;
+}
+
+/* Soft, Welcoming Hero Banner */
+.well-hero {
+  border-radius: 22px;
+  padding: 28px 34px;
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) auto;
+  gap: 24px;
+  align-items: center;
+  background:
+    radial-gradient(circle at 88% 20%, rgba(255, 225, 217, 0.72) 0%, transparent 48%),
+    radial-gradient(circle at 12% 90%, rgba(245, 197, 66, 0.18) 0%, transparent 44%),
+    linear-gradient(126deg, #FFFFFF 0%, #F3F1FF 58%, #FFE1D9 100%);
+  border: 1px solid rgba(85, 70, 216, 0.16);
+  box-shadow: 0 12px 30px rgba(85, 70, 216, 0.08);
+}
+
+.well-hero-eyebrow {
   display: inline-flex;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.2);
+  color: #5546D8;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+.well-hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 800;
+  color: #191715;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.well-hero-title span {
+  color: #5546D8;
+}
+
+.well-hero-sub {
+  font-size: 0.92rem;
+  color: #594333;
+  max-width: 560px;
+  line-height: 1.55;
+}
+
+.well-hero-illus {
+  width: 136px;
+  flex-shrink: 0;
+}
+
+.well-hero-illus svg {
+  width: 100%;
+  height: auto;
+}
+
+/* Privacy Callout */
+.well-privacy-banner {
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.15);
+  border-left: 4px solid #F5C542;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 0.82rem;
+  color: #594333;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
+}
+
+.well-privacy-link {
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #F3F1FF;
+  color: #5546D8;
+  font-size: 0.77rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.well-privacy-link:hover {
+  background: #5546D8;
+  color: #FFFFFF;
+}
+
+/* 5-Tab Internal Navigation */
+.well-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 7px;
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
   border-radius: 16px;
-  box-shadow: var(--shadow-xs);
+  box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
   margin-bottom: 20px;
 }
 
@@ -18,132 +120,234 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 17px;
-  border-radius: 12px;
+  padding: 9px 16px;
+  border-radius: 11px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--text-muted);
+  color: #594333;
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s var(--transition-smooth);
+  transition: all 0.16s ease;
+}
+
+.well-tab svg {
+  color: #5546D8;
 }
 
 .well-tab:hover {
-  background: var(--light-mint);
-  color: var(--deep-green);
-}
-
-.well-tab:focus-visible {
-  outline: 2px solid var(--brand-gold);
-  outline-offset: 2px;
+  background: #F3F1FF;
+  color: #5546D8;
 }
 
 .well-tab.active {
-  background: linear-gradient(135deg, #062D27 0%, #0C4037 100%);
-  color: var(--surface);
-  box-shadow: 0 6px 16px rgba(6, 45, 39, 0.2);
+  background: #5546D8;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(85, 70, 216, 0.2);
 }
 
 .well-tab.active svg {
-  color: #FFC928;
+  color: #F5C542;
 }
 
-.well-main-grid.is-single {
-  grid-template-columns: 1fr;
-}
-
-.well-privacy-banner {
-  background: var(--light-mint);
-  border: 1px solid var(--soft-sage);
-  border-radius: var(--radius-md);
-  padding: 12px 16px;
-  font-size: 0.82rem;
-  color: var(--deep-green);
-  margin-bottom: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
+/* Wellness Overview Cards */
 .well-overview-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 20px;
+  gap: 16px;
+  margin-bottom: 18px;
 }
 
 .well-stat-card {
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 16px 18px;
-  box-shadow: var(--shadow-subtle);
-}
-
-.well-stat-label {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-
-.well-stat-val {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--deep-green);
-  margin: 4px 0 2px;
-}
-
-.well-stat-sub {
-  font-size: 0.76rem;
-  color: var(--text-muted);
-}
-
-.well-main-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.well-card {
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 22px;
-  box-shadow: var(--shadow-subtle);
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 6px 20px rgba(25, 23, 21, 0.04);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 }
 
-.well-card-title {
-  font-family: var(--font-display);
-  font-size: 1.04rem;
-  font-weight: 800;
-  color: var(--text-main);
+.well-stat-card--lavender {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F9F8FF 100%);
+}
+
+.well-stat-card--peach {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF7F4 100%);
+  border-color: rgba(242, 139, 120, 0.24);
+}
+
+.well-stat-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
+.well-tool-svg {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.well-tool-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+.well-open-tab-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #5546D8;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.well-open-tab-btn:hover {
+  text-decoration: underline;
+}
+
+.well-stat-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #594333;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.well-stat-val {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 800;
+  color: #191715;
+  line-height: 1.15;
+}
+
+.well-stat-sub {
+  font-size: 0.76rem;
+  color: #594333;
+}
+
+/* Gentle Quick Check-in Strip inside Overview */
+.well-overview-actions {
+  background: linear-gradient(120deg, #F3F1FF 0%, #FFE1D9 100%);
+  border: 1px solid rgba(85, 70, 216, 0.16);
+  border-radius: 18px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.well-overview-actions strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  color: #191715;
+}
+
+.well-overview-actions p {
+  font-size: 0.81rem;
+  color: #594333;
+  margin-top: 2px;
+}
+
+/* Individual Wellness Tool Cards */
+.well-main-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.well-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(25, 23, 21, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.well-tool-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.well-tool-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.well-tool-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: #F3F1FF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.well-tool-badge--peach {
+  background: #FFE1D9;
+}
+
+.well-tool-badge svg {
+  width: 100%;
+  height: 100%;
+}
+
+.well-card-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #191715;
+}
+
+.well-card-sub {
+  font-size: 0.8rem;
+  color: #594333;
+  margin-top: 2px;
+}
+
+.well-target-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.well-target-box label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #594333;
+}
+
 .well-bar-track {
-  height: 10px;
-  border-radius: var(--radius-pill);
-  background: var(--soft-sage);
+  height: 9px;
+  border-radius: 999px;
+  background: #F3F1FF;
   overflow: hidden;
 }
 
 .well-bar-fill {
   height: 100%;
-  background: var(--deep-green);
-  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #5546D8 0%, #F5C542 100%);
+  border-radius: 999px;
   transition: width 0.35s ease;
 }
 
@@ -155,27 +359,49 @@
 
 .well-chip-btn {
   padding: 9px 15px;
-  border-radius: 12px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-main);
-  color: var(--deep-green);
-  font-size: 0.83rem;
+  border-radius: 999px;
+  border: 1px solid rgba(85, 70, 216, 0.2);
+  background: #FFFFFF;
+  color: #191715;
+  font-size: 0.81rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.16s ease;
 }
-.well-chip-btn:hover { background: var(--soft-sage); border-color: var(--primary-sage); transform: translateY(-1px); }
+
+.well-chip-btn:hover {
+  background: #F3F1FF;
+  border-color: #5546D8;
+  color: #5546D8;
+}
+
 .well-chip-btn.active {
-  background: var(--deep-green);
-  color: #FFE58A;
-  border-color: var(--deep-green);
-  box-shadow: 0 4px 12px rgba(6, 45, 39, 0.18);
+  background: #5546D8;
+  color: #FFFFFF;
+  border-color: #5546D8;
+}
+
+.well-btn-primary {
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: none;
+  background: #5546D8;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.well-btn-primary:hover {
+  background: #3F32B8;
 }
 
 .well-form-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
   align-items: end;
 }
 
@@ -183,11 +409,11 @@
 .well-select,
 .well-textarea {
   width: 100%;
-  padding: 9px 11px;
-  border-radius: 10px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-main);
-  color: var(--text-main);
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(85, 70, 216, 0.18);
+  background: #FFF8EC;
+  color: #191715;
   font-size: 0.84rem;
   font-family: inherit;
   outline: none;
@@ -196,15 +422,15 @@
 .well-input:focus,
 .well-select:focus,
 .well-textarea:focus {
-  border-color: var(--deep-green);
-  background: var(--surface);
+  border-color: #5546D8;
+  background: #FFFFFF;
 }
 
 .well-field-lbl {
   display: block;
   font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  font-weight: 800;
+  color: #594333;
   text-transform: uppercase;
   margin-bottom: 4px;
 }
@@ -213,7 +439,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 220px;
+  max-height: 260px;
   overflow-y: auto;
 }
 
@@ -222,26 +448,45 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: var(--bg-main);
-  border: 1px solid var(--border-subtle);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #FFF8EC;
+  border: 1px solid rgba(85, 70, 216, 0.12);
   font-size: 0.82rem;
+  color: #191715;
 }
 
 .well-log-del {
   border: none;
   background: transparent;
-  color: var(--text-muted);
+  color: #594333;
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 800;
+  font-size: 1rem;
 }
-.well-log-del:hover { color: #9B2C2C; }
 
-@media (max-width: 1024px) {
-  .well-overview-grid { grid-template-columns: repeat(2, 1fr); }
-  .well-main-grid { grid-template-columns: 1fr; }
+.well-log-del:hover {
+  color: #9D3422;
 }
+
+@media (max-width: 1080px) {
+  .well-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .well-hero {
+    grid-template-columns: 1fr;
+    padding: 24px 20px;
+  }
+  .well-hero-illus {
+    display: none;
+  }
+}
+
 @media (max-width: 560px) {
-  .well-overview-grid { grid-template-columns: 1fr; }
+  .well-overview-grid {
+    grid-template-columns: 1fr;
+  }
 }

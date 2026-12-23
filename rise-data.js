@@ -27,6 +27,7 @@ export const DEFAULTS = {
   },
   productivity: {
     tasks: [],
+    projects: [],
     focusSessions: [],
     goals: [],
     habits: [],

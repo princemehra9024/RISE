@@ -1,4 +1,5 @@
 import { getSyllabus, syllabus as defaultSyllabus } from "./syllabus.js";
+import { getSubjectIllustration, MODULE_HERO_SVGS } from "./academic-icons.js";
 import { auth, db, provider } from "./firebase-config.js";
 import { signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -345,55 +346,129 @@ backBtn.addEventListener("click", () => {
 // CREATE SUBJECT CARDS
 // ========================================
 
+let activeStudyFilter = "all";
+let activeStudySearch = "";
+
+const studyHeroIllus = document.getElementById("studyHeroIllus");
+if (studyHeroIllus) {
+    studyHeroIllus.innerHTML = MODULE_HERO_SVGS.studyHub;
+}
+
+function escapeStudyHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    }[m]));
+}
+
+function applyStudyFilters() {
+    if (!subjectsContainer) return;
+    const cards = Array.from(subjectsContainer.querySelectorAll(".subject-card"));
+    const q = activeStudySearch.trim().toLowerCase();
+    let visible = 0;
+
+    cards.forEach(card => {
+        const status = card.dataset.status || "needs-focus";
+        const searchBlob = (card.dataset.search || "").toLowerCase();
+        const matchesFilter = activeStudyFilter === "all" || status === activeStudyFilter;
+        const matchesQuery = !q || searchBlob.includes(q);
+        const show = matchesFilter && matchesQuery;
+        card.style.display = show ? "" : "none";
+        if (show) visible++;
+    });
+
+    const oldEmpty = subjectsContainer.querySelector(".study-empty-filter");
+    if (oldEmpty) oldEmpty.remove();
+    if (visible === 0 && cards.length > 0) {
+        const empty = document.createElement("div");
+        empty.className = "study-empty-filter";
+        empty.textContent = "No subjects match the current filter or topic keyword.";
+        subjectsContainer.appendChild(empty);
+    }
+}
+
+document.getElementById("studyFilterPills")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".study-filter-pill");
+    if (!btn) return;
+    activeStudyFilter = btn.dataset.studyFilter || "all";
+    document.querySelectorAll("#studyFilterPills .study-filter-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    applyStudyFilters();
+});
+
+document.getElementById("studySearchInput")?.addEventListener("input", (e) => {
+    activeStudySearch = e.target.value || "";
+    applyStudyFilters();
+});
+
 function createSubjectCards() {
-
+    if (!subjectsContainer) return;
     subjectsContainer.innerHTML = "";
-
-    totalSubjects.textContent = syllabus.subjects.length;
+    if (totalSubjects) totalSubjects.textContent = syllabus.subjects.length;
 
     syllabus.subjects.forEach(subject => {
+        const totalInSubject = (subject.units || []).reduce((sum, u) => sum + (u.topics ? u.topics.length : 0), 0);
+        const topicKeywords = [
+            subject.name,
+            ...(subject.units || []).flatMap(u => [u.name, ...(u.topics || [])])
+        ].join(" ");
+
+        const unitPreviewRows = (subject.units || []).map((unit, uIdx) => `
+            <a href="topics.html?subject=${encodeURIComponent(subject.id)}&unit=${uIdx}" class="study-unit-row">
+                <span class="study-unit-row-title">${escapeStudyHtml(unit.name)}</span>
+                <span class="study-unit-row-ratio" id="${subject.id}-unit-${uIdx}-ratio">0/${(unit.topics || []).length}</span>
+            </a>
+        `).join("");
 
         const card = document.createElement("div");
-
         card.className = "subject-card";
+        card.dataset.subjectId = subject.id;
+        card.dataset.search = topicKeywords;
 
         card.innerHTML = `
-        
-            <h2>${subject.name}</h2>
-
-            <div class="mini-progress">
-
-                <div
-                    class="mini-fill"
-                    id="${subject.id}-bar">
+            <div class="study-card-top">
+                <div class="study-card-illus">${getSubjectIllustration(subject.id, subject.name)}</div>
+                <div class="study-card-head">
+                    <div class="study-card-badges">
+                        <span class="study-unit-chip">${(subject.units || []).length} Units · ${totalInSubject} Topics</span>
+                        <span class="study-pending-chip" id="${subject.id}-pending">${totalInSubject} pending</span>
+                    </div>
+                    <h2>${escapeStudyHtml(subject.name)}</h2>
                 </div>
-
             </div>
 
-            <p id="${subject.id}-text">
+            <div class="study-progress-wrap">
+                <div class="study-progress-meta">
+                    <p id="${subject.id}-text">0% Completed</p>
+                    <p id="${subject.id}-count" style="color:#5546D8;">0 / ${totalInSubject}</p>
+                </div>
+                <div class="mini-progress">
+                    <div class="mini-fill" id="${subject.id}-bar"></div>
+                </div>
+            </div>
 
-                0%
+            <details class="study-unit-accordion">
+                <summary>
+                    <span>Preview Units &amp; Topics (${(subject.units || []).length})</span>
+                    <svg class="study-acc-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                </summary>
+                <div class="study-unit-list">
+                    ${unitPreviewRows}
+                </div>
+            </details>
 
-            </p>
-
-            <button data-id="${subject.id}">
-
-                Open Subject
-
-            </button>
-
+            <div class="study-card-actions">
+                <button type="button" class="study-open-btn" data-id="${escapeStudyHtml(subject.id)}">
+                    Open Syllabus Tracker →
+                </button>
+            </div>
         `;
 
-        card.querySelector("button").addEventListener("click", () => {
-
+        card.querySelector(".study-open-btn").addEventListener("click", () => {
             window.location.href = `topics.html?subject=${subject.id}`;
-
         });
 
         subjectsContainer.appendChild(card);
-
     });
-
 }
 
 // ========================================
@@ -534,33 +609,43 @@ function updateDashboard() {
 
         subject.units.forEach((unit, unitIndex) => {
 
+            let unitTotal = 0;
+            let unitCompleted = 0;
+
             unit.topics.forEach((topic, topicIndex) => {
 
                 subjectTotal++;
-
+                unitTotal++;
                 total++;
 
                 const key = `${subject.id}-${unitIndex}-${topicIndex}`;
+                const val = progressData[key];
+                const isDone = val === true || val === 2;
 
-                if (progressData[key]) {
-
+                if (isDone) {
                     completed++;
-
                     subjectCompleted++;
-
+                    unitCompleted++;
                 }
 
             });
+
+            const ratioEl = document.getElementById(`${subject.id}-unit-${unitIndex}-ratio`);
+            if (ratioEl) ratioEl.textContent = `${unitCompleted}/${unitTotal}`;
 
         });
 
         const percent = subjectTotal === 0
             ? 0
             : Math.round(subjectCompleted * 100 / subjectTotal);
+        const subjectPending = Math.max(0, subjectTotal - subjectCompleted);
 
         const bar = document.getElementById(subject.id + "-bar");
 
         const text = document.getElementById(subject.id + "-text");
+        const countEl = document.getElementById(subject.id + "-count");
+        const pendingEl = document.getElementById(subject.id + "-pending");
+        const cardEl = subjectsContainer ? subjectsContainer.querySelector(`.subject-card[data-subject-id="${subject.id}"]`) : null;
 
         if (bar) {
 
@@ -571,6 +656,25 @@ function updateDashboard() {
         if (text) {
 
             text.textContent = percent + "% Completed";
+
+        }
+
+        if (countEl) {
+
+            countEl.textContent = `${subjectCompleted} / ${subjectTotal}`;
+
+        }
+
+        if (pendingEl) {
+
+            pendingEl.textContent = subjectPending === 0 ? "Completed" : `${subjectPending} pending`;
+            pendingEl.classList.toggle("is-done", subjectPending === 0 && subjectTotal > 0);
+
+        }
+
+        if (cardEl) {
+
+            cardEl.dataset.status = percent >= 100 ? "completed" : percent < 35 ? "needs-focus" : "in-progress";
 
         }
 
@@ -593,16 +697,20 @@ function updateDashboard() {
         const actualPercents = [];
         const backgroundColors = [];
         
-        const themeColors = ['#1C3D35', '#F5C842', '#A8D5BF', '#2D5A4A', '#E8856A'];
-        const redZoneColor = '#e05a4e';
+        const isStudyPage = document.querySelector(".study-page") !== null;
+        const themeColors = isStudyPage
+            ? ['#5546D8', '#F5C542', '#7E6FF2', '#594333', '#2D9CDB']
+            : ['#1C3D35', '#F5C842', '#A8D5BF', '#2D5A4A', '#E8856A'];
+        const redZoneColor = isStudyPage ? '#F28B78' : '#e05a4e';
 
         syllabus.subjects.forEach((subject, index) => {
             let sTotal = 0;
             let sComp = 0;
-            subject.units.forEach(u => {
+            subject.units.forEach((u, uIndex) => {
                 u.topics.forEach((t, tIndex) => {
                     sTotal++;
-                    if (progressData[`${subject.id}-${subject.units.indexOf(u)}-${tIndex}`]) sComp++;
+                    const val = progressData[`${subject.id}-${uIndex}-${tIndex}`];
+                    if (val === true || val === 2) sComp++;
                 });
             });
             const pct = sTotal === 0 ? 0 : Math.round((sComp * 100) / sTotal);
@@ -671,4 +779,6 @@ function updateDashboard() {
             });
         }
     }
+
+    applyStudyFilters();
 }

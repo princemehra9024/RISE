@@ -12,9 +12,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // BUTTONS & FORMS
     const btnOpenOrgModal = document.getElementById('btnOpenAddModal');
+    const btnOpenHeroOrg = document.getElementById('btnOpenHeroOrg');
     const eventsContainer = document.getElementById('dynamicEventsContainer');
     const formAddEvent = document.getElementById('formAddEvent');
     const formJoinQuiz = document.getElementById('formJoinQuiz');
+
+    if (btnOpenHeroOrg) {
+        btnOpenHeroOrg.addEventListener('click', () => {
+            orgModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            if (questionCount === 0) addQuestionBlock();
+        });
+    }
     
     // QUIZ STATE
     let currentQuiz = null;
@@ -548,33 +557,36 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const isSpecial = (evt.eventType === 'special_event');
             const typeBadge = isSpecial 
-                ? `<span class="ec-badge ec-badge-special">${evt.specialCategory || '🌟 SPECIAL EVENT'}</span>`
-                : `<span class="ec-badge ec-badge-sem">📚 Sem Quiz</span>`;
+                ? `<span class="ec-badge ec-badge-special">${evt.specialCategory || 'SPECIAL EVENT'}</span>`
+                : `<span class="ec-badge ec-badge-sem">Sem Quiz</span>`;
+
+            const statusPill = `<span class="ec-status-pill ${isSpecial ? 'ec-status-live' : 'ec-status-open'}">${isSpecial ? 'Event Live' : 'Open Quiz'}</span>`;
 
             const datePill = (isSpecial && evt.eventDate) 
-                ? `<div class="ec-date-row">📅 ${evt.eventDate}</div>`
+                ? `<div class="ec-date-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>${evt.eventDate}</span></div>`
                 : '';
 
             const cardHTML = `
                 <div class="event-card ${isSpecial ? 'special-event-card' : ''}">
                     <div class="ec-header">
                         ${typeBadge}
-                        <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            ${statusPill}
                             ${!isSpecial ? semBadge : ''}
                             <span class="ec-date">${evt.questions ? evt.questions.length : 0} Qs</span>
                         </div>
                     </div>
                     ${datePill}
-                    ${evt.badgeMode === "podium" ? `<div class="ec-podium-strip">🥇 Gold · 🥈 Silver · 🥉 Bronze Prizes</div>` : ""}
+                    ${evt.badgeMode === "podium" ? `<div class="ec-podium-strip">1st Gold · 2nd Silver · 3rd Bronze Prizes</div>` : ""}
                     ${evt.badgeImage ? `
                         <div class="ec-badge-preview-banner">
                             <img src="${evt.badgeImage}" class="ec-card-badge-img" alt="Badge Reward">
-                            <span class="ec-badge-reward-pill">🎖️ Real Event Badge</span>
+                            <span class="ec-badge-reward-pill">Event Merit Badge</span>
                         </div>
                     ` : `
-                        <div class="ec-badge-preview-banner ec-badge-add-banner" onclick="promptUploadBadgeForQuiz('${evt.id}', event)" title="Click to upload the real badge image for this quiz">
-                            <span style="font-size: 1rem;">📷</span>
-                            <span class="ec-badge-reward-pill" style="color: var(--coral);">+ Upload Real Badge</span>
+                        <div class="ec-badge-preview-banner ec-badge-add-banner" onclick="promptUploadBadgeForQuiz('${evt.id}', event)" title="Click to upload the badge image for this quiz">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5546D8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            <span class="ec-badge-reward-pill">+ Add Badge Image</span>
                         </div>
                     `}
                     <h3 class="ec-title">${evt.name}</h3>
@@ -597,9 +609,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (displayList.length === 0) {
             const emptyHTML = `
                 <div class="events-empty-filter">
-                    <div style="font-size: 2.2rem; margin-bottom: 8px;">${currentActivityFilter === 'special_event' ? '🌟' : '📚'}</div>
-                    <h3 style="margin: 0 0 4px; font-weight: 800;">No ${currentActivityFilter === 'special_event' ? 'Special Events' : 'College Sem Quizzes'} found</h3>
-                    <p style="margin: 0; font-size: 0.85rem; color: rgba(28,61,53,0.7);">Click "+ Organize" above to create the very first one!</p>
+                    <div style="margin-bottom: 10px; display:flex; justify-content:center;" aria-hidden="true">
+                        <svg width="68" height="58" viewBox="0 0 80 64" fill="none">
+                            <rect x="10" y="12" width="60" height="44" rx="12" fill="#F3F1FF" stroke="#5546D8" stroke-width="2"/>
+                            <line x1="10" y1="26" x2="70" y2="26" stroke="#5546D8" stroke-width="2"/>
+                            <circle cx="40" cy="40" r="7" fill="#FFE1D9" stroke="#F28B78" stroke-width="2"/>
+                            <path d="M40 36V44M36 40H44" stroke="#191715" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3 style="margin: 0 0 4px; font-weight: 800; color: #191715;">No ${currentActivityFilter === 'special_event' ? 'Special Events' : 'College Sem Quizzes'} found</h3>
+                    <p style="margin: 0; font-size: 0.86rem; color: #594333;">Use "Organize Event / Quiz" above to create the first one for your batch.</p>
                 </div>
             `;
             eventsContainer.insertAdjacentHTML('beforeend', emptyHTML);
@@ -662,7 +681,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const content = document.getElementById('playQuizContent');
         content.innerHTML = `
-            <h3 style="font-size: 1.4rem; color: #1C3D35; margin-bottom: 24px; line-height: 1.4;">${currentQuestionIndex + 1}. ${q.q}</h3>
+            <h3 style="font-size: 1.35rem; color: #191715; margin-bottom: 22px; line-height: 1.4;">${currentQuestionIndex + 1}. ${q.q}</h3>
             <div style="display: flex; flex-direction: column; gap: 12px;" id="optionsGroup">
                 <label class="quiz-option" data-val="A">
                     <div class="opt-letter">A</div>
@@ -818,16 +837,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const userScore = score;
         const percentage = Math.round((userScore / totalQuestions) * 100);
         
-        // Determine emoji/message based on percentage
+        // Determine message and Stage 6 color based on percentage
         let resultEmoji, resultMsg, resultColor;
         if (percentage >= 90) {
-            resultEmoji = '🏆'; resultMsg = 'Outstanding!'; resultColor = '#FFD700';
+            resultEmoji = '★'; resultMsg = 'Outstanding!'; resultColor = '#5546D8';
         } else if (percentage >= 70) {
-            resultEmoji = '🌟'; resultMsg = 'Great Job!'; resultColor = '#4CAF50';
+            resultEmoji = '✦'; resultMsg = 'Great Job!'; resultColor = '#5546D8';
         } else if (percentage >= 50) {
-            resultEmoji = '👍'; resultMsg = 'Good Effort!'; resultColor = '#FF9800';
+            resultEmoji = '•'; resultMsg = 'Good Effort!'; resultColor = '#594333';
         } else {
-            resultEmoji = '💪'; resultMsg = 'Keep Practicing!'; resultColor = '#E8856A';
+            resultEmoji = '→'; resultMsg = 'Keep Practicing!'; resultColor = '#F28B78';
         }
         
         // Build scoreboard HTML

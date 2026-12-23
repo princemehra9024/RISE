@@ -110,7 +110,7 @@
         </nav>
 
         <!-- ===== MAIN CONTENT ===== -->
-        <main class="dash-main leaderboard-main">
+        <main class="dash-main leaderboard-main lb-scope-main">
             <!-- Topbar -->
             <div class="rise-topbar">
                 <div class="rise-topbar-left">
@@ -149,6 +149,26 @@
                 </div>
             </div>
 
+            <!-- Unified Stage 6 Campus & Community Sub-Navigation -->
+            <nav class="campus-subnav" aria-label="Campus & Community navigation">
+                <a href="index.html#create-post" class="campus-subnav-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    <span>Community Feed</span>
+                </a>
+                <a href="index.html#chat" class="campus-subnav-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    <span>Semester Chat</span>
+                </a>
+                <a href="events.html" class="campus-subnav-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span>Events &amp; Quizzes</span>
+                </a>
+                <a href="leaderboard.html" class="campus-subnav-link active">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                    <span>Leaderboard</span>
+                </a>
+            </nav>
+
             <!-- ===== HERO ===== -->
             <header class="events-hero">
                 <div>
@@ -157,51 +177,55 @@
                         <span>Scholars Hall of Fame</span>
                     </div>
                     <h1 class="events-title">Global <span class="hero-star">Leaderboard</span></h1>
-                    <p class="events-subtitle">The most dedicated scholars on RISE. Participate in campus events, quizzes, and academic milestones to climb the ranks.</p>
+                    <p class="events-subtitle">Top campus scholars ranked from real quiz participation and achievement points across RISE.</p>
                 </div>
                 <div class="lb-hero-illus" aria-hidden="true">
                     <svg width="108" height="108" viewBox="0 0 112 112" fill="none">
-                        <circle cx="56" cy="56" r="46" stroke="#FFC928" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="5 5"/>
-                        <path d="M36 28H76V50C76 61.0457 67.0457 70 56 70C44.9543 70 36 61.0457 36 50V28Z" fill="#FFC928" fill-opacity="0.18" stroke="#FFC928" stroke-width="2.5"/>
-                        <path d="M36 34H24C24 44 28.5 50 36 50" stroke="#FFE58A" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M76 34H88C88 44 83.5 50 76 50" stroke="#FFE58A" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="56" y1="70" x2="56" y2="85" stroke="#FFE58A" stroke-width="3" stroke-linecap="round"/>
-                        <rect x="38" y="85" width="36" height="8" rx="4" fill="#FFC928"/>
-                        <path d="M56 38L59.1 45.2L66.8 45.9L61 51L62.8 58.6L56 54.5L49.2 58.6L51 51L45.2 45.9L52.9 45.2L56 38Z" fill="#FFC928"/>
-                        <circle cx="88" cy="22" r="3" fill="#C6F36B"/>
-                        <circle cx="24" cy="76" r="2.5" fill="#FFE58A"/>
+                        <circle cx="56" cy="56" r="46" stroke="#F5C542" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="5 5"/>
+                        <path d="M36 28H76V50C76 61.0457 67.0457 70 56 70C44.9543 70 36 61.0457 36 50V28Z" fill="#F5C542" fill-opacity="0.22" stroke="#F5C542" stroke-width="2.5"/>
+                        <path d="M36 34H24C24 44 28.5 50 36 50" stroke="#F3F1FF" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M76 34H88C88 44 83.5 50 76 50" stroke="#F3F1FF" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="56" y1="70" x2="56" y2="85" stroke="#FFE1D9" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="38" y="85" width="36" height="8" rx="4" fill="#F5C542"/>
+                        <path d="M56 38L59.1 45.2L66.8 45.9L61 51L62.8 58.6L56 54.5L49.2 58.6L51 51L45.2 45.9L52.9 45.2L56 38Z" fill="#F5C542"/>
+                        <circle cx="88" cy="22" r="3.5" fill="#FFE1D9"/>
+                        <circle cx="24" cy="76" r="3" fill="#F5C542"/>
                     </svg>
                 </div>
             </header>
 
-            <!-- ===== TABS ===== -->
+            <!-- ===== USER RANK STANDING BANNER (Populated from Real Firestore Data) ===== -->
+            <section class="lb-my-standing hidden" id="lbMyRankBanner" aria-label="Your current standing"></section>
+
+            <!-- ===== RANKING VIEW TABS ===== -->
             <div class="leaderboard-tabs" role="tablist">
-                <button type="button" class="lb-tab active" data-period="weekly">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    <span>Weekly</span>
-                </button>
-                <button type="button" class="lb-tab" data-period="monthly">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span>Monthly</span>
-                </button>
-                <button type="button" class="lb-tab" data-period="alltime">
+                <button type="button" class="lb-tab active" data-sort="points">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-                    <span>All Time</span>
+                    <span>Total Points</span>
+                </button>
+                <button type="button" class="lb-tab" data-sort="played">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Quizzes Completed</span>
+                </button>
+                <button type="button" class="lb-tab" data-sort="avg">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span>Avg Points / Quiz</span>
                 </button>
             </div>
 
-            <!-- ===== PODIUM ===== -->
+            <!-- ===== PODIUM (Top 3 Distinctive Positions) ===== -->
             <div class="podium-container" id="podiumContainer"></div>
 
-            <!-- ===== LIST ===== -->
+            <!-- ===== RANKING TABLE ===== -->
             <div class="leaderboard-list-container">
                 <div class="list-header">
                     <div class="col-rank">Rank</div>
-                    <div class="col-scholar">Scholar</div>
-                    <div class="col-points" style="text-align:right;">Points</div>
+                    <div class="col-scholar">Scholar Profile</div>
+                    <div class="col-quizzes">Quizzes</div>
+                    <div class="col-points" style="text-align:right;">Score</div>
                 </div>
                 <div class="leaderboard-list" id="leaderboardList">
-                    <div style="text-align: center; padding: 24px; color: var(--text-secondary);">Loading leaderboard...</div>
+                    <div style="text-align: center; padding: 24px; color: #594333;">Loading leaderboard...</div>
                 </div>
             </div>
         </main>

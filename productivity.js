@@ -1,7 +1,7 @@
 /* ==========================================================================
-   PRODUCTIVITY.JS — Focus Timer, Task Manager, Rule-Based Smart Scheduler, Goals & Habits
-   Syncs safely with users/{uid}/private/productivity and mirrors rise_tasks
-   for full backward compatibility with work.html.
+   PRODUCTIVITY.JS — Stage 4 Unified Productivity & Smart Planner
+   Covers: Overview, Smart Scheduler, Task Manager, Focus Timer, Projects, Goals & Habits
+   Preserves users/{uid}/private/productivity & mirrors localStorage rise_tasks
    ========================================================================== */
 
 import { auth } from './firebase-config.js';
@@ -16,17 +16,21 @@ import {
   getTodayWeekdayName
 } from './rise-data.js';
 
-let prodData = { tasks: [], focusSessions: [], goals: [], habits: [], habitLogs: {} };
+let prodData = { tasks: [], projects: [], focusSessions: [], goals: [], habits: [], habitLogs: {} };
 let acadData = { assignments: [], exams: [], timetableEvents: [] };
 let sylStats = { subjectStats: [] };
 let groupByDate = false;
+let activeTaskStatus = 'all'; // 'all' | 'pending' | 'completed'
+let activeProjectFilter = 'All';
 let proposedBlocks = [];
 
 // Focus Timer State
 let timerMode = 'focus'; // 'focus' | 'short' | 'long'
 let remainingSecs = 25 * 60;
+let totalModeSecs = 25 * 60;
 let timerInterval = null;
 let sessionStartMins = 25;
+const RING_CIRC = 502.65; // 2 * PI * 80
 
 function escapeHtml(str) {
   return String(str || '')
@@ -39,40 +43,92 @@ function escapeHtml(str) {
 function mirrorLegacyTasks(tasks) {
   try {
     const legacy = (tasks || []).map((t) => ({
+      id: t.id,
       text: t.title,
       dueDate: t.dueDate || '',
       priority: t.priority || 'Medium',
-      completed: Boolean(t.completed)
+      completed: Boolean(t.completed),
+      category: t.category || 'Academic',
+      subject: t.subject || ''
     }));
     localStorage.setItem('rise_tasks', JSON.stringify(legacy));
+  } catch { /* ignore */ }
+}
+
+function mirrorLegacyProjects(projects) {
+  try {
+    localStorage.setItem('rise_projects', JSON.stringify(projects || []));
   } catch { /* ignore */ }
 }
 
 async function persistProd() {
   await saveBucket('productivity', prodData);
   mirrorLegacyTasks(prodData.tasks);
+  mirrorLegacyProjects(prodData.projects);
   updateHeroStats();
+  renderOverview();
 }
+
+// =========================================================================
+// TAB NAVIGATION (1. Overview .. 6. Goals & Habits)
+// =========================================================================
+let activateProdPane = null;
 
 function setupTabs() {
   const tabs = document.querySelectorAll('.prod-tab');
-  const panes = ['timerPane', 'tasksPane', 'schedulerPane', 'goalsPane'];
+  const panes = ['overviewPane', 'schedulerPane', 'tasksPane', 'timerPane', 'projectsPane', 'goalsPane'];
+  const crumb = document.getElementById('prodBreadcrumbCurrent');
+  const labels = {
+    overviewPane: 'Productivity Overview',
+    schedulerPane: 'Smart Scheduler',
+    tasksPane: 'Task Manager',
+    timerPane: 'Focus Timer',
+    projectsPane: 'Projects',
+    goalsPane: 'Goals & Habits'
+  };
 
-  const activate = (paneId) => {
+  activateProdPane = (paneId, syncHash = false) => {
     tabs.forEach((t) => t.classList.toggle('active', t.getAttribute('data-pane') === paneId));
     panes.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = id === paneId ? '' : 'none';
     });
+    if (crumb && labels[paneId]) crumb.textContent = labels[paneId];
+
+    if (syncHash) {
+      const matchedTab = Array.from(tabs).find((t) => t.getAttribute('data-pane') === paneId);
+      const targetHash = matchedTab?.getAttribute('data-hash') || '#overview';
+      if (window.location.hash !== targetHash) {
+        history.replaceState(null, '', targetHash);
+        window.dispatchEvent(new Event('hashchange'));
+      }
+    }
   };
 
-  tabs.forEach((t) => t.addEventListener('click', () => activate(t.getAttribute('data-pane'))));
+  tabs.forEach((t) => t.addEventListener('click', () => activateProdPane(t.getAttribute('data-pane'), true)));
 
-  const hash = window.location.hash;
-  if (hash === '#tasks') activate('tasksPane');
-  else if (hash === '#scheduler') activate('schedulerPane');
-  else if (hash === '#goals') activate('goalsPane');
-  else activate('timerPane');
+  document.querySelectorAll('[data-jump-pane]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-jump-pane');
+      if (target) {
+        activateProdPane(target, true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  });
+
+  const applyHash = () => {
+    const hash = (window.location.hash || '').toLowerCase();
+    if (hash === '#tasks') activateProdPane('tasksPane', false);
+    else if (hash === '#scheduler') activateProdPane('schedulerPane', false);
+    else if (hash === '#timer') activateProdPane('timerPane', false);
+    else if (hash === '#projects') activateProdPane('projectsPane', false);
+    else if (hash === '#goals') activateProdPane('goalsPane', false);
+    else activateProdPane('overviewPane', false);
+  };
+
+  applyHash();
+  window.addEventListener('hashchange', applyHash);
 }
 
 function populateSubjectOptions() {
@@ -87,14 +143,27 @@ function populateSubjectOptions() {
   });
 }
 
-function updateHeroStats() {
+function getCompletedFocusStats() {
   const today = todayISO();
-  const focusMins = (prodData.focusSessions || [])
-    .filter((s) => s.date === today && s.completed)
+  const sessions = (prodData.focusSessions || []).filter((s) => s.completed);
+  const focusToday = sessions
+    .filter((s) => s.date === today)
     .reduce((sum, s) => sum + Number(s.durationMins || 0), 0);
+
+  const weekCutoff = new Date();
+  weekCutoff.setDate(weekCutoff.getDate() - 7);
+  const weekIso = weekCutoff.toISOString().slice(0, 10);
+  const focusWeek = sessions
+    .filter((s) => s.date >= weekIso)
+    .reduce((sum, s) => sum + Number(s.durationMins || 0), 0);
+
+  return { focusToday, focusWeek, sessions };
+}
+
+function updateHeroStats() {
+  const { focusToday } = getCompletedFocusStats();
   const doneCount = (prodData.tasks || []).filter((t) => t.completed).length;
 
-  // Compute gentle habit streak
   let streak = 0;
   if ((prodData.habits || []).length > 0 && prodData.habitLogs) {
     const d = new Date();
@@ -108,13 +177,135 @@ function updateHeroStats() {
     }
   }
 
-  document.getElementById('prodTodayFocusMins').textContent = `${focusMins}m`;
-  document.getElementById('prodDoneTasks').textContent = doneCount;
-  document.getElementById('prodStreakVal').textContent = `${streak}d`;
+  const fEl = document.getElementById('prodTodayFocusMins');
+  const dEl = document.getElementById('prodDoneTasks');
+  const sEl = document.getElementById('prodStreakVal');
+  if (fEl) fEl.textContent = `${focusToday}m`;
+  if (dEl) dEl.textContent = doneCount;
+  if (sEl) sEl.textContent = `${streak}d`;
 }
 
 // =========================================================================
-// 1. FOCUS TIMER
+// 1. OVERVIEW PANE
+// =========================================================================
+function renderOverview() {
+  const today = todayISO();
+  const tasks = prodData.tasks || [];
+  const goals = prodData.goals || [];
+  const { focusToday, focusWeek } = getCompletedFocusStats();
+
+  const todaysOpenTasks = tasks.filter((t) => !t.completed && (!t.dueDate || t.dueDate === today));
+  const todaysDoneTasks = tasks.filter((t) => t.completed && t.completedAt === today);
+  const totalDone = tasks.filter((t) => t.completed).length;
+  const totalTasks = tasks.length;
+  const completionPct = totalTasks === 0 ? 0 : Math.round((totalDone * 100) / totalTasks);
+
+  const elTodayCnt = document.getElementById('ovTodayTasksCount');
+  const elTodaySub = document.getElementById('ovTodayTasksSub');
+  if (elTodayCnt) elTodayCnt.textContent = todaysOpenTasks.length;
+  if (elTodaySub) elTodaySub.textContent = `${todaysDoneTasks.length} completed today · ${totalTasks - totalDone} open total`;
+
+  const elCompCnt = document.getElementById('ovCompletedCount');
+  const elCompRate = document.getElementById('ovCompletionRate');
+  const elCompBar = document.getElementById('ovCompletionBar');
+  if (elCompCnt) elCompCnt.textContent = `${totalDone}/${totalTasks}`;
+  if (elCompRate) elCompRate.textContent = `${completionPct}%`;
+  if (elCompBar) elCompBar.style.width = `${completionPct}%`;
+
+  const elFocusToday = document.getElementById('ovFocusTodayMins');
+  const elFocusWeek = document.getElementById('ovFocusWeekMins');
+  if (elFocusToday) elFocusToday.textContent = `${focusToday}m`;
+  if (elFocusWeek) elFocusWeek.textContent = `This week: ${focusWeek} mins`;
+
+  const avgGoalPct = goals.length === 0
+    ? 0
+    : Math.round(goals.reduce((s, g) => s + Math.min(100, (Number(g.current || 0) * 100) / Math.max(1, Number(g.target || 1))), 0) / goals.length);
+  const elGoalsCnt = document.getElementById('ovGoalsCount');
+  const elGoalsPct = document.getElementById('ovGoalsAvgPct');
+  const elGoalsBar = document.getElementById('ovGoalsBar');
+  if (elGoalsCnt) elGoalsCnt.textContent = goals.length;
+  if (elGoalsPct) elGoalsPct.textContent = `${avgGoalPct}%`;
+  if (elGoalsBar) elGoalsBar.style.width = `${avgGoalPct}%`;
+
+  // Today's Tasks Preview
+  const tasksPrevEl = document.getElementById('ovTodayTasksPreview');
+  if (tasksPrevEl) {
+    const previewList = tasks.filter((t) => !t.completed).slice(0, 3);
+    if (previewList.length === 0) {
+      tasksPrevEl.innerHTML = `<div class="prod-empty">All caught up! Add a task in Task Manager when ready.</div>`;
+    } else {
+      tasksPrevEl.innerHTML = previewList.map((t) => `
+        <div class="prod-item">
+          <div class="prod-item-left">
+            <div>
+              <div class="prod-item-title">${escapeHtml(t.title)}</div>
+              <div class="prod-item-meta">${escapeHtml(t.subject || 'General')} &middot; ${escapeHtml(t.dueDate || 'Today')}</div>
+            </div>
+          </div>
+          <span class="prod-pill ${t.priority === 'High' ? 'prod-pill--gold' : ''}">${escapeHtml(t.priority || 'Medium')}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Upcoming Deadlines (combining open tasks + pending assignments + exams)
+  const deadlinesEl = document.getElementById('ovDeadlinesList');
+  const deadlinesCountEl = document.getElementById('ovDeadlinesCount');
+  if (deadlinesEl) {
+    const dlItems = [];
+    tasks.filter((t) => !t.completed && t.dueDate).forEach((t) => {
+      dlItems.push({ title: t.title, meta: `Task · ${t.category || 'Academic'}`, date: t.dueDate });
+    });
+    (acadData.assignments || []).filter((a) => a.status !== 'Completed' && a.status !== 'Submitted' && a.dueDate).forEach((a) => {
+      dlItems.push({ title: a.title, meta: `Assignment · ${a.subject || 'Coursework'}`, date: a.dueDate });
+    });
+    (acadData.exams || []).filter((e) => e.date).forEach((e) => {
+      dlItems.push({ title: `${e.subject} — ${e.title}`, meta: 'Exam Schedule', date: e.date });
+    });
+    dlItems.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+    if (deadlinesCountEl) deadlinesCountEl.textContent = `${dlItems.length} upcoming`;
+    if (dlItems.length === 0) {
+      deadlinesEl.innerHTML = `<div class="prod-empty">No dated deadlines pending right now.</div>`;
+    } else {
+      deadlinesEl.innerHTML = dlItems.slice(0, 4).map((d) => `
+        <div class="prod-item">
+          <div class="prod-item-left">
+            <div>
+              <div class="prod-item-title">${escapeHtml(d.title)}</div>
+              <div class="prod-item-meta">${escapeHtml(d.meta)}</div>
+            </div>
+          </div>
+          <span class="prod-pill ${d.date <= today ? 'prod-pill--gold' : ''}">${escapeHtml(d.date)}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Goals Preview
+  const goalsPrevEl = document.getElementById('ovGoalsPreview');
+  if (goalsPrevEl) {
+    if (goals.length === 0) {
+      goalsPrevEl.innerHTML = `<div class="prod-empty">Set a study or focus milestone in Goals &amp; Habits.</div>`;
+    } else {
+      goalsPrevEl.innerHTML = goals.slice(0, 3).map((g) => {
+        const pct = Math.min(100, Math.round((Number(g.current || 0) * 100) / Math.max(1, Number(g.target || 1))));
+        return `
+          <div class="prod-item" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div class="prod-item-title">${escapeHtml(g.title)}</div>
+              <span class="prod-pill prod-pill--gold">${pct}%</span>
+            </div>
+            <div class="prod-gold-track"><div class="prod-gold-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+}
+
+// =========================================================================
+// 2. FOCUS TIMER (Start, Pause & Reset + SVG Ring)
 // =========================================================================
 function formatClock(secs) {
   const m = String(Math.floor(secs / 60)).padStart(2, '0');
@@ -125,12 +316,30 @@ function formatClock(secs) {
 function updateClockDisplay() {
   const el = document.getElementById('focusClock');
   if (el) el.textContent = formatClock(remainingSecs);
+
+  const ring = document.getElementById('focusRingProgress');
+  if (ring && totalModeSecs > 0) {
+    const ratio = Math.max(0, Math.min(1, remainingSecs / totalModeSecs));
+    ring.style.strokeDashoffset = String(RING_CIRC * (1 - ratio));
+  }
 }
 
 function getSelectedDurationMins() {
   if (timerMode === 'focus') return Math.max(1, Number(document.getElementById('focusDurationInput').value || 25));
   if (timerMode === 'short') return Math.max(1, Number(document.getElementById('shortBreakInput').value || 5));
   return 15;
+}
+
+function setTimerButtonsState(running, paused) {
+  const startBtn = document.getElementById('focusStartPauseBtn');
+  const pauseBtn = document.getElementById('focusPauseBtn');
+  if (startBtn) {
+    startBtn.textContent = running ? 'Running...' : paused ? 'Resume' : (timerMode === 'focus' ? 'Start Focus' : 'Start Break');
+    startBtn.disabled = running;
+  }
+  if (pauseBtn) {
+    pauseBtn.disabled = !running;
+  }
 }
 
 function stopTimer() {
@@ -143,12 +352,58 @@ function stopTimer() {
 function resetTimer() {
   stopTimer();
   sessionStartMins = getSelectedDurationMins();
-  remainingSecs = sessionStartMins * 60;
+  totalModeSecs = sessionStartMins * 60;
+  remainingSecs = totalModeSecs;
   updateClockDisplay();
-  const btn = document.getElementById('focusStartPauseBtn');
-  if (btn) btn.textContent = timerMode === 'focus' ? 'Start Focus' : 'Start Break';
+  setTimerButtonsState(false, false);
   const lbl = document.getElementById('focusStatusLabel');
   if (lbl) lbl.textContent = 'Ready — incomplete or reset timers are not logged';
+}
+
+function pauseTimer() {
+  if (!timerInterval) return;
+  stopTimer();
+  setTimerButtonsState(false, true);
+  const lbl = document.getElementById('focusStatusLabel');
+  if (lbl) lbl.textContent = 'Paused — click Resume to continue or Reset';
+}
+
+function startTimer() {
+  if (timerInterval) return;
+  const lbl = document.getElementById('focusStatusLabel');
+  setTimerButtonsState(true, false);
+  if (lbl) lbl.textContent = timerMode === 'focus' ? 'Focus session active...' : 'Break active...';
+
+  timerInterval = setInterval(async () => {
+    remainingSecs--;
+    updateClockDisplay();
+
+    if (remainingSecs <= 0) {
+      stopTimer();
+      if (timerMode === 'focus') {
+        const subject = document.getElementById('focusSubjectSelect').value || 'General Study';
+        prodData.focusSessions = prodData.focusSessions || [];
+        prodData.focusSessions.unshift({
+          id: 'fs_' + Date.now(),
+          date: todayISO(),
+          subject,
+          durationMins: sessionStartMins,
+          completed: true,
+          finishedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        await persistProd();
+        renderFocusHistory();
+        if (lbl) lbl.textContent = `Completed ${sessionStartMins}m on ${subject}! Recorded.`;
+      } else {
+        if (lbl) lbl.textContent = 'Break finished — ready to focus!';
+      }
+      sessionStartMins = getSelectedDurationMins();
+      totalModeSecs = sessionStartMins * 60;
+      remainingSecs = totalModeSecs;
+      updateClockDisplay();
+      setTimerButtonsState(false, false);
+    }
+  }, 1000);
 }
 
 function setupTimer() {
@@ -168,63 +423,23 @@ function setupTimer() {
   });
 
   document.getElementById('focusResetBtn')?.addEventListener('click', resetTimer);
-
+  document.getElementById('focusPauseBtn')?.addEventListener('click', pauseTimer);
   document.getElementById('focusStartPauseBtn')?.addEventListener('click', () => {
-    const btn = document.getElementById('focusStartPauseBtn');
-    const lbl = document.getElementById('focusStatusLabel');
-    if (timerInterval) {
-      stopTimer();
-      btn.textContent = 'Resume';
-      lbl.textContent = 'Paused';
-      return;
-    }
-
-    btn.textContent = 'Pause';
-    lbl.textContent = timerMode === 'focus' ? 'Focus session active...' : 'Break active...';
-    timerInterval = setInterval(async () => {
-      remainingSecs--;
-      updateClockDisplay();
-
-      if (remainingSecs <= 0) {
-        stopTimer();
-        if (timerMode === 'focus') {
-          const subject = document.getElementById('focusSubjectSelect').value || 'General Study';
-          prodData.focusSessions = prodData.focusSessions || [];
-          prodData.focusSessions.unshift({
-            id: 'fs_' + Date.now(),
-            date: todayISO(),
-            subject,
-            durationMins: sessionStartMins,
-            completed: true,
-            finishedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          });
-          await persistProd();
-          renderFocusHistory();
-          lbl.textContent = `Completed ${sessionStartMins}m on ${subject}! Recorded.`;
-        } else {
-          lbl.textContent = 'Break finished — ready to focus!';
-        }
-        btn.textContent = timerMode === 'focus' ? 'Start Focus' : 'Start Break';
-        remainingSecs = getSelectedDurationMins() * 60;
-        updateClockDisplay();
-      }
-    }, 1000);
+    if (timerInterval) pauseTimer();
+    else startTimer();
   });
+
+  updateClockDisplay();
+  setTimerButtonsState(false, false);
 }
 
 function renderFocusHistory() {
   const listEl = document.getElementById('focusHistoryList');
   if (!listEl) return;
 
-  const sessions = (prodData.focusSessions || []).filter((s) => s.completed);
-  const weekCutoff = new Date();
-  weekCutoff.setDate(weekCutoff.getDate() - 7);
-  const weekIso = weekCutoff.toISOString().slice(0, 10);
-
-  const weeklyMins = sessions
-    .filter((s) => s.date >= weekIso)
-    .reduce((sum, s) => sum + Number(s.durationMins || 0), 0);
-  document.getElementById('focusWeeklyTotalLabel').textContent = `This week: ${weeklyMins} mins`;
+  const { focusWeek, sessions } = getCompletedFocusStats();
+  const weeklyLbl = document.getElementById('focusWeeklyTotalLabel');
+  if (weeklyLbl) weeklyLbl.textContent = `This week: ${focusWeek} mins`;
 
   if (sessions.length === 0) {
     listEl.innerHTML = `<div class="prod-empty">No completed focus sessions recorded yet.</div>`;
@@ -239,23 +454,30 @@ function renderFocusHistory() {
           <div class="prod-item-meta">${escapeHtml(s.date)}${s.finishedAt ? ' · Finished ' + escapeHtml(s.finishedAt) : ''}</div>
         </div>
       </div>
-      <span class="prod-pill">${s.durationMins} mins</span>
+      <span class="prod-pill prod-pill--gold">${s.durationMins} mins</span>
     </div>
   `).join('');
 }
 
 // =========================================================================
-// 2. TASK MANAGER
+// 3. TASK MANAGER
 // =========================================================================
 function renderTasks() {
   const listEl = document.getElementById('prodTasksList');
   if (!listEl) return;
 
   const cat = document.getElementById('prodTaskCatFilter')?.value || 'All';
+  const prio = document.getElementById('prodTaskPrioFilter')?.value || 'All';
   const q = (document.getElementById('prodTaskSearch')?.value || '').toLowerCase();
 
   let tasks = (prodData.tasks || [])
+    .filter((t) => {
+      if (activeTaskStatus === 'pending') return !t.completed;
+      if (activeTaskStatus === 'completed') return !!t.completed;
+      return true;
+    })
     .filter((t) => cat === 'All' || t.category === cat)
+    .filter((t) => prio === 'All' || (t.priority || 'Medium') === prio)
     .filter((t) => !q || String(t.title || '').toLowerCase().includes(q) || String(t.subject || '').toLowerCase().includes(q));
 
   if (groupByDate) {
@@ -270,16 +492,17 @@ function renderTasks() {
   listEl.innerHTML = tasks.map((t) => `
     <div class="prod-item ${t.completed ? 'done' : ''}">
       <div class="prod-item-left">
-        <input type="checkbox" class="prod-task-chk" data-id="${t.id}" ${t.completed ? 'checked' : ''} style="margin-top:3px;width:16px;height:16px;accent-color:var(--deep-green);cursor:pointer;">
+        <input type="checkbox" class="prod-task-chk" data-id="${t.id}" ${t.completed ? 'checked' : ''} style="margin-top:3px;width:16px;height:16px;accent-color:#5546D8;cursor:pointer;">
         <div>
           <div class="prod-item-title">${escapeHtml(t.title)}</div>
-          <div class="prod-item-meta">${escapeHtml(t.subject || 'General')} · ${t.dueDate ? 'Due ' + escapeHtml(t.dueDate) : 'No deadline'} · ${escapeHtml(t.priority || 'Medium')}</div>
+          <div class="prod-item-meta">${escapeHtml(t.subject || 'General')} &middot; ${t.dueDate ? 'Due ' + escapeHtml(t.dueDate) : 'No deadline'} &middot; ${escapeHtml(t.priority || 'Medium')}</div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <span class="prod-pill ${t.category === 'Project' ? 'prod-pill--lavender' : t.category === 'Revision' ? 'prod-pill--blue' : ''}">${escapeHtml(t.category || 'Academic')}</span>
+        <span class="prod-pill ${t.priority === 'High' ? 'prod-pill--dark' : t.priority === 'Medium' ? 'prod-pill--gold' : ''}">${escapeHtml(t.priority || 'Medium')}</span>
+        <span class="prod-pill">${escapeHtml(t.category || 'Academic')}</span>
         <button type="button" class="prod-btn-sm prod-task-edit" data-id="${t.id}">Edit</button>
-        <button type="button" class="prod-btn-sm prod-task-del" data-id="${t.id}" style="color:#9B2C2C;">Delete</button>
+        <button type="button" class="prod-btn-sm prod-task-del" data-id="${t.id}" style="color:#9D3422;">Delete</button>
       </div>
     </div>
   `).join('');
@@ -292,6 +515,7 @@ function renderTasks() {
         t.completedAt = chk.checked ? todayISO() : null;
         await persistProd();
         renderTasks();
+        renderProjects();
       }
     });
   });
@@ -317,6 +541,7 @@ function renderTasks() {
       prodData.tasks = prodData.tasks.filter((x) => x.id !== id);
       await persistProd();
       renderTasks();
+      renderProjects();
     });
   });
 }
@@ -359,9 +584,20 @@ function setupTaskManager() {
     await persistProd();
     reset();
     renderTasks();
+    renderProjects();
+  });
+
+  document.getElementById('prodTaskStatusTabs')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.prod-filter-pill');
+    if (!btn) return;
+    activeTaskStatus = btn.getAttribute('data-task-status') || 'all';
+    document.querySelectorAll('#prodTaskStatusTabs .prod-filter-pill').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTasks();
   });
 
   document.getElementById('prodTaskCatFilter')?.addEventListener('change', renderTasks);
+  document.getElementById('prodTaskPrioFilter')?.addEventListener('change', renderTasks);
   document.getElementById('prodTaskSearch')?.addEventListener('input', renderTasks);
   document.getElementById('prodViewCalendarBtn')?.addEventListener('click', (e) => {
     groupByDate = !groupByDate;
@@ -371,7 +607,7 @@ function setupTaskManager() {
 }
 
 // =========================================================================
-// 3. RULE-BASED SMART SCHEDULER
+// 4. RULE-BASED SMART SCHEDULER
 // =========================================================================
 function parseHHMM(t) {
   const [h, m] = (t || '00:00').split(':').map(Number);
@@ -391,7 +627,6 @@ function getFixedBusyRanges(dayName) {
       busy.push({ start: parseHHMM(ev.startTime), end: parseHHMM(ev.endTime), label: ev.subject });
     });
 
-  // Also parse simple HH:MM ranges from uploaded legacy timetables if formatted cleanly
   getLegacyTimetables().forEach((tt) => {
     const slots = tt.schedule?.[dayName] || [];
     slots.forEach((sl) => {
@@ -408,25 +643,29 @@ function getFixedBusyRanges(dayName) {
   return busy.sort((a, b) => a.start - b.start);
 }
 
+function updateSchedFixedBadge() {
+  const daySel = document.getElementById('schedDaySelect');
+  const badge = document.getElementById('schedFixedClassBadge');
+  if (!daySel || !badge) return;
+  const busy = getFixedBusyRanges(daySel.value);
+  badge.textContent = `${busy.length} fixed class${busy.length === 1 ? '' : 'es'}`;
+}
+
 function buildPriorityQueue() {
   const items = [];
-  // Urgent assignments
   (acadData.assignments || [])
     .filter((a) => a.status !== 'Completed' && a.status !== 'Submitted')
     .sort((a, b) => String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999')))
     .forEach((a) => items.push({ title: `Assignment: ${a.title}`, subject: a.subject || 'Coursework', reason: a.dueDate ? `Due ${a.dueDate}` : 'Pending assignment' }));
 
-  // Upcoming exams
   (acadData.exams || [])
     .sort((a, b) => String(a.date || '9999').localeCompare(String(b.date || '9999')))
     .forEach((ex) => items.push({ title: `Exam Revision: ${ex.subject}`, subject: ex.subject, reason: ex.date ? `Exam ${ex.date}` : 'Upcoming exam' }));
 
-  // Pending tasks
   (prodData.tasks || [])
     .filter((t) => !t.completed)
     .forEach((t) => items.push({ title: t.title, subject: t.subject || 'General', reason: `${t.priority || 'Medium'} priority task` }));
 
-  // Syllabus subjects needing focus
   (sylStats.subjectStats || [])
     .filter((s) => s.remaining > 0)
     .sort((a, b) => a.pct - b.pct)
@@ -452,10 +691,10 @@ function renderProposedSchedule() {
   confirmBtn.style.display = 'inline-block';
   container.innerHTML = proposedBlocks.map((blk, i) => `
     <div class="sched-block ${blk.isBreak ? 'sched-block--break' : ''}">
-      <div style="font-weight:800;font-size:0.84rem;color:var(--deep-green);">${fmtHHMM(blk.start)} – ${fmtHHMM(blk.end)}</div>
+      <div class="sched-time-chip">${fmtHHMM(blk.start)} – ${fmtHHMM(blk.end)}</div>
       <div>
-        <div style="font-weight:700;font-size:0.9rem;color:var(--text-main);">${escapeHtml(blk.title)}</div>
-        <div style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(blk.reason)}</div>
+        <div style="font-weight:700;font-size:0.9rem;color:#191715;">${escapeHtml(blk.title)}</div>
+        <div style="font-size:0.75rem;color:#594333;">${escapeHtml(blk.reason)}</div>
       </div>
       <button type="button" class="prod-btn-sm sched-remove-btn" data-idx="${i}">Remove</button>
     </div>
@@ -471,7 +710,10 @@ function renderProposedSchedule() {
 
 function setupScheduler() {
   const daySel = document.getElementById('schedDaySelect');
-  if (daySel) daySel.value = getTodayWeekdayName();
+  if (daySel) {
+    daySel.value = getTodayWeekdayName();
+    daySel.addEventListener('change', updateSchedFixedBadge);
+  }
 
   document.getElementById('schedForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -485,7 +727,6 @@ function setupScheduler() {
     const busy = getFixedBusyRanges(dayName);
     const queue = buildPriorityQueue();
 
-    // Calculate free windows by subtracting busy ranges
     let freeWindows = [{ start: winStart, end: winEnd }];
     busy.forEach((b) => {
       const next = [];
@@ -556,15 +797,187 @@ function setupScheduler() {
 
     await persistProd();
     renderTasks();
-    document.getElementById('schedConfirmSaveBtn').textContent = 'Saved to Task Manager!';
-    setTimeout(() => {
-      document.getElementById('schedConfirmSaveBtn').textContent = 'Confirm & Save Tasks';
-    }, 2500);
+    const saveBtn = document.getElementById('schedConfirmSaveBtn');
+    if (saveBtn) {
+      saveBtn.textContent = 'Saved to Task Manager!';
+      setTimeout(() => {
+        saveBtn.textContent = 'Confirm & Save Tasks';
+      }, 2500);
+    }
   });
 }
 
 // =========================================================================
-// 4. GOALS & HABITS
+// 5. PROJECTS (Organized Project Cards + Project Tasks)
+// =========================================================================
+function renderProjects() {
+  const grid = document.getElementById('projectsGrid');
+  const tasksSection = document.getElementById('projectTasksSection');
+  if (!grid) return;
+
+  const projects = (prodData.projects || []).filter((p) => {
+    if (activeProjectFilter === 'All') return true;
+    return (p.status || 'In Progress') === activeProjectFilter;
+  });
+
+  if (projects.length === 0) {
+    grid.innerHTML = `<div class="prod-empty" style="grid-column:1/-1;">No projects added in this view yet. Add a coursework, lab, or software project on the left.</div>`;
+  } else {
+    grid.innerHTML = projects.map((p) => {
+      const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
+      const status = p.status || 'In Progress';
+      const statusPillCls = status === 'Completed' ? 'prod-pill--gold' : status === 'Planning' ? 'prod-pill--dark' : '';
+      return `
+        <article class="prod-project-card">
+          <div class="prod-proj-top">
+            <div>
+              <div class="prod-proj-title">${escapeHtml(p.title)}</div>
+              <div class="prod-proj-meta">${escapeHtml(p.subject || 'Project')}${p.dueDate ? ' · Target ' + escapeHtml(p.dueDate) : ''}</div>
+            </div>
+            <span class="prod-pill ${statusPillCls}">${escapeHtml(status)}</span>
+          </div>
+          ${p.description ? `<p style="font-size:0.8rem;color:#594333;line-height:1.45;">${escapeHtml(p.description)}</p>` : ''}
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:700;margin-bottom:5px;">
+              <span style="color:#594333;">Completion</span>
+              <span style="color:#5546D8;">${pct}%</span>
+            </div>
+            <div class="prod-gold-track"><div class="prod-gold-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="prod-proj-actions">
+            <button type="button" class="prod-btn-sm proj-inc-btn" data-id="${p.id}">+10% Progress</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="prod-btn-sm proj-edit-btn" data-id="${p.id}">Edit</button>
+              <button type="button" class="prod-btn-sm proj-del-btn" data-id="${p.id}" style="color:#9D3422;">Delete</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  grid.querySelectorAll('.proj-inc-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const p = prodData.projects.find((x) => x.id === btn.getAttribute('data-id'));
+      if (p) {
+        p.progress = Math.min(100, Number(p.progress || 0) + 10);
+        if (p.progress === 100) p.status = 'Completed';
+        await persistProd();
+        renderProjects();
+      }
+    });
+  });
+
+  grid.querySelectorAll('.proj-edit-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = prodData.projects.find((x) => x.id === btn.getAttribute('data-id'));
+      if (!p) return;
+      document.getElementById('projectEditId').value = p.id;
+      document.getElementById('projectTitleInput').value = p.title || '';
+      document.getElementById('projectSubjectInput').value = p.subject || '';
+      document.getElementById('projectDueInput').value = p.dueDate || '';
+      document.getElementById('projectStatusSelect').value = p.status || 'In Progress';
+      document.getElementById('projectProgressInput').value = Number(p.progress || 0);
+      document.getElementById('projectProgressVal').textContent = Number(p.progress || 0);
+      document.getElementById('projectDescInput').value = p.description || '';
+      document.getElementById('projectFormTitle').textContent = 'Edit Project';
+      document.getElementById('projectCancelEditBtn').style.display = 'inline-block';
+    });
+  });
+
+  grid.querySelectorAll('.proj-del-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-id');
+      prodData.projects = prodData.projects.filter((x) => x.id !== id);
+      await persistProd();
+      renderProjects();
+    });
+  });
+
+  if (tasksSection) {
+    const projTasks = (prodData.tasks || []).filter((t) => t.category === 'Project');
+    if (projTasks.length === 0) {
+      tasksSection.innerHTML = '';
+    } else {
+      tasksSection.innerHTML = `
+        <div class="prod-card-title" style="padding-top:14px;border-top:1px solid rgba(85,70,216,0.12);font-size:0.92rem;">
+          <span>Linked Project Tasks (${projTasks.length})</span>
+        </div>
+        <div class="prod-list">
+          ${projTasks.map((t) => `
+            <div class="prod-item ${t.completed ? 'done' : ''}">
+              <div class="prod-item-left">
+                <div>
+                  <div class="prod-item-title">${escapeHtml(t.title)}</div>
+                  <div class="prod-item-meta">${escapeHtml(t.subject || 'Project')}${t.dueDate ? ' · Due ' + escapeHtml(t.dueDate) : ''}</div>
+                </div>
+              </div>
+              <span class="prod-pill ${t.completed ? 'prod-pill--gold' : ''}">${t.completed ? 'Done' : escapeHtml(t.priority || 'Active')}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  }
+}
+
+function setupProjects() {
+  const form = document.getElementById('projectForm');
+  const cancelBtn = document.getElementById('projectCancelEditBtn');
+  const rangeInput = document.getElementById('projectProgressInput');
+  const rangeVal = document.getElementById('projectProgressVal');
+
+  rangeInput?.addEventListener('input', () => {
+    if (rangeVal) rangeVal.textContent = rangeInput.value;
+  });
+
+  const reset = () => {
+    document.getElementById('projectEditId').value = '';
+    form?.reset();
+    if (rangeVal) rangeVal.textContent = '0';
+    document.getElementById('projectFormTitle').textContent = 'Add Project';
+    if (cancelBtn) cancelBtn.style.display = 'none';
+  };
+  cancelBtn?.addEventListener('click', reset);
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('projectEditId').value;
+    const progress = Number(document.getElementById('projectProgressInput').value || 0);
+    const statusVal = document.getElementById('projectStatusSelect').value;
+    const payload = {
+      id: editId || 'prj_' + Date.now(),
+      title: document.getElementById('projectTitleInput').value.trim(),
+      subject: document.getElementById('projectSubjectInput').value.trim() || 'Academic Project',
+      dueDate: document.getElementById('projectDueInput').value,
+      status: progress === 100 ? 'Completed' : statusVal,
+      progress,
+      description: document.getElementById('projectDescInput').value.trim()
+    };
+    if (!payload.title) return;
+
+    prodData.projects = prodData.projects || [];
+    const idx = prodData.projects.findIndex((p) => p.id === payload.id);
+    if (idx !== -1) prodData.projects[idx] = payload;
+    else prodData.projects.unshift(payload);
+
+    await persistProd();
+    reset();
+    renderProjects();
+  });
+
+  document.getElementById('projectFilterPills')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.prod-filter-pill');
+    if (!btn) return;
+    activeProjectFilter = btn.getAttribute('data-proj-status') || 'All';
+    document.querySelectorAll('#projectFilterPills .prod-filter-pill').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProjects();
+  });
+}
+
+// =========================================================================
+// 6. GOALS & HABITS
 // =========================================================================
 function renderGoalsAndHabits() {
   const gList = document.getElementById('goalsList');
@@ -578,17 +991,18 @@ function renderGoalsAndHabits() {
     gList.innerHTML = goals.map((g) => {
       const pct = Math.min(100, Math.round((Number(g.current || 0) * 100) / Math.max(1, Number(g.target || 1))));
       return `
-        <div class="prod-item" style="flex-direction:column;align-items:stretch;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div class="prod-item" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
               <div class="prod-item-title">${escapeHtml(g.title)}</div>
-              <div class="prod-item-meta">${escapeHtml(g.period)} · ${g.current}/${g.target} (${pct}%)</div>
+              <div class="prod-item-meta">${escapeHtml(g.period)} &middot; ${g.current}/${g.target} (${pct}%)</div>
             </div>
             <div style="display:flex;gap:6px;">
               <button type="button" class="prod-btn-sm goal-inc" data-id="${g.id}">+1 Progress</button>
-              <button type="button" class="prod-btn-sm goal-del" data-id="${g.id}" style="color:#9B2C2C;">Delete</button>
+              <button type="button" class="prod-btn-sm goal-del" data-id="${g.id}" style="color:#9D3422;">Delete</button>
             </div>
           </div>
+          <div class="prod-gold-track"><div class="prod-gold-fill" style="width:${pct}%"></div></div>
         </div>
       `;
     }).join('');
@@ -626,13 +1040,13 @@ function renderGoalsAndHabits() {
       return `
         <div class="prod-item ${checked ? 'done' : ''}">
           <div class="prod-item-left">
-            <input type="checkbox" class="habit-chk" data-id="${h.id}" ${checked ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--deep-green);cursor:pointer;">
+            <input type="checkbox" class="habit-chk" data-id="${h.id}" ${checked ? 'checked' : ''} style="width:16px;height:16px;accent-color:#5546D8;cursor:pointer;">
             <div>
               <div class="prod-item-title">${escapeHtml(h.title)}</div>
               <div class="prod-item-meta">${checked ? 'Checked in today' : 'Pending today'}</div>
             </div>
           </div>
-          <button type="button" class="prod-btn-sm habit-del" data-id="${h.id}" style="color:#9B2C2C;">Remove</button>
+          <button type="button" class="prod-btn-sm habit-del" data-id="${h.id}" style="color:#9D3422;">Remove</button>
         </div>
       `;
     }).join('');
@@ -692,6 +1106,7 @@ async function init() {
     setupTimer();
     setupTaskManager();
     setupScheduler();
+    setupProjects();
     setupGoalsAndHabits();
     prodControlsBound = true;
   }
@@ -703,12 +1118,21 @@ async function init() {
   ]);
 
   prodData = prod;
+  if (!Array.isArray(prodData.projects) || prodData.projects.length === 0) {
+    try {
+      const cachedProj = JSON.parse(localStorage.getItem('rise_projects') || '[]');
+      if (Array.isArray(cachedProj) && cachedProj.length > 0) prodData.projects = cachedProj;
+    } catch { /* ignore */ }
+  }
   acadData = acad;
   sylStats = computeSyllabusStats(root.profile, root.progress);
   populateSubjectOptions();
+  updateSchedFixedBadge();
   updateHeroStats();
+  renderOverview();
   renderFocusHistory();
   renderTasks();
+  renderProjects();
   renderGoalsAndHabits();
 }
 

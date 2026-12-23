@@ -1,0 +1,424 @@
+/* ==========================================================================
+   STUDY.CSS — Stage 3 RISE Study Hub (Scoped via .study-page)
+   Palette: Purple (#5546D8), Lavender (#F3F1FF), Warm Cream (#FFF8EC),
+   White (#FFFFFF), Golden Yellow (#F5C542), Coral/Peach (#F28B78 / #FFE1D9)
+   ========================================================================== */
+
+.study-page .dash-hero {
+  background:
+    radial-gradient(circle at 88% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 10% 92%, rgba(242, 139, 120, 0.16) 0%, transparent 42%),
+    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #5546D8 100%);
+  border: 1px solid rgba(243, 241, 255, 0.25);
+  box-shadow: 0 18px 40px rgba(36, 28, 104, 0.18);
+}
+
+.study-page .hero-eyebrow {
+  background: rgba(243, 241, 255, 0.16);
+  border-color: rgba(243, 241, 255, 0.3);
+  color: #F3F1FF;
+}
+
+.study-page .hero-name {
+  color: #F5C542;
+}
+
+.study-page .hero-badge {
+  background: #F3F1FF;
+  color: #5546D8;
+  font-weight: 800;
+}
+
+.study-page .hero-script {
+  color: #F5C542;
+}
+
+.study-page .hero-btn-primary {
+  background: #F5C542;
+  color: #191715;
+}
+
+.study-page .hero-btn-primary:hover {
+  background: #FFFFFF;
+  color: #5546D8;
+}
+
+.study-page .hero-progress-card {
+  background: #FFFFFF;
+  border-color: rgba(85, 70, 216, 0.16);
+}
+
+.study-page .circle-pct,
+.study-page .hp-stat-val {
+  color: #5546D8;
+}
+
+.study-page .progress-bar {
+  background: #F3F1FF;
+  height: 9px;
+}
+
+.study-page .progress-fill {
+  background: linear-gradient(90deg, #F5C542 0%, #F7D469 100%);
+}
+
+/* Hero Top Illustration Badge */
+.study-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.study-hero-svg-badge {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(245, 197, 66, 0.38);
+  padding: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.study-hero-svg-badge svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Stats Grid — Academic Accent Tones */
+.study-page .stat-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.12);
+}
+
+.study-page .stat-card:hover {
+  border-color: #5546D8;
+}
+
+.study-page .stat-card.stat-coral .stat-icon {
+  background: #F3F1FF;
+  color: #5546D8;
+}
+
+.study-page .stat-card.stat-teal .stat-icon {
+  background: #FFE1D9;
+  color: #A83724;
+}
+
+.study-page .stat-card.stat-yellow .stat-icon {
+  background: rgba(245, 197, 66, 0.22);
+  color: #7A5400;
+}
+
+.study-page .stat-card.stat-mint .stat-icon {
+  background: #F3F1FF;
+  color: #5546D8;
+}
+
+/* Filter & Search Controls Bar */
+.study-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
+  border-radius: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
+}
+
+.study-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.study-filter-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(85, 70, 216, 0.16);
+  background: #FFF8EC;
+  color: #594333;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.study-filter-pill:hover {
+  background: #F3F1FF;
+  color: #5546D8;
+}
+
+.study-filter-pill.active {
+  background: #5546D8;
+  color: #FFFFFF;
+  border-color: #5546D8;
+}
+
+.study-search-input {
+  min-width: 240px;
+  flex: 0 1 300px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(85, 70, 216, 0.2);
+  background: #FFF8EC;
+  color: #191715;
+  font-size: 0.83rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.study-search-input:focus {
+  border-color: #5546D8;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(85, 70, 216, 0.12);
+}
+
+/* Large Recognizable Subject Cards */
+.study-page .subjects-grid {
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+.study-page .subject-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
+  border-radius: 20px;
+  padding: 22px;
+  gap: 14px;
+  box-shadow: 0 6px 20px rgba(25, 23, 21, 0.05);
+}
+
+.study-page .subject-card:hover {
+  border-color: #5546D8;
+  box-shadow: 0 14px 32px rgba(85, 70, 216, 0.12);
+  transform: translateY(-3px);
+}
+
+.study-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.study-card-illus {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: #F3F1FF;
+  border: 1px solid rgba(85, 70, 216, 0.16);
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.study-card-illus svg {
+  width: 100%;
+  height: 100%;
+}
+
+.study-card-head {
+  min-width: 0;
+  flex: 1;
+}
+
+.study-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.study-unit-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F3F1FF;
+  color: #5546D8;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.study-pending-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #FFE1D9;
+  color: #9D3422;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.study-pending-chip.is-done {
+  background: rgba(245, 197, 66, 0.25);
+  color: #7A5400;
+}
+
+.study-page .subject-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: #191715;
+  line-height: 1.32;
+}
+
+.study-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.study-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.study-page .mini-progress {
+  height: 9px;
+  background: #F3F1FF;
+}
+
+.study-page .mini-fill {
+  background: linear-gradient(90deg, #F5C542 0%, #F7D469 100%);
+}
+
+.study-page .subject-card p {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #594333;
+}
+
+/* Progressive Disclosure — Expandable Unit Preview */
+.study-unit-accordion {
+  border-top: 1px dashed rgba(85, 70, 216, 0.16);
+  padding-top: 10px;
+}
+
+.study-unit-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #5546D8;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: #FFF8EC;
+  transition: background 0.16s ease;
+}
+
+.study-unit-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.study-unit-accordion summary:hover {
+  background: #F3F1FF;
+}
+
+.study-unit-accordion[open] summary .study-acc-chev {
+  transform: rotate(180deg);
+}
+
+.study-acc-chev {
+  transition: transform 0.2s ease;
+}
+
+.study-unit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.study-unit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #FFF8EC;
+  border: 1px solid rgba(89, 67, 51, 0.1);
+  text-decoration: none;
+  color: #191715;
+  font-size: 0.77rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.study-unit-row:hover {
+  border-color: #5546D8;
+  background: #F3F1FF;
+}
+
+.study-unit-row-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.study-unit-row-ratio {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #5546D8;
+  flex-shrink: 0;
+}
+
+.study-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.study-page .subject-card .study-open-btn {
+  flex: 1;
+  margin-top: 0;
+  background: #5546D8;
+  color: #FFFFFF;
+  border: 1px solid #5546D8;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.study-page .subject-card .study-open-btn:hover {
+  background: #372BA3;
+  border-color: #372BA3;
+}
+
+.study-empty-filter {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 20px;
+  background: #FFFFFF;
+  border: 1px dashed rgba(85, 70, 216, 0.25);
+  border-radius: 18px;
+  color: #594333;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .study-search-input {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .study-page .subjects-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -365,6 +365,96 @@ function renderPersonalizedSuggestions({ sylStats, acad, prod, well, prefs }) {
   `).join('');
 }
 
+function renderHomepageAnnouncements({ acad, events }) {
+  const host = document.getElementById('homeAnnouncementsList');
+  if (!host) return;
+
+  const today = todayISO();
+  const notices = [];
+
+  const urgentExam = (acad.exams || [])
+    .filter((e) => e.date && e.date >= today)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+  if (urgentExam) {
+    notices.push({
+      title: `Upcoming Exam: ${urgentExam.subject || urgentExam.title || 'Exam'}`,
+      detail: `${urgentExam.title || 'Scheduled exam'} on ${urgentExam.date}. Review syllabus & old papers.`
+    });
+  }
+
+  const urgentAssign = (acad.assignments || [])
+    .filter((a) => a.status !== 'Completed' && a.status !== 'Submitted' && a.dueDate && a.dueDate >= today)
+    .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)))[0];
+  if (urgentAssign) {
+    notices.push({
+      title: `Assignment Due: ${urgentAssign.title}`,
+      detail: `${urgentAssign.subject || 'Coursework'} · Due ${urgentAssign.dueDate}`
+    });
+  }
+
+  if (notices.length === 0 && Array.isArray(events) && events.length > 0) {
+    notices.push({
+      title: `Featured Event: ${events[0].title}`,
+      detail: `${events[0].date ? 'Scheduled ' + events[0].date : 'Open for registration'}${events[0].venue ? ' · ' + events[0].venue : ''}`
+    });
+  }
+
+  if (notices.length === 0) {
+    notices.push({
+      title: 'Semester Resources & Peer Quizzes Live',
+      detail: 'Explore updated old question papers, lab practicals, and batch quizzes.'
+    });
+  }
+
+  host.innerHTML = notices.slice(0, 2).map((n) => `
+    <div class="pw-ann-item">
+      <strong>${escapeHtml(n.title)}</strong>
+      <span>${escapeHtml(n.detail)}</span>
+    </div>
+  `).join('');
+}
+
+function renderHomepageUpcomingEvents(events) {
+  const host = document.getElementById('homeUpcomingEventsList');
+  if (!host) return;
+
+  if (!Array.isArray(events) || events.length === 0) {
+    host.innerHTML = `
+      <a href="events.html" class="pw-event-row">
+        <div class="pw-ev-date"><strong>LIVE</strong><span>QUIZ</span></div>
+        <div class="pw-ev-info">
+          <strong>Semester Quizzes &amp; Challenges</strong>
+          <span>Participate to earn verified campus medals</span>
+        </div>
+      </a>
+      <a href="upload-paper.html" class="pw-event-row">
+        <div class="pw-ev-date"><strong>+10</strong><span>PTS</span></div>
+        <div class="pw-ev-info">
+          <strong>Share Exam Question Papers</strong>
+          <span>Help peers &amp; climb the leaderboard</span>
+        </div>
+      </a>
+    `;
+    return;
+  }
+
+  host.innerHTML = events.slice(0, 3).map((ev) => {
+    const dt = ev.date ? new Date(ev.date) : null;
+    const validDt = dt && !isNaN(dt.getTime());
+    const dayStr = validDt ? String(dt.getDate()).padStart(2, '0') : '✦';
+    const monStr = validDt ? dt.toLocaleString('en-US', { month: 'short' }).toUpperCase() : 'EVENT';
+    return `
+      <a href="events.html" class="pw-event-row">
+        <div class="pw-ev-date"><strong>${escapeHtml(dayStr)}</strong><span>${escapeHtml(monStr)}</span></div>
+        <div class="pw-ev-info">
+          <strong>${escapeHtml(ev.title)}</strong>
+          <span>${escapeHtml(ev.date || 'Upcoming')}${ev.venue ? ' · ' + escapeHtml(ev.venue) : ''}</span>
+        </div>
+      </a>
+    `;
+  }).join('');
+}
+
 function updateHeroReadiness(sylStats, acad) {
   const el = document.getElementById('heroExamReadiness');
   if (!el) return;
@@ -449,6 +539,8 @@ async function initDashboardEcosystem() {
   const classes = getTodayClasses(root.profile, acad.timetableEvents || []);
 
   updateHeroReadiness(sylStats, acad);
+  renderHomepageAnnouncements({ acad, events });
+  renderHomepageUpcomingEvents(events);
   renderScheduleCard({ classes, assignments: acad.assignments || [], events });
   renderProductivityCard(prod);
   renderWellnessCard(well, prefs);

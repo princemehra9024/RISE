@@ -2,6 +2,7 @@ import { auth, db } from './firebase-config.js';
 import {
     collection,
     addDoc,
+    getDoc,
     getDocs,
     onSnapshot,
     query,
@@ -79,14 +80,6 @@ const defaultDummyPosts = [
         isLiked: false,
         createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString()
     }
-];
-
-const topAchievers = [
-    { rank: 1, name: 'Riya Kapoor', score: 340, color: 'gold' },
-    { rank: 2, name: 'Kabir Singh', score: 310, color: 'silver' },
-    { rank: 3, name: 'Meera Joshi', score: 285, color: 'bronze' },
-    { rank: 4, name: 'Dev Patel', score: 240, color: '' },
-    { rank: 5, name: 'Naina Thakur', score: 225, color: '' }
 ];
 
 const userBadges = [
@@ -252,11 +245,18 @@ function renderPosts() {
     if (posts.length === 0) {
         container.innerHTML = `
             <div class="feed-empty-state">
-                <div class="feed-empty-icon">✦</div>
-                <div style="font-weight: 700; color: var(--teal); margin-bottom: 4px;">No posts yet</div>
-                <div style="font-size: 0.88rem;">Be the first to share notes or ask a question in this tab!</div>
+                <div class="feed-empty-illus" aria-hidden="true">
+                    <svg width="72" height="58" viewBox="0 0 80 64" fill="none">
+                        <rect x="8" y="8" width="46" height="32" rx="10" fill="#F3F1FF" stroke="#5546D8" stroke-width="2"/>
+                        <rect x="26" y="24" width="46" height="32" rx="10" fill="#FFE1D9" stroke="#F28B78" stroke-width="2"/>
+                        <circle cx="49" cy="40" r="4" fill="#F5C542"/>
+                    </svg>
+                </div>
+                <div style="font-weight: 800; color: #191715; margin-bottom: 4px;">No posts in this view yet</div>
+                <div style="font-size: 0.88rem; color: #594333;">Be the first to share class notes or ask a question with your peers!</div>
             </div>
         `;
+        renderCommunityActivityPreview([]);
         return;
     }
 
@@ -328,17 +328,17 @@ function renderPosts() {
 
                 <div class="post-actions">
                     <button class="post-action-btn ${post.isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}')" id="like-btn-${post.id}">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="${post.isLiked ? 'var(--coral)' : 'none'}" stroke="currentColor" stroke-width="2">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="${post.isLiked ? '#F28B78' : 'none'}" stroke="currentColor" stroke-width="2">
                             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                         </svg>
-                        <span>${post.likes || 0}</span>
+                        <span>${post.isLiked ? 'Liked' : 'Like'} · ${post.likes || 0}</span>
                     </button>
 
                     <button class="post-action-btn" onclick="toggleComments('${post.id}')">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
                         </svg>
-                        <span>${commentsCount}</span>
+                        <span>Comment · ${commentsCount}</span>
                     </button>
 
                     <button class="post-action-btn" onclick="sharePost('${post.id}')">
@@ -355,6 +355,57 @@ function renderPosts() {
 
                 ${commentsBlock}
             </div>
+        `;
+    }).join('');
+
+    renderCommunityActivityPreview(posts);
+}
+
+function escapeHomeText(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+}
+
+function renderCommunityActivityPreview(posts) {
+    const previewList = document.getElementById('homeCommunityPreviewList');
+    if (!previewList) return;
+
+    const items = Array.isArray(posts) ? posts.slice(0, 3) : [];
+    if (!items.length) {
+        previewList.innerHTML = '<div class="pw-preview-empty">No recent posts yet. Open Community Feed to share notes or ask a question.</div>';
+        return;
+    }
+
+    previewList.innerHTML = items.map(post => {
+        const rawAuthor = post.author || 'Student';
+        const initials = escapeHomeText(
+            post.initials || rawAuthor.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'S'
+        );
+        const author = escapeHomeText(rawAuthor);
+        const cat = escapeHomeText(post.category || 'General');
+        const time = escapeHomeText(post.time || 'Recently');
+        const snippetSource = post.content || (post.image ? 'Shared an image' : 'Shared a campus update');
+        const snippet = escapeHomeText(snippetSource.replace(/\s+/g, ' ').trim());
+        const likes = Number(post.likes || 0);
+        const comments = Array.isArray(post.comments) ? post.comments.length : 0;
+        const avatarHtml = post.authorPhoto
+            ? `<img src="${escapeHomeText(post.authorPhoto)}" alt="" onerror="this.remove()">`
+            : initials;
+        const bg = escapeHomeText(post.avatarColor || '#5546D8');
+
+        return `
+            <a href="index.html#create-post" class="pw-comm-preview-item">
+                <div class="pw-prev-av" style="background:${bg}">${avatarHtml}</div>
+                <div class="pw-prev-body">
+                    <div class="pw-prev-top">
+                        <strong>${author}</strong>
+                        <span class="pw-prev-tag">#${cat}</span>
+                    </div>
+                    <p class="pw-prev-text">${snippet}</p>
+                    <div class="pw-prev-meta">${time} &middot; &#9829; ${likes} &middot; ${comments} replies</div>
+                </div>
+            </a>
         `;
     }).join('');
 }
@@ -643,8 +694,8 @@ function updateSemesterChatUI() {
 
     if (tabSemBadge) tabSemBadge.textContent = `Sem ${studentSemester}`;
     if (roomTitle) roomTitle.textContent = `Semester ${studentSemester} Group Chat`;
-    if (roomSub) roomSub.textContent = `🔒 Exclusive to verified ${studentBranch} · Sem ${studentSemester} students`;
-    if (headerBadge) headerBadge.textContent = `✦ Sem ${studentSemester} Room`;
+    if (roomSub) roomSub.textContent = `Verified room · Exclusive to ${studentBranch} Sem ${studentSemester} students`;
+    if (headerBadge) headerBadge.textContent = `Sem ${studentSemester} Room`;
     if (inputField) inputField.placeholder = `Message Semester ${studentSemester} classmates...`;
 }
 
@@ -705,9 +756,19 @@ function renderChatMessages() {
     if (!semesterChatMessages || semesterChatMessages.length === 0) {
         container.innerHTML = `
             <div class="chat-empty-state">
-                <div class="chat-empty-icon">💬</div>
-                <div class="chat-empty-title">Welcome to Semester ${studentSemester} Group Chat!</div>
-                <div class="chat-empty-desc">This chat room is exclusively for students in Semester ${studentSemester}. Share study updates, ask questions, or say hi to your classmates!</div>
+                <div class="chat-empty-icon" aria-hidden="true">
+                    <svg width="76" height="60" viewBox="0 0 84 64" fill="none">
+                        <rect x="6" y="10" width="46" height="30" rx="12" fill="#FFFFFF" stroke="#5546D8" stroke-width="2"/>
+                        <circle cx="21" cy="25" r="2.6" fill="#5546D8"/>
+                        <circle cx="29" cy="25" r="2.6" fill="#F28B78"/>
+                        <circle cx="37" cy="25" r="2.6" fill="#F5C542"/>
+                        <rect x="32" y="26" width="46" height="30" rx="12" fill="#F3F1FF" stroke="#5546D8" stroke-width="2"/>
+                        <line x1="42" y1="38" x2="66" y2="38" stroke="#191715" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="42" y1="45" x2="58" y2="45" stroke="#5546D8" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="chat-empty-title">Welcome to Semester ${studentSemester} Group Chat</div>
+                <div class="chat-empty-desc">Exclusive study room for Semester ${studentSemester} classmates. Share notes, ask quick doubts, and collaborate together.</div>
             </div>
         `;
         return;
@@ -849,23 +910,54 @@ window.openDirectImageModal = (imgSrc) => {
     }
 };
 
-// --- Leaderboard & Badges ---
-function renderLeaderboard() {
+// --- Leaderboard (Real Firestore Users, Zero Fake Entries) & Badges ---
+async function renderLeaderboard() {
     const container = document.getElementById('miniLeaderboardContainer');
     if (!container) return;
 
-    container.innerHTML = '';
-    topAchievers.forEach(achiever => {
-        const itemHTML = `
-            <div class="lm-item">
-                <div class="lm-rank ${achiever.color}">${achiever.rank}</div>
-                <div class="lm-avatar">${achiever.name.substring(0, 2).toUpperCase()}</div>
-                <div class="lm-name">${achiever.name}</div>
-                <div class="lm-score">${achiever.score} pts</div>
-            </div>
-        `;
-        container.insertAdjacentHTML('beforeend', itemHTML);
-    });
+    if (!currentUser) {
+        container.innerHTML = '<div class="lm-empty">Sign in to view live campus scholar rankings.</div>';
+        return;
+    }
+
+    try {
+        const snap = await getDocs(query(collection(db, "users")));
+        const rankedUsers = [];
+        snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            const prof = data.profile || {};
+            const realName = (prof.studentName || '').trim();
+            const pts = Number(data.quizPoints || 0);
+            if (realName) {
+                rankedUsers.push({ name: realName, score: pts });
+            }
+        });
+
+        rankedUsers.sort((a, b) => b.score - a.score);
+        const topFive = rankedUsers.slice(0, 5);
+
+        if (topFive.length === 0) {
+            container.innerHTML = '<div class="lm-empty">No scholar scores yet. Join a quiz to claim #1!</div>';
+            return;
+        }
+
+        const tierMap = ['gold', 'silver', 'bronze'];
+        container.innerHTML = topFive.map((achiever, idx) => {
+            const initials = escapeHomeText(achiever.name.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'RS');
+            const tier = tierMap[idx] || '';
+            return `
+                <div class="lm-item">
+                    <div class="lm-rank ${tier}">${idx + 1}</div>
+                    <div class="lm-avatar">${initials}</div>
+                    <div class="lm-name">${escapeHomeText(achiever.name)}</div>
+                    <div class="lm-score">${achiever.score} pts</div>
+                </div>
+            `;
+        }).join('');
+    } catch (err) {
+        console.warn("Could not load live mini leaderboard:", err);
+        container.innerHTML = '<div class="lm-empty">Leaderboard unavailable offline. View full board →</div>';
+    }
 }
 
 function renderBadges() {
@@ -935,17 +1027,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const tabChat = document.getElementById('tabGroupChat');
     const feedView = document.getElementById('feedView');
     const chatView = document.getElementById('chatView');
+    const overviewPane = document.getElementById('homeOverviewPane');
+    const communitySection = document.getElementById('homeCommunitySection');
+    const btnBackToOverview = document.getElementById('btnBackToOverview');
+    const linkOpenFeedViewAll = document.getElementById('linkOpenFeedViewAll');
+    const linkOpenSemChat = document.getElementById('linkOpenSemChat');
 
     function switchView(target) {
         currentMainTab = target;
+        const subFeed = document.getElementById('campusSubFeed');
+        const subChat = document.getElementById('campusSubChat');
         if (target === 'feed') {
             if (tabFeed) tabFeed.classList.add('active');
             if (tabChat) tabChat.classList.remove('active');
+            if (subFeed) subFeed.classList.add('active');
+            if (subChat) subChat.classList.remove('active');
             if (feedView) feedView.classList.remove('hidden');
             if (chatView) chatView.classList.add('hidden');
         } else {
             if (tabChat) tabChat.classList.add('active');
             if (tabFeed) tabFeed.classList.remove('active');
+            if (subChat) subChat.classList.add('active');
+            if (subFeed) subFeed.classList.remove('active');
             if (chatView) chatView.classList.remove('hidden');
             if (feedView) feedView.classList.add('hidden');
             // Auto scroll chat to bottom when switching to it
@@ -956,8 +1059,81 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    if (tabFeed) tabFeed.addEventListener('click', () => switchView('feed'));
-    if (tabChat) tabChat.addEventListener('click', () => switchView('chat'));
+    function openHomeSection(mode) {
+        if (mode === 'community-feed' || mode === 'community-chat') {
+            if (overviewPane) overviewPane.classList.add('hidden');
+            if (communitySection) communitySection.classList.remove('hidden');
+            switchView(mode === 'community-chat' ? 'chat' : 'feed');
+        } else {
+            if (communitySection) communitySection.classList.add('hidden');
+            if (overviewPane) overviewPane.classList.remove('hidden');
+        }
+    }
+
+    function syncHomeModeWithHash() {
+        const h = (window.location.hash || '').toLowerCase();
+        if (h === '#chat') {
+            openHomeSection('community-chat');
+        } else if (h === '#create-post' || h === '#community' || h === '#feed' || h.startsWith('#post-')) {
+            openHomeSection('community-feed');
+            if (h.startsWith('#post-')) {
+                setTimeout(() => {
+                    const el = document.getElementById(window.location.hash.slice(1));
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 80);
+            }
+        } else {
+            openHomeSection('overview');
+        }
+    }
+
+    if (tabFeed) {
+        tabFeed.addEventListener('click', () => {
+            openHomeSection('community-feed');
+            if ((window.location.hash || '').toLowerCase() !== '#create-post') {
+                history.replaceState(null, '', '#create-post');
+                window.dispatchEvent(new Event('hashchange'));
+            }
+        });
+    }
+    if (tabChat) {
+        tabChat.addEventListener('click', () => {
+            openHomeSection('community-chat');
+            if ((window.location.hash || '').toLowerCase() !== '#chat') {
+                history.replaceState(null, '', '#chat');
+                window.dispatchEvent(new Event('hashchange'));
+            }
+        });
+    }
+    if (btnBackToOverview) {
+        btnBackToOverview.addEventListener('click', () => {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            openHomeSection('overview');
+            window.dispatchEvent(new Event('hashchange'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+    if (linkOpenFeedViewAll) {
+        linkOpenFeedViewAll.addEventListener('click', (e) => {
+            if ((window.location.hash || '').toLowerCase() === '#create-post') {
+                e.preventDefault();
+                openHomeSection('community-feed');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+    }
+    if (linkOpenSemChat) {
+        linkOpenSemChat.addEventListener('click', (e) => {
+            if ((window.location.hash || '').toLowerCase() === '#chat') {
+                e.preventDefault();
+                openHomeSection('community-chat');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+    }
+
+    window.addEventListener('hashchange', syncHomeModeWithHash);
+    syncHomeModeWithHash();
 
     // Chat image attach button
     const chatAttachBtn = document.getElementById('chatAttachBtn');
@@ -1030,6 +1206,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         renderPosts();
+        renderLeaderboard();
     });
 
     // 2. Feed Tab Switching

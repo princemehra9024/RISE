@@ -191,7 +191,12 @@ export function createCodeMirrorWrapper(textareaEl, mode, onChange) {
         }
       },
       setMode: (nextMode) => cm.setOption('mode', nextMode),
-      refresh: () => setTimeout(() => cm.refresh(), 10)
+      refresh: () => {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => cm.refresh());
+        }
+        setTimeout(() => cm.refresh(), 80);
+      }
     };
   }
 
@@ -935,9 +940,15 @@ export function initCreateWizard({
       if (!raw) return false;
       const d = JSON.parse(raw);
       if (!d || typeof d !== 'object') return false;
+      const hasContent = Boolean((d.name && d.name.trim()) || (d.desc && d.desc.trim()) || (d.sampleInput && d.sampleInput.trim()));
+      if (!hasContent) return false;
 
       if (d.labFormat) setCreateFormat(d.labFormat, false);
-      if (d.subject) document.getElementById('inputLabSubject').value = d.subject;
+      if (d.subject) {
+        const subjEl = document.getElementById('inputLabSubject');
+        if (subjEl) subjEl.value = d.subject;
+        syncEditorForSubject(false);
+      }
       if (d.name !== undefined) document.getElementById('inputLabName').value = d.name;
       if (d.organizer) document.getElementById('inputLabOrganizer').value = d.organizer;
       if (d.maxMarks) document.getElementById('inputLabMaxMarks').value = d.maxMarks;
@@ -963,6 +974,17 @@ export function initCreateWizard({
         d.vivaQuestions.forEach(q => addVivaRow(q));
       }
 
+      if (d.semester) {
+        const semVal = String(d.semester);
+        if (inputLabSemester) inputLabSemester.value = semVal;
+        const isAll = semVal === 'all';
+        semToggleBtns.forEach(b => b.classList.toggle('active', b.dataset.semmode === (isAll ? 'all' : 'specific')));
+        labSemChipsWrap?.classList.toggle('hidden', isAll);
+        if (!isAll) {
+          labSemChipsWrap?.querySelectorAll('.sc-chip').forEach(c => c.classList.toggle('active', c.dataset.sem === semVal));
+        }
+      }
+
       if (d.accessMode) {
         if (inputLabAccessMode) inputLabAccessMode.value = d.accessMode;
         accessCards.forEach(c => c.classList.toggle('active', c.dataset.access === d.accessMode));
@@ -970,6 +992,12 @@ export function initCreateWizard({
       }
       if (Array.isArray(d.allowedRolls)) {
         document.getElementById('inputLabAllowedRolls').value = d.allowedRolls.join(', ');
+      }
+      if (d.badgeMode) {
+        if (inputLabBadgeMode) inputLabBadgeMode.value = d.badgeMode;
+        badgeModeBtns.forEach(b => b.classList.toggle('active', b.dataset.bmode === d.badgeMode));
+        labPodiumGrid?.classList.toggle('hidden', d.badgeMode !== 'podium');
+        labSingleBadgeBox?.classList.toggle('hidden', d.badgeMode !== 'single');
       }
       if (d.fieldStatus) {
         Object.entries(d.fieldStatus).forEach(([k, st]) => setFieldStatus(k, st));
@@ -997,6 +1025,17 @@ export function initCreateWizard({
     if (inputLabAccessMode) inputLabAccessMode.value = 'open';
     accessCards.forEach(c => c.classList.toggle('active', c.dataset.access === 'open'));
     selectiveRollsWrap?.classList.add('hidden');
+    if (inputLabSemester) inputLabSemester.value = 'all';
+    semToggleBtns.forEach(b => b.classList.toggle('active', b.dataset.semmode === 'all'));
+    labSemChipsWrap?.classList.add('hidden');
+    if (inputLabBadgeMode) inputLabBadgeMode.value = 'podium';
+    badgeModeBtns.forEach(b => b.classList.toggle('active', b.dataset.bmode === 'podium'));
+    labPodiumGrid?.classList.remove('hidden');
+    labSingleBadgeBox?.classList.add('hidden');
+    const singleContent = document.getElementById('labSingleBadgeContent');
+    if (singleContent) {
+      singleContent.innerHTML = '<span class="upload-icon">🖼️</span><span class="upload-text">Upload Custom Lab Badge</span><span class="upload-subtext">PNG / JPG (auto-compressed with live preview)</span>';
+    }
     wizDropzoneCtrl?.clearState(false);
     setCreateFormat(preselectedFormat, true);
     goToStep(1);

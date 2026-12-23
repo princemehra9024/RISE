@@ -2,15 +2,18 @@ import { getSyllabus, getAvailableBackSubjects, syllabus as defaultSyllabus } fr
 import { auth, db } from "./firebase-config.js";
 import { signOut as firebaseSignOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc, collection, getDocs, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { loadBucket, saveBucket } from "./rise-data.js";
 
 // ---------- Elements ----------
-
 const profileLoading = document.getElementById("profileLoading");
 const profileNotLoggedIn = document.getElementById("profileNotLoggedIn");
 const profileContent = document.getElementById("profileContent");
 
-// ---------- Helpers ----------
+let activeUserRef = null;
+let activeProfileRef = null;
+let activePrefs = null;
 
+// ---------- Helpers ----------
 function countTotalTopics(syl) {
     let total = 0;
     syl.subjects.forEach(subject => {
@@ -55,8 +58,57 @@ async function getAllUsersProgress(syl) {
     return users;
 }
 
-// ---------- Auth State ----------
+function applyProfileAvatarUI(photoSrc, fullName) {
+    const initials = fullName.split(/\s+/).map(w => w[0]).join("").substring(0, 2).toUpperCase() || "RS";
+    const pairs = [
+        [document.getElementById("pfAvatar"), document.getElementById("pfAvatarFallback")],
+        [document.getElementById("pfPhotoCardImg"), document.getElementById("pfPhotoCardInitials")]
+    ];
+    pairs.forEach(([imgEl, fbEl]) => {
+        if (fbEl) fbEl.textContent = initials;
+        if (imgEl) {
+            if (photoSrc) {
+                imgEl.onload = () => {
+                    imgEl.style.display = "block";
+                    if (fbEl) fbEl.style.display = "none";
+                };
+                imgEl.onerror = () => {
+                    imgEl.style.display = "none";
+                    if (fbEl) fbEl.style.display = "flex";
+                };
+                imgEl.src = photoSrc;
+            } else {
+                imgEl.style.display = "none";
+                if (fbEl) fbEl.style.display = "flex";
+            }
+        }
+    });
+}
 
+function populateOrganizedFields(user, profile) {
+    const fullName = (profile.studentName || user.displayName || "Student").trim();
+    const photoSrc = profile.photoURL || user.photoURL || "";
+    applyProfileAvatarUI(photoSrc, fullName);
+
+    document.getElementById("pfName").textContent = profile.studentName || "--";
+    document.getElementById("pfEmail").textContent = user.email || "--";
+    document.getElementById("pfBranch").textContent = profile.branch || "--";
+    document.getElementById("pfRollNumber").textContent = `Roll: ${profile.rollNumber || "--"}`;
+    document.getElementById("pfCollege").textContent = profile.college || "--";
+    document.getElementById("pfGoal").textContent = profile.goal || "--";
+
+    // Structured Detail Cards
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setText("pfDetailName", fullName);
+    setText("pfDetailEmail", user.email || "--");
+    setText("pfDetailRoll", profile.rollNumber || "--");
+    setText("pfDetailBranch", profile.branch || "--");
+    setText("pfDetailSemester", `Semester ${profile.semester || "--"}`);
+    setText("pfDetailCollege", profile.college || "--");
+    setText("pfDetailGoal", profile.goal || "Study hard & excel!");
+}
+
+// ---------- Auth State ----------
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
         localStorage.removeItem("rise_is_logged_in");
@@ -78,43 +130,28 @@ onAuthStateChanged(auth, async (user) => {
 
         const userData = docSnap.data();
         const profile = userData.profile;
+        activeUserRef = user;
+        activeProfileRef = profile;
+
         localStorage.setItem("rise_is_logged_in", "1");
         try { localStorage.setItem("rise_cached_profile", JSON.stringify(profile)); } catch (e) {}
         const progressData = userData.progress || {};
 
-        // Resolve correct syllabus for this student's semester
         const syllabus = getSyllabus(profile) || defaultSyllabus;
 
-        // Hide loading, show content
         profileLoading.classList.add("hidden");
         profileContent.classList.remove("hidden");
 
-        // -- Populate Student Info --
-        const pfAvatarEl = document.getElementById("pfAvatar");
-        const pfAvatarFallback = document.getElementById("pfAvatarFallback");
-        const fullName = (profile.studentName || user.displayName || "Student").trim();
-        const initials = fullName.split(/\s+/).map(w => w[0]).join("").substring(0, 2).toUpperCase() || "S";
-        if (pfAvatarFallback) pfAvatarFallback.textContent = initials;
-        if (pfAvatarEl) {
-            if (user.photoURL) {
-                pfAvatarEl.onload = () => {
-                    pfAvatarEl.style.display = "block";
-                    if (pfAvatarFallback) pfAvatarFallback.style.display = "none";
-                };
-                pfAvatarEl.onerror = () => {
-                    pfAvatarEl.style.display = "none";
-                    if (pfAvatarFallback) pfAvatarFallback.style.display = "flex";
-                };
-                pfAvatarEl.src = user.photoURL;
-            } else {
-                pfAvatarEl.style.display = "none";
-                if (pfAvatarFallback) pfAvatarFallback.style.display = "flex";
-            }
+        populateOrganizedFields(user, profile);
+
+        // Load Preferences / Account Settings cleanly
+        try {
+            activePrefs = await loadBucket("preferences");
+            populateSettingsForm(activePrefs);
+        } catch (errPrefs) {
+            console.warn("Could not load settings bucket:", errPrefs);
         }
-        document.getElementById("pfName").textContent = profile.studentName || "--";
-        document.getElementById("pfEmail").textContent = user.email || "--";
-        document.getElementById("pfBranch").textContent = profile.branch || "--";
-        
+
         const pfSemester = document.getElementById("pfSemester");
         pfSemester.innerHTML = `Sem ${profile.semester} <span style="font-size:10px; margin-left:4px;">✎</span>`;
         pfSemester.onclick = async () => {
@@ -125,7 +162,7 @@ onAuthStateChanged(auth, async (user) => {
                     try {
                         await updateDoc(docRef, {
                             "profile.semester": newSem.toString(),
-                            progress: {} // Reset progress as subjects changed
+                            progress: {}
                         });
                         alert(`Successfully switched to Semester ${newSem}!`);
                         window.location.reload();
@@ -139,11 +176,7 @@ onAuthStateChanged(auth, async (user) => {
             }
         };
 
-        document.getElementById("pfRollNumber").textContent = `Roll: ${profile.rollNumber}`;
-        document.getElementById("pfCollege").textContent = profile.college || "--";
-        document.getElementById("pfGoal").textContent = profile.goal || "--";
-
-        // -- Event Achievements --
+        // Event Achievements
         const quizPts = userData.quizPoints || 0;
         const quizzesPlayed = userData.quizzesPlayed || 0;
         const elQuizPoints = document.getElementById("pfQuizPoints");
@@ -151,13 +184,13 @@ onAuthStateChanged(auth, async (user) => {
         if (elQuizPoints) elQuizPoints.textContent = quizPts;
         if (elQuizzesPlayed) elQuizzesPlayed.textContent = quizzesPlayed;
 
-        // -- Contribution Stars --
+        // Contribution Stars & Earned Badges
         const contribPts   = userData.contributionPoints || 0;
         const totalUploads = userData.totalUploads || 0;
         renderContribStars(contribPts, totalUploads);
         renderEarnedBadges(user, userData);
 
-        // -- Calculate Progress Analytics --
+        // Calculate Progress Analytics
         let total = 0, completed = 0;
         syllabus.subjects.forEach(subject => {
             subject.units.forEach((unit, ui) => {
@@ -177,7 +210,7 @@ onAuthStateChanged(auth, async (user) => {
         document.getElementById("pfRemaining").textContent = remaining;
         document.getElementById("pfReadiness").textContent = pct + "%";
 
-        // -- Build Subject-wise Report --
+        // Subject-wise Report
         const reportContainer = document.getElementById("subjectReportContainer");
         reportContainer.innerHTML = "";
 
@@ -234,7 +267,6 @@ onAuthStateChanged(auth, async (user) => {
             reportContainer.appendChild(card);
         });
 
-        // Toggle events for remaining topics
         reportContainer.querySelectorAll(".pf-remaining-header").forEach(header => {
             header.addEventListener("click", () => {
                 const list = header.nextElementSibling;
@@ -249,7 +281,7 @@ onAuthStateChanged(auth, async (user) => {
             });
         });
 
-        // -- Load Leaderboard --
+        // Leaderboard
         const leaderboardBody = document.getElementById("leaderboardBody");
         const leaderboardLoading = document.getElementById("leaderboardLoading");
         const pfRankBadge = document.getElementById("pfRankBadge");
@@ -261,11 +293,7 @@ onAuthStateChanged(auth, async (user) => {
             leaderboardLoading.style.display = "none";
 
             const myEntry = allUsers.find(u => u.uid === user.uid);
-            if (myEntry) {
-                pfRankBadge.textContent = `Rank #${myEntry.rank} / ${allUsers.length} students`;
-            } else {
-                pfRankBadge.textContent = `-- / ${allUsers.length}`;
-            }
+            pfRankBadge.textContent = myEntry ? `Rank #${myEntry.rank} / ${allUsers.length} students` : `-- / ${allUsers.length}`;
 
             allUsers.forEach(u => {
                 const tr = document.createElement("tr");
@@ -284,9 +312,7 @@ onAuthStateChanged(auth, async (user) => {
                     <td class="pf-rank-cell">
                         <span class="pf-rank-num ${u.rank <= 3 ? 'pf-rank-top' : ''}">${rankDisplay}</span>
                     </td>
-                    <td>
-                        <span class="pf-lb-name">${displayName}</span>
-                    </td>
+                    <td><span class="pf-lb-name">${displayName}</span></td>
                     <td>
                         <div class="pf-lb-progress-wrap">
                             <div class="pf-lb-progress-bar"><div class="pf-lb-progress-fill" style="width:${u.progress}%"></div></div>
@@ -295,21 +321,19 @@ onAuthStateChanged(auth, async (user) => {
                     </td>
                     <td class="pf-lb-topics">${u.completed} / ${u.total}</td>
                 `;
-
                 leaderboardBody.appendChild(tr);
             });
-
         } catch (err) {
             leaderboardLoading.textContent = "Could not load leaderboard. Check Firestore rules.";
             console.error("Leaderboard error:", err);
         }
 
-        // -- Render Back Subjects --
+        // Back Subjects
         const backSubjectsList = document.getElementById("pfBackSubjectsList");
         const backSubjects = profile.backSubjects || [];
-        
+
         if (backSubjects.length === 0) {
-            backSubjectsList.innerHTML = `<div style="color:var(--muted); font-size:14px;">No back subjects added yet.</div>`;
+            backSubjectsList.innerHTML = `<div style="color:#594333; font-size:14px;">No back subjects added yet.</div>`;
         } else {
             backSubjectsList.innerHTML = "";
             backSubjects.forEach(bs => {
@@ -322,15 +346,15 @@ onAuthStateChanged(auth, async (user) => {
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
                             </span>
                             <div>
-                                <div class="pf-back-title">${bs.name} <span style="font-size: 10px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle;">Needs Attention</span></div>
+                                <div class="pf-back-title">${bs.name} <span style="font-size: 10px; background: #FFE1D9; color: #B42318; border: 1px solid #F28B78; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle;">Needs Attention</span></div>
                                 <div class="pf-back-sem">
-                                    Semester ${bs.semester} 
-                                    ${bs.previousMarks !== undefined ? ` <span style="margin: 0 6px; color: var(--gray-200);">|</span> <strong style="color: #ef4444;">Marks: ${bs.previousMarks}</strong>` : ''}
-                                    ${bs.targetMarks !== undefined ? ` <span style="margin: 0 6px; color: var(--gray-200);">|</span> <strong style="color: var(--teal);">Target: ${bs.targetMarks} 🎯</strong>` : ''}
+                                    Semester ${bs.semester}
+                                    ${bs.previousMarks !== undefined ? ` | <strong style="color: #B42318;">Marks: ${bs.previousMarks}</strong>` : ''}
+                                    ${bs.targetMarks !== undefined ? ` | <strong style="color: #5546D8;">Target: ${bs.targetMarks}</strong>` : ''}
                                 </div>
                                 <div style="margin-top: 10px; display: flex; gap: 8px;">
-                                    <a href="old-papers.html?q=${encodeURIComponent(bs.name)}" style="font-size: 11px; font-weight: 600; color: var(--coral); background: var(--coral-lt); padding: 4px 10px; border-radius: 6px; text-decoration: none; border: 1px solid rgba(232,133,106,0.3);">📄 Find Old Papers</a>
-                                    <a href="ai-study.html?q=${encodeURIComponent('Help me study ' + bs.name)}" style="font-size: 11px; font-weight: 600; color: var(--teal); background: var(--mint-lt); padding: 4px 10px; border-radius: 6px; text-decoration: none; border: 1px solid rgba(168,213,191,0.4);">🤖 Ask AI</a>
+                                    <a href="old-papers.html?q=${encodeURIComponent(bs.name)}" style="font-size: 11px; font-weight: 700; color: #191715; background: #FFE1D9; padding: 4px 10px; border-radius: 6px; text-decoration: none;">Find Old Papers</a>
+                                    <a href="ai-study.html?topic=${encodeURIComponent(bs.name)}" style="font-size: 11px; font-weight: 700; color: #5546D8; background: #F3F1FF; padding: 4px 10px; border-radius: 6px; text-decoration: none;">Ask Astra AI</a>
                                 </div>
                             </div>
                         </div>
@@ -340,14 +364,12 @@ onAuthStateChanged(auth, async (user) => {
                 backSubjectsList.appendChild(item);
             });
 
-            // Remove logic
             document.querySelectorAll(".pf-remove-back").forEach(btn => {
                 btn.addEventListener("click", async (e) => {
                     const idToRemove = e.target.getAttribute("data-id");
                     const updatedBackSubjects = backSubjects.filter(bs => bs.subjectId !== idToRemove);
                     try {
-                        const confirmRemove = confirm("Remove this back subject?");
-                        if (confirmRemove) {
+                        if (confirm("Remove this back subject?")) {
                             await updateDoc(docRef, { "profile.backSubjects": updatedBackSubjects });
                             window.location.reload();
                         }
@@ -359,43 +381,45 @@ onAuthStateChanged(auth, async (user) => {
             });
         }
 
-        // -- Add Back Subject --
-        const pfAddBackBtn = document.getElementById("pfAddBackBtn");
-        
-        pfAddBackBtn.addEventListener("click", () => {
+        document.getElementById("pfAddBackBtn").addEventListener("click", () => {
             window.location.href = "add-back-subject.html";
         });
 
-        // -- Edit Profile Button --
-        document.getElementById("pfEditBtn").addEventListener("click", () => {
-            window.location.href = "study.html?edit=1";
-        });
+        // Open Inline Edit Profile Modal cleanly from any edit trigger
+        const openEditModal = () => {
+            document.getElementById("pfInputName").value = activeProfileRef.studentName || "";
+            document.getElementById("pfInputRoll").value = activeProfileRef.rollNumber || "";
+            document.getElementById("pfInputBranch").value = activeProfileRef.branch || "IMCA";
+            document.getElementById("pfInputSemester").value = String(activeProfileRef.semester || "1");
+            document.getElementById("pfInputCollege").value = activeProfileRef.college || "";
+            document.getElementById("pfInputGoal").value = activeProfileRef.goal || "";
+            document.getElementById("pfEditModalOverlay").classList.remove("hidden");
+        };
+        document.getElementById("pfEditBtn").addEventListener("click", openEditModal);
+        document.getElementById("pfEditPersonalBtn")?.addEventListener("click", openEditModal);
+        document.getElementById("pfEditAcademicBtn")?.addEventListener("click", openEditModal);
 
-        // -- Sign Out Button --
+        // Sign Out
         document.getElementById("pfSignOutBtn").addEventListener("click", async () => {
             localStorage.removeItem("rise_is_logged_in");
             localStorage.removeItem("rise_cached_profile");
             await firebaseSignOut(auth);
-            window.location.href = "study.html";
+            window.location.href = "index.html";
         });
 
-        // -- Semester Complete Button --
+        // Complete Semester
         const pfSemCompleteBtn = document.getElementById("pfSemCompleteBtn");
         if (pfSemCompleteBtn) {
             pfSemCompleteBtn.addEventListener("click", async () => {
-                const confirmMove = confirm("Are you sure you want to complete this semester? This will move you to the next semester and reset your subject progress.");
-                if (confirmMove) {
+                if (confirm("Are you sure you want to complete this semester? This will move you to the next semester and reset your subject progress.")) {
                     try {
                         const currentSem = parseInt(profile.semester) || 1;
                         const newSem = currentSem + 1;
-                        
-                        const docRef = doc(db, "users", user.uid);
                         await updateDoc(docRef, {
                             "profile.semester": newSem.toString(),
-                            progress: {} // Reset progress
+                            progress: {}
                         });
-                        
-                        alert(`Congratulations on completing Semester ${currentSem}! 🎉\nWelcome to Semester ${newSem}!`);
+                        alert(`Congratulations on completing Semester ${currentSem}! Welcome to Semester ${newSem}!`);
                         window.location.reload();
                     } catch (error) {
                         console.error("Error updating semester:", error);
@@ -412,14 +436,164 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 // ============================================================
+//  PROFILE PICTURE & INLINE PERSONAL/ACADEMIC EDIT HANDLERS
+// ============================================================
+const photoFileInput = document.getElementById("pfPhotoFileInput");
+const triggerPhotoUpload = () => photoFileInput?.click();
+document.getElementById("pfChangePhotoBtn")?.addEventListener("click", triggerPhotoUpload);
+document.getElementById("pfQuickCamBtn")?.addEventListener("click", triggerPhotoUpload);
+
+photoFileInput?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !activeUserRef || !activeProfileRef) return;
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Please select an image smaller than 5MB.");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+        const img = new Image();
+        img.onload = async () => {
+            const canvas = document.createElement("canvas");
+            const size = 280;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minDim = Math.min(img.width, img.height);
+            const sx = (img.width - minDim) / 2;
+            const sy = (img.height - minDim) / 2;
+            ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+            const compressed = canvas.toDataURL("image/jpeg", 0.85);
+
+            try {
+                const docRef = doc(db, "users", activeUserRef.uid);
+                await updateDoc(docRef, { "profile.photoURL": compressed });
+                activeProfileRef.photoURL = compressed;
+                try { localStorage.setItem("rise_cached_profile", JSON.stringify(activeProfileRef)); } catch {}
+                applyProfileAvatarUI(compressed, activeProfileRef.studentName || activeUserRef.displayName || "Student");
+            } catch (err) {
+                console.error("Failed to save profile photo:", err);
+                alert("Could not save profile picture.");
+            }
+        };
+        img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+});
+
+document.getElementById("pfResetPhotoBtn")?.addEventListener("click", async () => {
+    if (!activeUserRef || !activeProfileRef) return;
+    try {
+        const docRef = doc(db, "users", activeUserRef.uid);
+        await updateDoc(docRef, { "profile.photoURL": "" });
+        delete activeProfileRef.photoURL;
+        try { localStorage.setItem("rise_cached_profile", JSON.stringify(activeProfileRef)); } catch {}
+        applyProfileAvatarUI(activeUserRef.photoURL || "", activeProfileRef.studentName || activeUserRef.displayName || "Student");
+    } catch (err) {
+        console.error("Could not reset photo:", err);
+    }
+});
+
+// Inline Edit Modal Close & Submit
+const closeEditModal = () => document.getElementById("pfEditModalOverlay")?.classList.add("hidden");
+document.getElementById("pfCloseEditModal")?.addEventListener("click", closeEditModal);
+document.getElementById("pfCancelEditBtn")?.addEventListener("click", closeEditModal);
+document.getElementById("pfEditModalBackdrop")?.addEventListener("click", closeEditModal);
+
+document.getElementById("pfInlineEditForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!activeUserRef || !activeProfileRef) return;
+    const btn = document.getElementById("pfSaveEditBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+
+    const oldSem = String(activeProfileRef.semester || "1");
+    const newSem = document.getElementById("pfInputSemester").value;
+    const updatedProfile = {
+        ...activeProfileRef,
+        studentName: document.getElementById("pfInputName").value.trim(),
+        rollNumber: document.getElementById("pfInputRoll").value.trim(),
+        branch: document.getElementById("pfInputBranch").value,
+        semester: newSem,
+        college: document.getElementById("pfInputCollege").value.trim(),
+        goal: document.getElementById("pfInputGoal").value.trim() || "Study hard & excel!"
+    };
+
+    try {
+        const docRef = doc(db, "users", activeUserRef.uid);
+        const payload = { profile: updatedProfile };
+        if (oldSem !== newSem) payload.progress = {};
+        await setDoc(docRef, payload, { merge: true });
+        activeProfileRef = updatedProfile;
+        localStorage.setItem("studentSemester", newSem);
+        localStorage.setItem("studentBranch", updatedProfile.branch);
+        try { localStorage.setItem("rise_cached_profile", JSON.stringify(updatedProfile)); } catch {}
+
+        populateOrganizedFields(activeUserRef, updatedProfile);
+        closeEditModal();
+        if (oldSem !== newSem) window.location.reload();
+    } catch (err) {
+        console.error("Failed updating profile:", err);
+        alert("Could not save changes. Please try again.");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Profile Changes";
+    }
+});
+
+// ============================================================
+//  EXISTING ACCOUNT SETTINGS (Synced via rise-data preferences)
+// ============================================================
+function populateSettingsForm(prefs) {
+    if (!prefs) return;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+
+    setVal("pfPrefStudyTarget", prefs.dailyStudyTargetMins ?? 120);
+    setVal("pfPrefStudyStart", prefs.preferredStudyStart || "18:00");
+    setVal("pfPrefStudyEnd", prefs.preferredStudyEnd || "22:00");
+
+    const nc = prefs.notificationsConfig || {};
+    setChk("pfNotifAssignments", nc.assignments !== false);
+    setChk("pfNotifExams", nc.exams !== false);
+    setChk("pfNotifHydration", nc.hydration);
+    setChk("pfNotifBedtime", nc.bedtime);
+}
+
+document.getElementById("pfSettingsForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById("pfSettingsMsg");
+    const updated = {
+        ...(activePrefs || {}),
+        dailyStudyTargetMins: Number(document.getElementById("pfPrefStudyTarget").value || 120),
+        preferredStudyStart: document.getElementById("pfPrefStudyStart").value || "18:00",
+        preferredStudyEnd: document.getElementById("pfPrefStudyEnd").value || "22:00",
+        notificationsConfig: {
+            ...((activePrefs && activePrefs.notificationsConfig) || {}),
+            assignments: document.getElementById("pfNotifAssignments").checked,
+            exams: document.getElementById("pfNotifExams").checked,
+            hydration: document.getElementById("pfNotifHydration").checked,
+            bedtime: document.getElementById("pfNotifBedtime").checked
+        }
+    };
+    await saveBucket("preferences", updated);
+    activePrefs = updated;
+    if (msgEl) {
+        msgEl.textContent = "Account settings saved";
+        setTimeout(() => { msgEl.textContent = ""; }, 2500);
+    }
+});
+
+// ============================================================
 //  CONTRIBUTION STARS RENDERER
 // ============================================================
 const CONTRIB_TIERS = [
-    { name: "First Spark",    icon: "🌟", min: 1,   color: "#FBBF24" },
-    { name: "Bronze Star",    icon: "🥉", min: 10,  color: "#CD7F32" },
-    { name: "Silver Scholar", icon: "🥈", min: 30,  color: "#C0C0C0" },
-    { name: "Gold Guardian",  icon: "🥇", min: 60,  color: "#FFD700" },
-    { name: "Legend",         icon: "👑", min: 100, color: "#A855F7" },
+    { name: "First Spark",    icon: "✦", min: 1,   color: "#F5C542" },
+    { name: "Bronze Star",    icon: "★", min: 10,  color: "#F28B78" },
+    { name: "Silver Scholar", icon: "★", min: 30,  color: "#E2E8F0" },
+    { name: "Gold Guardian",  icon: "★", min: 60,  color: "#F5C542" },
+    { name: "Legend",         icon: "♛", min: 100, color: "#A855F7" },
 ];
 
 function renderContribStars(pts, uploads) {
@@ -427,11 +601,9 @@ function renderContribStars(pts, uploads) {
     if (!section) return;
     section.style.display = "block";
 
-    // Points & uploads
-    document.getElementById("pfContribPts").textContent    = `${pts} pts`;
-    document.getElementById("pfTotalUploads").textContent  = uploads;
+    document.getElementById("pfContribPts").textContent   = `${pts} pts`;
+    document.getElementById("pfTotalUploads").textContent = uploads;
 
-    // Light up stars
     const stars = document.querySelectorAll("#pfStarsRow .pf-star");
     let lit = 0;
     CONTRIB_TIERS.forEach((t, i) => { if (pts >= t.min) lit = i + 1; });
@@ -445,9 +617,9 @@ function renderContribStars(pts, uploads) {
         }
     });
 
-    // Current tier badge
     let currentTier = null;
     CONTRIB_TIERS.forEach(t => { if (pts >= t.min) currentTier = t; });
+
     const tierEl = document.getElementById("pfCurrentTier");
     if (currentTier) {
         tierEl.textContent = `${currentTier.icon} ${currentTier.name}`;
@@ -455,11 +627,10 @@ function renderContribStars(pts, uploads) {
         tierEl.style.borderColor = currentTier.color + "44";
         tierEl.style.background  = currentTier.color + "1A";
     } else {
-        tierEl.textContent = "🎯 Not Yet Contributed";
-        tierEl.style.color = "#9896B8";
+        tierEl.textContent = "Not Yet Contributed";
+        tierEl.style.color = "#F3F1FF";
     }
 
-    // Tier list
     document.getElementById("pfTierList").innerHTML = CONTRIB_TIERS.map(t => {
         const achieved = pts >= t.min;
         return `
@@ -467,33 +638,31 @@ function renderContribStars(pts, uploads) {
                     background:${achieved ? t.color + '14' : 'rgba(255,255,255,0.03)'};
                     border:1px solid ${achieved ? t.color + '33' : 'transparent'};
                     transition:all 0.2s;">
-            <span style="font-size:22px;">${t.icon}</span>
-            <span style="font-size:14px;font-weight:700;color:${achieved ? '#F1F0FF' : '#6B6A8A'};flex:1;">${t.name}</span>
-            <span style="font-size:12px;font-weight:700;color:${achieved ? t.color : '#4D4D6B'};">
-                ${achieved ? '✓ Achieved' : t.min + '+ pts'}
+            <span style="font-size:18px;">${t.icon}</span>
+            <span style="font-size:14px;font-weight:700;color:${achieved ? '#F1F0FF' : '#94A3B8'};flex:1;">${t.name}</span>
+            <span style="font-size:12px;font-weight:700;color:${achieved ? t.color : '#94A3B8'};">
+                ${achieved ? 'Achieved' : t.min + '+ pts'}
             </span>
         </div>`;
     }).join("");
 
-    // Next milestone progress bar
     const nextTier = CONTRIB_TIERS.find(t => pts < t.min);
-    const milestoneEl  = document.getElementById("pfNextMilestone");
-    const milestoneBar = document.getElementById("pfMilestoneBar");
+    const milestoneEl   = document.getElementById("pfNextMilestone");
+    const milestoneBar  = document.getElementById("pfMilestoneBar");
     const milestoneText = document.getElementById("pfNextMilestoneText");
 
     if (nextTier) {
         const prevMin = CONTRIB_TIERS[CONTRIB_TIERS.indexOf(nextTier) - 1]?.min || 0;
         const pct = Math.min(100, Math.round((pts - prevMin) / (nextTier.min - prevMin) * 100));
         milestoneEl.style.display = "block";
-        milestoneText.textContent = `${nextTier.icon} ${nextTier.name} — ${nextTier.min - pts} more points needed (upload ${Math.ceil((nextTier.min - pts) / 10)} more paper${Math.ceil((nextTier.min - pts) / 10) > 1 ? 's' : ''})`;
+        milestoneText.textContent = `${nextTier.icon} ${nextTier.name} — ${nextTier.min - pts} more points needed`;
         setTimeout(() => { milestoneBar.style.width = pct + "%"; }, 100);
     } else {
         milestoneEl.style.display = "none";
     }
 }
 
-
-// --- RENDER EARNED BADGES (STRICT DEDUP + INTERACTIVE VIEW & CLAIM ANIMATION) ---
+// --- RENDER EARNED BADGES ---
 async function renderEarnedBadges(user, userData) {
     const grid = document.getElementById("pfBadgesGrid");
     const countEl = document.getElementById("pfBadgesCount");
@@ -613,13 +782,10 @@ async function renderEarnedBadges(user, userData) {
 
     localStorage.setItem("myEarnedBadges", JSON.stringify(allBadges));
 
-    // Sync & auto-heal duplicates in Firestore cleanly
     if (user && (allBadges.length !== firestoreBadges.length)) {
         try {
             await setDoc(doc(db, "users", user.uid), { badges: allBadges }, { merge: true });
-        } catch (e) {
-            console.warn("Could not sync deduplicated badges to Firestore", e);
-        }
+        } catch (e) {}
     }
 
     if (countEl) countEl.textContent = `${allBadges.length} Badge${allBadges.length === 1 ? "" : "s"}`;
@@ -644,11 +810,15 @@ async function renderEarnedBadges(user, userData) {
 
     if (allBadges.length === 0) {
         grid.innerHTML = `
-            <div class="pf-badges-empty">
-                <div style="font-size:2rem; margin-bottom:8px;">🎖️</div>
-                <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">No badges earned yet</div>
-                <div style="font-size:0.85rem;">Complete quizzes and community events to unlock and claim your badges!</div>
-                <a href="events.html" style="display:inline-block; margin-top:12px; background:var(--primary); color:var(--accent); padding:8px 18px; border-radius:20px; font-weight:700; text-decoration:none; font-size:0.82rem;">Play Events & Unlock Badges ↗</a>
+            <div class="pf-badges-empty" style="grid-column:1/-1;text-align:center;padding:30px;color:#594333;">
+                <svg width="58" height="54" viewBox="0 0 64 58" fill="none" style="margin-bottom:8px;">
+                    <circle cx="32" cy="24" r="16" fill="#F3F1FF" stroke="#5546D8" stroke-width="2"/>
+                    <path d="M24 38L20 52L32 46L44 52L40 38" stroke="#F28B78" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="32" cy="24" r="6" fill="#F5C542"/>
+                </svg>
+                <div style="font-weight:800; color:#191715; margin-bottom:4px;">No badges earned yet</div>
+                <div style="font-size:0.85rem;">Complete quizzes and community events to unlock and claim your medals.</div>
+                <a href="events.html" style="display:inline-block; margin-top:12px; background:#5546D8; color:#FFFFFF; padding:8px 18px; border-radius:20px; font-weight:800; text-decoration:none; font-size:0.82rem;">Explore Events →</a>
             </div>
         `;
         return;
@@ -657,7 +827,7 @@ async function renderEarnedBadges(user, userData) {
     grid.innerHTML = allBadges.map((b, idx) => {
         const dateStr = b.earnedAt ? new Date(b.earnedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Recently";
         const tier = b.medalTier || (b.rank === 1 ? "gold" : b.rank === 2 ? "silver" : b.rank === 3 ? "bronze" : "default");
-        const tierRibbon = tier === "gold" ? "🥇 1st Place Gold" : tier === "silver" ? "🥈 2nd Place Silver" : tier === "bronze" ? "🥉 3rd Place Bronze" : "";
+        const tierRibbon = tier === "gold" ? "1st Place Gold" : tier === "silver" ? "2nd Place Silver" : tier === "bronze" ? "3rd Place Bronze" : "";
         return `
             <div class="pf-badge-card tier-${tier}">
                 ${tierRibbon ? `<span class="pf-medal-ribbon ribbon-${tier}">${tierRibbon}</span>` : ""}
@@ -666,19 +836,19 @@ async function renderEarnedBadges(user, userData) {
                 </div>
                 <div class="pf-badge-name">${b.name || "Achievement Badge"}</div>
                 <div class="pf-badge-quiz">${b.quizName ? `Event: ${b.quizName}` : (b.score !== undefined ? `Score: ${b.score}` : "")}</div>
-                <div class="pf-badge-status-pill">✓ ${b.upgraded ? "Upgraded" : "Unlocked"} · ${dateStr}</div>
+                <div class="pf-badge-status-pill">${b.upgraded ? "Upgraded" : "Unlocked"} · ${dateStr}</div>
                 <button type="button" class="pf-badge-unified-btn ${b.upgraded ? "is-upgraded" : ""}" onclick="openProfileBadgeModal(${idx}, true)">
-                    <span>${b.upgraded ? "✓ Claimed & Upgraded! (Replay ✨)" : "🎁 Claim & View Medal ✨"}</span>
+                    <span>${b.upgraded ? "Claimed & Upgraded (Replay)" : "Claim & View Medal"}</span>
                 </button>
                 <div class="pf-badge-card-actions">
-                    <button type="button" class="pf-badge-change-img-btn" onclick="promptUpdateProfileBadge('${b.id || b.quizId}')" title="Change/Upload real badge image">📷 Change Real Badge</button>
+                    <button type="button" class="pf-badge-change-img-btn" onclick="promptUpdateProfileBadge('${b.id || b.quizId}')">Change Real Badge</button>
                 </div>
             </div>
         `;
     }).join("");
 }
 
-// --- INTERACTIVE 3D VIEW MEDAL & CLAIM ANIMATION MODAL ON PROFILE ---
+// --- INTERACTIVE 3D VIEW MEDAL & CLAIM ANIMATION MODAL ---
 (function initProfileBadgeModal() {
     const overlay = document.getElementById("pfBadgeViewModalOverlay");
     const backdrop = document.getElementById("pfBadgeModalBackdrop");
@@ -696,41 +866,6 @@ async function renderEarnedBadges(user, userData) {
     let activeIdx = 0;
     let isFlipped = false;
 
-    const playChime = (kind) => {
-        try {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            const ctx = new AudioCtx();
-            const notes = kind === "upgrade" ? [523.25, 659.25, 783.99, 1046.5] : kind === "flip" ? [587.33, 880] : [440, 554.37, 659.25];
-            notes.forEach((f, i) => {
-                const o = ctx.createOscillator(), g = ctx.createGain();
-                o.type = "triangle"; o.frequency.value = f;
-                g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.08);
-                g.gain.exponentialRampToValueAtTime(0.09, ctx.currentTime + i * 0.08 + 0.02);
-                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.35);
-                o.connect(g); g.connect(ctx.destination);
-                o.start(ctx.currentTime + i * 0.08); o.stop(ctx.currentTime + i * 0.08 + 0.38);
-            });
-        } catch (e) {}
-    };
-
-    const fireConfetti = (tier) => {
-        const palettes = {
-            gold: ["#F5C842", "#FDE68A", "#C4F135", "#FFFFFF", "#D97706"],
-            silver: ["#E2E8F0", "#94A3B8", "#C4F135", "#FFFFFF", "#38BDF8"],
-            bronze: ["#CD7F32", "#FDBA74", "#C4F135", "#FFFFFF", "#EA580C"]
-        };
-        const colors = palettes[tier] || palettes.gold;
-        for (let i = 0; i < 42; i++) {
-            const conf = document.createElement("div");
-            const size = 6 + Math.random() * 6;
-            conf.style.cssText = `position:fixed; z-index:99999; width:${size}px; height:${size}px; border-radius:${i % 2 === 0 ? "50%" : "2px"}; background:${colors[i % colors.length]}; left:${20 + Math.random() * 60}vw; top:28vh; transition:all ${0.9 + Math.random() * 0.6}s cubic-bezier(0.16,1,0.3,1); opacity:1; pointer-events:none;`;
-            document.body.appendChild(conf);
-            setTimeout(() => { conf.style.transform = `translateY(${Math.random() * 55 + 20}vh) translateX(${(Math.random() - 0.5) * 320}px) rotate(${Math.random() * 540}deg)`; conf.style.opacity = "0"; }, 20);
-            setTimeout(() => conf.remove(), 1600);
-        }
-    };
-
     const toggleFlip = () => {
         isFlipped = !isFlipped;
         tiltCard.classList.remove("tilting");
@@ -738,24 +873,19 @@ async function renderEarnedBadges(user, userData) {
         tiltCard.classList.toggle("flipped", isFlipped);
         if (flipBtn) {
             flipBtn.classList.toggle("active", isFlipped);
-            flipBtn.innerHTML = isFlipped ? "🏅 Show Front" : "🔄 Flip Back";
+            flipBtn.textContent = isFlipped ? "Show Front" : "Flip Back";
         }
-        playChime("flip");
     };
 
     const runClaimUpgradeAnimation = async () => {
         const badges = window._pfEarnedBadges || [];
         const b = badges[activeIdx];
         if (!b) return;
-        const tier = b.medalTier || (b.rank === 1 ? "gold" : b.rank === 2 ? "silver" : b.rank === 3 ? "bronze" : "gold");
         if (isFlipped) toggleFlip();
         stageEl.classList.remove("upgrading");
         void stageEl.offsetWidth;
         stageEl.classList.add("upgrading");
-        playChime("upgrade");
-        fireConfetti(tier);
 
-        // Mark upgraded in-place (ZERO duplicate badge created)
         if (!b.upgraded) {
             b.upgraded = true;
             localStorage.setItem("myEarnedBadges", JSON.stringify(badges));
@@ -765,11 +895,11 @@ async function renderEarnedBadges(user, userData) {
             }
             const statusPills = document.querySelectorAll(".pf-badge-status-pill");
             const dateStr = b.earnedAt ? new Date(b.earnedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Recently";
-            if (statusPills[activeIdx]) statusPills[activeIdx].textContent = `✓ Upgraded · ${dateStr}`;
+            if (statusPills[activeIdx]) statusPills[activeIdx].textContent = `Upgraded · ${dateStr}`;
             const unifiedBtns = document.querySelectorAll(".pf-badge-unified-btn");
             if (unifiedBtns[activeIdx]) {
                 unifiedBtns[activeIdx].classList.add("is-upgraded");
-                unifiedBtns[activeIdx].innerHTML = "<span>✓ Claimed &amp; Upgraded! (Replay ✨)</span>";
+                unifiedBtns[activeIdx].innerHTML = "<span>Claimed &amp; Upgraded (Replay)</span>";
             }
         }
 
@@ -779,7 +909,7 @@ async function renderEarnedBadges(user, userData) {
             if (afterPop) afterPop.classList.remove("hidden");
             if (claimBtn) {
                 claimBtn.classList.add("claimed");
-                claimBtn.innerHTML = "<span>✓ Claimed &amp; Upgraded! (Replay ✨)</span>";
+                claimBtn.innerHTML = "<span>Claimed &amp; Upgraded (Replay)</span>";
             }
             document.getElementById("pfViewCongratsTitle").textContent = "Medal Claimed & Upgraded!";
         }, 720);
@@ -797,11 +927,8 @@ async function renderEarnedBadges(user, userData) {
     stageEl.onclick = toggleFlip;
     if (flipBtn) flipBtn.onclick = toggleFlip;
     if (spinBtn) spinBtn.onclick = () => {
-        const b = (window._pfEarnedBadges || [])[activeIdx];
-        const tier = b?.medalTier || "gold";
         if (isFlipped) toggleFlip();
         stageEl.classList.remove("upgrading"); void stageEl.offsetWidth; stageEl.classList.add("upgrading");
-        playChime("unlock"); fireConfetti(tier);
         setTimeout(() => stageEl.classList.remove("upgrading"), 850);
     };
     if (claimBtn) claimBtn.onclick = runClaimUpgradeAnimation;
@@ -811,19 +938,19 @@ async function renderEarnedBadges(user, userData) {
         const holder = window._pfStudentDisplayName || "Student";
         const canvas = document.createElement("canvas"); canvas.width = 1200; canvas.height = 850;
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#FAF7F2"; ctx.fillRect(0,0,1200,850);
-        ctx.strokeStyle = "#064E3B"; ctx.lineWidth = 14; ctx.strokeRect(28,28,1144,794);
-        ctx.strokeStyle = "#C4F135"; ctx.lineWidth = 4; ctx.strokeRect(48,48,1104,754);
-        ctx.textAlign = "center"; ctx.fillStyle = "#064E3B"; ctx.font = "bold 20px Inter, sans-serif";
-        ctx.fillText("✦  RISE CAMPUS PLATFORM  ✦", 600, 130);
+        ctx.fillStyle = "#FFF8EC"; ctx.fillRect(0,0,1200,850);
+        ctx.strokeStyle = "#5546D8"; ctx.lineWidth = 14; ctx.strokeRect(28,28,1144,794);
+        ctx.strokeStyle = "#F5C542"; ctx.lineWidth = 4; ctx.strokeRect(48,48,1104,754);
+        ctx.textAlign = "center"; ctx.fillStyle = "#191715"; ctx.font = "bold 20px Inter, sans-serif";
+        ctx.fillText("RISE CAMPUS PLATFORM", 600, 130);
         ctx.font = "bold 54px Georgia, serif"; ctx.fillText("Certificate of Achievement", 600, 210);
-        ctx.fillStyle = "#6B7280"; ctx.font = "24px Inter, sans-serif"; ctx.fillText("AWARDED TO", 600, 295);
-        ctx.fillStyle = "#064E3B"; ctx.font = "italic bold 62px Georgia, serif";
+        ctx.fillStyle = "#594333"; ctx.font = "24px Inter, sans-serif"; ctx.fillText("AWARDED TO", 600, 295);
+        ctx.fillStyle = "#5546D8"; ctx.font = "italic bold 62px Georgia, serif";
         ctx.fillText(holder.replace(/\b\w/g, c => c.toUpperCase()), 600, 385);
-        ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(350,415); ctx.lineTo(850,415); ctx.stroke();
-        ctx.fillStyle = "#047857"; ctx.font = "bold 34px Inter, sans-serif"; ctx.fillText(b.name || "Medal", 600, 505);
-        ctx.fillStyle = "#1F2937"; ctx.font = "23px Inter, sans-serif";
-        ctx.fillText(`Event: ${b.quizName || "RISE Challenge"}${b.rank ? `  ·  Rank #${b.rank}` : ""}`, 600, 565);
+        ctx.strokeStyle = "#F5C542"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(350,415); ctx.lineTo(850,415); ctx.stroke();
+        ctx.fillStyle = "#191715"; ctx.font = "bold 34px Inter, sans-serif"; ctx.fillText(b.name || "Medal", 600, 505);
+        ctx.fillStyle = "#594333"; ctx.font = "23px Inter, sans-serif";
+        ctx.fillText(`Event: ${b.quizName || "RISE Challenge"}${b.rank ? ` · Rank #${b.rank}` : ""}`, 600, 565);
         const a = document.createElement("a"); a.download = `${(b.name || "Medal").replace(/[^a-z0-9]+/gi, "_")}_Certificate.png`; a.href = canvas.toDataURL("image/png"); a.click();
     };
 
@@ -838,14 +965,14 @@ async function renderEarnedBadges(user, userData) {
         isFlipped = false;
         tiltCard.classList.remove("flipped", "tilting");
         tiltCard.style.transform = "";
-        if (flipBtn) { flipBtn.classList.remove("active"); flipBtn.innerHTML = "🔄 Flip Back"; }
+        if (flipBtn) { flipBtn.classList.remove("active"); flipBtn.textContent = "Flip Back"; }
 
         const tier = b.medalTier || (b.rank === 1 ? "gold" : b.rank === 2 ? "silver" : b.rank === 3 ? "bronze" : "default");
         if (modalCard) {
             modalCard.classList.remove("tier-gold", "tier-silver", "tier-bronze", "tier-default");
             modalCard.classList.add(`tier-${tier}`);
         }
-        const tierText = tier === "gold" ? "🥇 1ST PLACE · GOLD MEDAL" : tier === "silver" ? "🥈 2ND PLACE · SILVER MEDAL" : tier === "bronze" ? "🥉 3RD PLACE · BRONZE MEDAL" : "🎖️ ACHIEVEMENT BADGE";
+        const tierText = tier === "gold" ? "1ST PLACE · GOLD MEDAL" : tier === "silver" ? "2ND PLACE · SILVER MEDAL" : tier === "bronze" ? "3RD PLACE · BRONZE MEDAL" : "ACHIEVEMENT BADGE";
         document.getElementById("pfViewTierBanner").textContent = tierText;
         document.getElementById("pfModalBadgeImg").src = b.image || "badge1.jpg";
         document.getElementById("pfModalBadgeName").textContent = b.name || "Achievement Badge";
@@ -861,15 +988,11 @@ async function renderEarnedBadges(user, userData) {
         document.getElementById("pfViewCongratsTitle").textContent = upgraded ? "Medal Claimed & Upgraded!" : "Inspect Your Medal";
         if (claimBtn) {
             claimBtn.classList.toggle("claimed", upgraded);
-            claimBtn.innerHTML = upgraded ? "<span>✓ Claimed &amp; Upgraded! (Replay ✨)</span>" : "<span>Claim &amp; Upgrade Badge ✦</span>";
+            claimBtn.innerHTML = upgraded ? "<span>Claimed &amp; Upgraded (Replay)</span>" : "<span>Claim &amp; Upgrade Badge</span>";
         }
 
         overlay.classList.remove("hidden");
-        if (autoTriggerAnim) {
-            setTimeout(runClaimUpgradeAnimation, 150);
-        } else {
-            playChime("unlock");
-        }
+        if (autoTriggerAnim) setTimeout(runClaimUpgradeAnimation, 150);
     };
 })();
 
@@ -893,21 +1016,19 @@ window.promptUpdateProfileBadge = (quizIdOrBadgeId) => {
                 ctx.drawImage(img, 0, 0, size, size);
                 const compressed = canvas.toDataURL('image/png', 0.9);
 
-                // Update localStorage
                 let badges = [];
                 try { badges = JSON.parse(localStorage.getItem('myEarnedBadges') || '[]'); } catch(err) {}
                 badges = badges.map(b => (b.id === quizIdOrBadgeId || b.quizId === quizIdOrBadgeId) ? { ...b, image: compressed } : b);
                 localStorage.setItem('myEarnedBadges', JSON.stringify(badges));
 
-                // Update Firestore
                 if (auth.currentUser) {
                     try {
                         const uRef = doc(db, 'users', auth.currentUser.uid);
                         await updateDoc(uRef, { badges: badges });
-                    } catch(errDb) { console.warn(errDb); }
+                    } catch(errDb) {}
                 }
 
-                alert("✓ Badge image updated successfully!");
+                alert("Badge image updated successfully!");
                 window.location.reload();
             };
             img.src = evt.target.result;
@@ -916,14 +1037,6 @@ window.promptUpdateProfileBadge = (quizIdOrBadgeId) => {
     };
     input.click();
 };
-
-// Quick section nav active state
-document.querySelectorAll(".pf-snav-pill").forEach(pill => {
-    pill.addEventListener("click", () => {
-        document.querySelectorAll(".pf-snav-pill").forEach(p => p.classList.remove("active"));
-        pill.classList.add("active");
-    });
-});
 
 // Interactive Workspace Filter Tabs
 document.querySelectorAll(".pf-wtab").forEach(tab => {

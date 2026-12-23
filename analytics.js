@@ -138,7 +138,7 @@ function renderView() {
           datasets: [{
             label: 'Completed %',
             data: state.sylStats.subjectStats.map((s) => s.pct),
-            backgroundColor: '#344C3B',
+            backgroundColor: '#5546D8',
             borderRadius: 6
           }]
         },
@@ -179,8 +179,8 @@ function renderView() {
           datasets: [{
             label: 'Focus Mins',
             data: focusSeries,
-            borderColor: '#344C3B',
-            backgroundColor: 'rgba(120, 151, 123, 0.2)',
+            borderColor: '#5546D8',
+            backgroundColor: 'rgba(85, 70, 216, 0.14)',
             fill: true,
             tension: 0.3
           }]
@@ -225,7 +225,7 @@ function renderView() {
           datasets: [{
             label: 'Water (ml)',
             data: waterSeries,
-            backgroundColor: '#78977B',
+            backgroundColor: '#F5C542',
             borderRadius: 6
           }]
         },
@@ -251,8 +251,8 @@ function renderView() {
           datasets: [{
             label: 'Hours',
             data: sleepSeries,
-            borderColor: '#344C3B',
-            backgroundColor: 'rgba(228, 237, 247, 0.5)',
+            borderColor: '#F28B78',
+            backgroundColor: 'rgba(255, 225, 217, 0.5)',
             spanGaps: true,
             tension: 0.25
           }]
@@ -294,12 +294,17 @@ function setupEvents() {
     });
   });
 
-  if (window.location.hash === '#wellness') {
-    activeTab = 'wellness';
-    document.querySelectorAll('.ana-tab').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === 'wellness'));
-  } else if (window.location.hash === '#settings' || window.location.hash === '#preferences') {
-    setTimeout(() => document.getElementById('preferences')?.scrollIntoView({ behavior: 'smooth' }), 150);
-  }
+  const applyHash = () => {
+    if (window.location.hash === '#wellness') {
+      activeTab = 'wellness';
+      document.querySelectorAll('.ana-tab').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === 'wellness'));
+      renderView();
+    } else if (window.location.hash === '#settings' || window.location.hash === '#preferences') {
+      setTimeout(() => document.getElementById('preferences')?.scrollIntoView({ behavior: 'smooth' }), 150);
+    }
+  };
+  applyHash();
+  window.addEventListener('hashchange', applyHash);
 
   document.querySelectorAll('.ana-range-btn').forEach((btn) => {
     btn.addEventListener('click', () => {

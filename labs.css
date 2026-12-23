@@ -1467,6 +1467,8 @@ body.labs-dark .lab-countdown-pill.cd-ok { color: #ffe58a; }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+  align-items: stretch !important;
+  padding-top: 0 !important;
 }
 
 .podium-prize-grid.is-compact-row .podium-prize-card {
@@ -1474,9 +1476,10 @@ body.labs-dark .lab-countdown-pill.cd-ok { color: #ffe58a; }
   flex-direction: row;
   align-items: center;
   gap: 8px;
-  padding: 10px;
+  padding: 10px !important;
   border-radius: 14px;
   text-align: left;
+  order: initial !important;
 }
 
 .podium-prize-grid.is-compact-row .pp-img {
@@ -1598,8 +1601,26 @@ body.labs-dark .lab-countdown-pill.cd-ok { color: #ffe58a; }
   margin-top: 3px;
 }
 
-.lab-code-textarea,
+#wizWebHtmlHost textarea,
+#wizWebCssHost textarea,
+#wizWebJsHost textarea,
+#wizCodeHost textarea,
 .lab-ws-code-editor {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+  font-size: 0.83rem !important;
+  line-height: 1.55 !important;
+  min-height: 220px;
+  padding: 12px 14px;
+  background: #041f1b !important;
+  color: #e2fbe8 !important;
+  border: 1px solid #062d27;
+  border-radius: 0 0 14px 14px;
+  resize: vertical;
+}
+
+.lab-code-textarea {
   width: 100%;
   box-sizing: border-box;
   font-family: 'JetBrains Mono', ui-monospace, monospace !important;
@@ -2109,7 +2130,7 @@ body.labs-dark .lab-compiler-notice {
 .lab-approve-btn { padding: 7px 14px; border-radius: var(--radius-pill); border: none; background: #065f46; color: #c4f135; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
 .lab-reject-btn { padding: 7px 13px; border-radius: var(--radius-pill); border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 
-/* Toast Notification */
+/* Toast Notification (never intercepts clicks on modal submit/publish buttons!) */
 .lab-toast {
   position: fixed;
   right: 22px;
@@ -2124,6 +2145,88 @@ body.labs-dark .lab-compiler-notice {
   font-weight: 700;
   box-shadow: 0 14px 30px rgba(6, 45, 39, 0.28);
   max-width: 400px;
+  pointer-events: none;
+}
+
+/* Keep Labs toolbars/sections aligned with 1400px container on wide monitors */
+.labs-main > .labs-filter-strip,
+.labs-main > .labs-sections-host,
+.labs-main > .labs-skeleton-grid {
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Prevent events.css light colors from overriding Labs modals & dark mode */
+:is(#labModalOverlay, #labWorkspaceOverlay, #labGradingOverlay, #labRequestModalOverlay) :is(.event-type-card, .sem-toggle-btn, .sc-chip, .badge-mode-toggle, .badge-upload-box, .sb-row, .result-badge-reward-card) {
+  background: var(--background);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+:is(#labModalOverlay, #labWorkspaceOverlay, #labGradingOverlay, #labRequestModalOverlay) :is(.event-type-card.active, .sem-toggle-btn.active, .bm-btn.active) {
+  background: #062d27;
+  color: #c6f36b;
+  border-color: #062d27;
+}
+
+:is(#labModalOverlay, #labWorkspaceOverlay, #labGradingOverlay, #labRequestModalOverlay) .event-type-card.active strong {
+  color: #ffc928;
+}
+
+:is(#labModalOverlay, #labWorkspaceOverlay, #labGradingOverlay, #labRequestModalOverlay) .sc-chip.active {
+  background: #062d27;
+  color: #ffc928;
+  border-color: #062d27;
+}
+
+:is(#labModalOverlay, #labWorkspaceOverlay, #labGradingOverlay, #labRequestModalOverlay) .sb-row-you {
+  background: var(--accent-soft);
+  border: 1px solid #059669;
+}
+
+body.labs-dark .event-form input[type="text"],
+body.labs-dark .event-form input[type="number"],
+body.labs-dark .event-form input[type="date"],
+body.labs-dark .event-form input[type="url"],
+body.labs-dark .event-form input[type="email"],
+body.labs-dark .event-form textarea:not(.lab-ws-code-editor):not(#inputLabStarterCode):not(#inputWebStarterHtml):not(#inputWebStarterCss):not(#inputWebStarterJs),
+body.labs-dark .event-form select {
+  background: var(--background);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+body.labs-dark .event-form input:focus,
+body.labs-dark .event-form textarea:focus,
+body.labs-dark .event-form select:focus {
+  background: var(--background);
+  color: var(--text-primary);
+  border-color: #c6f36b;
+}
+
+body.labs-dark .bm-btn {
+  color: var(--text-secondary);
+}
+
+body.labs-dark .btn-secondary {
+  background: var(--background);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+body.labs-dark .pp-rank,
+body.labs-dark .pp-label {
+  color: #191715;
+}
+
+@media (max-width: 960px) {
+  .lab-toast {
+    bottom: 84px;
+    right: 14px;
+    left: 14px;
+    max-width: none;
+  }
 }
 
 @media (max-width: 1020px) {

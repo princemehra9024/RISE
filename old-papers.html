@@ -10,186 +10,255 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="academics-shared.css">
     <link rel="stylesheet" href="old-papers.css">
     <link rel="stylesheet" href="footer.css">
 </head>
 <body>
-<div class="op-page">
+<div id="dashboard" class="dash-wrap">
+    <div class="rise-sidebar-backdrop" id="riseSidebarBackdrop"></div>
 
-    <!-- Ambient background glows -->
-    <div class="op-ambient-blob op-blob-1"></div>
-    <div class="op-ambient-blob op-blob-2"></div>
-    <div class="op-ambient-blob op-blob-3"></div>
-
-    <!-- TOP BAR -->
-    <header class="op-topbar">
-        <div class="op-topbar-left">
-            <a href="study.html" class="op-back-link" id="topBackLink">
-                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                </svg>
-                <span>Dashboard</span>
+    <!-- Unified Sidebar (populated dynamically by rise-ui.js) -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <a href="index.html" class="sb-brand-link">
+                <span class="sb-logo-mark"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                <div class="sb-brand-text">
+                    <div class="sb-brand-row"><span class="sb-rise">RISE</span></div>
+                    <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
+                </div>
             </a>
-            <div class="op-topbar-title-wrap">
-                <a href="index.html" class="rise-brand-lockup">
-                    <span class="rise-brand-badge">
-                        <img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img">
-                    </span>
-                    <div class="rise-brand-copy rise-brand-copy--hide-sm">
-                        <span class="rise-brand-word">RISE</span>
-                        <span class="rise-brand-tag">LEARN. CONNECT. GROW.</span>
-                    </div>
+            <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" aria-label="Toggle sidebar"></button>
+        </div>
+        <nav class="sidebar-nav"></nav>
+        <div class="sb-user-footer">
+            <a href="profile.html" class="sb-user-link">
+                <div class="sb-user-avatar" id="sbUserAvatar">RS</div>
+                <div class="sb-user-meta">
+                    <div class="sb-user-name" id="sbUserName">RISE Scholar</div>
+                    <div class="sb-user-role" id="sbUserRole">Campus Student</div>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <nav class="mobile-bottom-nav"></nav>
+
+    <main class="dash-main acad-scope-main">
+        <div class="rise-topbar">
+            <div class="rise-topbar-left">
+                <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu"></button>
+                <a href="index.html" class="rise-topbar-mobile-logo" aria-label="RISE Home">
+                    <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
                 </a>
-                <span style="opacity:0.45;">/</span>
-                <h1>Old Question Papers</h1>
+                <nav class="rise-breadcrumb" aria-label="Breadcrumb">
+                    <a href="index.html" class="rise-breadcrumb-brand">RISE</a>
+                    <span class="rise-breadcrumb-sep">/</span>
+                    <a href="study.html" class="rise-breadcrumb-brand">Academics</a>
+                    <span class="rise-breadcrumb-sep">/</span>
+                    <span class="rise-breadcrumb-current">Old Papers</span>
+                </nav>
             </div>
-        </div>
-        <div class="op-topbar-right">
-            <a href="upload-paper.html" class="op-upload-nav-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="17 8 12 3 7 8"/>
-                    <line x1="12" y1="3" x2="12" y2="15"/>
-                </svg>
-                <span>Upload Paper</span>
-            </a>
-            <span class="op-badge">IMCA</span>
-        </div>
-    </header>
 
-    <!-- LOADING STATE -->
-    <div class="op-loading" id="opLoading">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
-            <div class="op-spinner"></div>
-            <span id="opLoadingText">Connecting to paper archives…</span>
-        </div>
-    </div>
-
-    <!-- MAIN CONTENT (hidden until auth) -->
-    <main id="opMain" style="display:none;">
-
-        <!-- HERO EDITORIAL BANNER -->
-        <section class="op-hero-banner">
-            <div class="op-hero-content">
-                <div class="op-hero-tag">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    Academic Resource Portal
-                </div>
-                <h2 class="op-hero-title">Previous Year Question Papers</h2>
-                <p class="op-hero-subtitle">Access curated semester question archives, analyze paper patterns, and prepare thoroughly for your exams.</p>
-                <span class="op-hero-script">Empowering your academic rise ♡</span>
+            <div class="rise-search-wrap">
+                <span class="rise-search-icon"></span>
+                <input type="search" id="riseSearchInput" class="rise-search-input" placeholder="Search modules, papers, planner..." autocomplete="off">
+                <div id="riseSearchResults" class="rise-search-results"></div>
             </div>
-            <div class="op-hero-visual">
-                <div class="op-hero-illus" aria-hidden="true">
-                    <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
-                        <rect x="20" y="18" width="34" height="42" rx="6" fill="#F5DDAA" fill-opacity="0.22" stroke="#F5DDAA" stroke-width="2"/>
-                        <rect x="14" y="24" width="34" height="40" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#C6F36B" stroke-width="2"/>
-                        <line x1="22" y1="36" x2="40" y2="36" stroke="#062D27" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="22" y1="44" x2="36" y2="44" stroke="#062D27" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="22" y1="52" x2="32" y2="52" stroke="#718079" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M40 8L56 15L40 22L24 15L40 8Z" fill="#C6F36B" stroke="#062D27" stroke-width="1.8"/>
-                        <path d="M31 18V25C31 25 35 28 40 28C45 28 49 25 49 25V18" stroke="#F5DDAA" stroke-width="2" stroke-linecap="round"/>
+
+            <div class="rise-topbar-right">
+                <a href="upload-paper.html" class="op-upload-nav-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
                     </svg>
-                </div>
-                <div class="op-hero-stats">
-                    <div class="op-stat-pill">
-                        <div class="op-stat-number" id="heroSemStat">8</div>
-                        <div class="op-stat-label">Semesters</div>
-                    </div>
-                    <div class="op-stat-pill">
-                        <div class="op-stat-number" id="heroPaperStat">30+</div>
-                        <div class="op-stat-label">Exam Papers</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- FILTER BAR (Bento Ribbon) -->
-        <section class="op-filter-bar">
-            <div class="op-filter-label">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                Filter Archives
-            </div>
-            <div class="op-filter-controls">
-                <div class="op-select-wrapper">
-                    <div class="op-select-icon">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                    </div>
-                    <select class="op-select" id="filterCourse">
-                        <option value="IMCA">Course: IMCA</option>
-                        <option value="BCA">Course: BCA</option>
-                        <option value="MCA">Course: MCA</option>
-                    </select>
-                    <div class="op-select-chevron">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-                    </div>
-                </div>
-                <div class="op-select-wrapper">
-                    <div class="op-select-icon">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    </div>
-                    <select class="op-select" id="filterSubject">
-                        <option value="all">All Subjects</option>
-                    </select>
-                    <div class="op-select-chevron">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-                    </div>
-                </div>
-                <div class="op-select-wrapper" id="mySemFilterWrapper" style="display:none;">
-                    <div class="op-select-icon">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                    </div>
-                    <select class="op-select" id="filterMySem" title="Filter by your semester's subjects">
-                        <option value="all">My Sem Subjects</option>
-                    </select>
-                    <div class="op-select-chevron">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SEMESTER GRID VIEW -->
-        <section id="opSemGridView">
-            <div class="op-section-header">
-                <div class="op-section-title">All Semesters</div>
-                <div class="op-section-count" id="opSemCount"></div>
-            </div>
-            <div class="op-sem-grid" id="opSemGrid">
-                <!-- Cards injected by JS -->
-            </div>
-        </section>
-
-        <!-- PAPERS DETAIL VIEW (per semester) -->
-        <section class="op-detail-view" id="opDetailView">
-            <div class="op-detail-header">
-                <button class="op-detail-back" id="opDetailBackBtn">
-                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                    </svg>
-                    <span>All Semesters</span>
+                    <span>Upload Paper</span>
+                </a>
+                <button type="button" class="rise-avatar-btn" id="riseUserMenuBtn" aria-label="Student menu">
+                    <span class="rise-avatar-circle" id="topbarUserAvatar">RS</span>
+                    <span class="rise-avatar-name" id="topbarUserName">Student</span>
                 </button>
-                <div>
-                    <div class="op-detail-title" id="opDetailTitle">Semester 1</div>
-                    <div class="op-detail-subtitle" id="opDetailSubtitle">Select a subject tab to browse papers</div>
+                <div id="riseUserMenu" class="rise-dropdown">
+                    <div class="rise-dropdown-header"><span class="rise-dropdown-title">Student Account</span></div>
+                    <a href="profile.html" class="rise-dropdown-link">My Profile</a>
+                    <a href="study.html" class="rise-dropdown-link">Study Hub</a>
+                    <a href="index.html" class="rise-dropdown-link">Campus Dashboard</a>
                 </div>
             </div>
+        </div>
 
-            <!-- Subject Tabs -->
-            <div class="op-subject-tabs" id="opSubjectTabs"></div>
+        <!-- Academics Module Switcher -->
+        <div class="acad-subnav" role="navigation" aria-label="Academics Modules">
+            <a href="study.html" class="acad-subnav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                <span>Study Hub</span>
+            </a>
+            <a href="topics.html" class="acad-subnav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>Syllabus Tracker</span>
+            </a>
+            <a href="old-papers.html" class="acad-subnav-link is-active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Old Papers</span>
+            </a>
+            <a href="academics.html#assignments" class="acad-subnav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>Assignments</span>
+            </a>
+            <a href="academics.html#exams" class="acad-subnav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Exam Preparation</span>
+            </a>
+        </div>
 
-            <!-- Papers Content -->
-            <div id="opPapersContent"></div>
+        <!-- LOADING STATE -->
+        <div class="op-loading" id="opLoading">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+                <div class="op-spinner"></div>
+                <span id="opLoadingText">Connecting to paper archives…</span>
+            </div>
+        </div>
 
-            <!-- Upload CTA Banner (Award-winning forest green bento) -->
+        <!-- MAIN CONTENT (hidden until auth) -->
+        <section id="opMain" style="display:none;">
+
+            <!-- HERO EDITORIAL BANNER -->
+            <header class="op-hero-banner">
+                <div class="op-hero-content">
+                    <div class="op-hero-tag">Academic Paper Archive</div>
+                    <h1 class="op-hero-title">Previous Year Question Papers</h1>
+                    <p class="op-hero-subtitle">Browse university exam papers grouped cleanly by semester, subject, and year — plus community-contributed papers.</p>
+                    <div class="op-hero-actions">
+                        <a href="upload-paper.html" class="op-upload-nav-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            <span>Upload Paper (+10 pts)</span>
+                        </a>
+                        <span class="op-badge" id="heroCourseBadgeLabel">IMCA</span>
+                    </div>
+                </div>
+                <div class="op-hero-visual">
+                    <div class="op-hero-illus" id="opHeroIllus" aria-hidden="true"></div>
+                    <div class="op-hero-stats">
+                        <div class="op-stat-pill">
+                            <div class="op-stat-number" id="heroSemStat">8</div>
+                            <div class="op-stat-label">Semesters</div>
+                        </div>
+                        <div class="op-stat-pill">
+                            <div class="op-stat-number" id="heroPaperStat">30+</div>
+                            <div class="op-stat-label">Exam Papers</div>
+                        </div>
+                        <div class="op-stat-pill">
+                            <div class="op-stat-number" id="heroYearSpan">2022–26</div>
+                            <div class="op-stat-label">Years</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- FILTER BAR -->
+            <section class="op-filter-bar">
+                <div class="op-filter-label">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                    Filter Archives
+                </div>
+                <div class="op-filter-controls">
+                    <input type="search" id="filterPaperSearch" class="op-search-input" placeholder="Search subject or paper title...">
+                    <div class="op-select-wrapper">
+                        <div class="op-select-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                        </div>
+                        <select class="op-select" id="filterCourse">
+                            <option value="IMCA">Course: IMCA</option>
+                            <option value="MCA">Course: MCA</option>
+                        </select>
+                        <div class="op-select-chevron">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                    </div>
+                    <div class="op-select-wrapper">
+                        <div class="op-select-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+                        </div>
+                        <select class="op-select" id="filterYear">
+                            <option value="all">All Years</option>
+                        </select>
+                        <div class="op-select-chevron">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                    </div>
+                    <div class="op-select-wrapper">
+                        <div class="op-select-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </div>
+                        <select class="op-select" id="filterSubject">
+                            <option value="all">All Subjects</option>
+                        </select>
+                        <div class="op-select-chevron">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                    </div>
+                    <div class="op-select-wrapper" id="mySemFilterWrapper" style="display:none;">
+                        <div class="op-select-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        </div>
+                        <select class="op-select" id="filterMySem" title="Filter by your semester subjects">
+                            <option value="all">My Sem Subjects</option>
+                        </select>
+                        <div class="op-select-chevron">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEMESTER GRID VIEW -->
+            <section id="opSemGridView">
+                <div class="op-section-header">
+                    <div class="op-section-title">Browse by Semester</div>
+                    <div class="op-section-count" id="opSemCount"></div>
+                </div>
+                <div class="op-sem-grid" id="opSemGrid">
+                    <!-- Cards injected by JS -->
+                </div>
+                <div class="op-cross-results" id="opCrossResults"></div>
+            </section>
+
+            <!-- PAPERS DETAIL VIEW (per semester) -->
+            <section class="op-detail-view" id="opDetailView">
+                <div class="op-detail-header">
+                    <div class="op-detail-header-left">
+                        <button type="button" class="op-detail-back" id="opDetailBackBtn">
+                            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                            <span>All Semesters</span>
+                        </button>
+                        <div>
+                            <div class="op-detail-title" id="opDetailTitle">Semester 1</div>
+                            <div class="op-detail-subtitle" id="opDetailSubtitle">Select a subject tab to browse papers</div>
+                        </div>
+                    </div>
+                    <button type="button" class="op-expand-toggle-btn" id="opToggleAllAccBtn">Expand All Subjects</button>
+                </div>
+
+                <!-- Subject Tabs -->
+                <div class="op-subject-tabs" id="opSubjectTabs"></div>
+
+                <!-- Papers Content (Grouped by Subject -> Year) -->
+                <div id="opPapersContent"></div>
+            </section>
+
+            <!-- Upload CTA Banner -->
             <div class="op-upload-cta">
                 <div class="op-upload-cta-text">
-                    <div class="op-upload-cta-tag">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        COMMUNITY ARCHIVE
-                    </div>
-                    <h3>Have a paper to share? ✦</h3>
-                    <p>Help your classmates by contributing question papers to the student community repository.</p>
+                    <div class="op-upload-cta-tag">COMMUNITY ARCHIVE</div>
+                    <h3>Have a question paper to share?</h3>
+                    <p>Help your classmates by contributing authentic past papers to the RISE archive.</p>
                 </div>
                 <a href="upload-paper.html" class="op-upload-btn" style="text-decoration:none;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -201,7 +270,6 @@
                 </a>
             </div>
         </section>
-
     </main>
 </div>
 
@@ -210,6 +278,7 @@ import { auth, db } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getSyllabus } from "./syllabus.js";
+import { getSubjectIllustration, MODULE_HERO_SVGS } from "./academic-icons.js";
 
 // ========================================
 // OLD PAPERS DATA
@@ -490,52 +559,131 @@ const oldPapersDB = {
     }
 };
 
-// Curated custom semester icons and pastel containers for RISE theme
+// Stage 3 Purple/Lavender/Gold/Coral semester themes
 const semThemeStyles = [
-    { bg: "#E4F5EE", color: "#1C3D35", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>` }, // Sem 1: Code Syntax
-    { bg: "#FCEAE4", color: "#E8856A", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>` }, // Sem 2: Algorithm
-    { bg: "#FEF8DC", color: "#D9A21B", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>` }, // Sem 3: Database
-    { bg: "#E8F3ED", color: "#2D5A4A", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>` }, // Sem 4: Systems / Architecture
-    { bg: "#F8EBE6", color: "#C86244", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>` }, // Sem 5: Networks
-    { bg: "#EDF7F2", color: "#1C3D35", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>` }, // Sem 6: Stack / Software Eng
-    { bg: "#FCF5D8", color: "#B8860B", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>` }, // Sem 7: AI / Electives
-    { bg: "#E6EFEA", color: "#1C3D35", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>` } // Sem 8: Capstone / Degree
+    { bg: "#F3F1FF", color: "#5546D8", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>` },
+    { bg: "#FFE1D9", color: "#9D3422", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>` },
+    { bg: "rgba(245, 197, 66, 0.25)", color: "#7A5400", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>` },
+    { bg: "#F3F1FF", color: "#5546D8", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>` },
+    { bg: "#FFE1D9", color: "#9D3422", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>` },
+    { bg: "rgba(245, 197, 66, 0.25)", color: "#7A5400", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>` },
+    { bg: "#F3F1FF", color: "#5546D8", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>` },
+    { bg: "#FFE1D9", color: "#9D3422", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>` }
 ];
 
 // ========================================
-// STATE
+// STATE & HELPERS
 // ========================================
 let selectedCourse = "IMCA";
 let selectedSem    = null;
+let selectedYear   = "all";
+let searchQuery    = "";
 let activeTabId    = null;
+let userSemNumber  = null;
+let allAccExpanded = false;
 
-// ========================================
-// DOM refs
-// ========================================
 const opLoading       = document.getElementById("opLoading");
 const opMain          = document.getElementById("opMain");
 const opSemGridView   = document.getElementById("opSemGridView");
 const opDetailView    = document.getElementById("opDetailView");
 const opSemGrid       = document.getElementById("opSemGrid");
+const opCrossResults  = document.getElementById("opCrossResults");
 const opSemCount      = document.getElementById("opSemCount");
 const opDetailTitle   = document.getElementById("opDetailTitle");
 const opDetailSubtitle= document.getElementById("opDetailSubtitle");
 const opSubjectTabs   = document.getElementById("opSubjectTabs");
 const opPapersContent = document.getElementById("opPapersContent");
 const filterCourse    = document.getElementById("filterCourse");
+const filterYear      = document.getElementById("filterYear");
+const filterPaperSearch = document.getElementById("filterPaperSearch");
 const filterSubject   = document.getElementById("filterSubject");
 const filterMySem     = document.getElementById("filterMySem");
 const mySemFilterWrapper = document.getElementById("mySemFilterWrapper");
 const opDetailBackBtn = document.getElementById("opDetailBackBtn");
-const topBackLink     = document.getElementById("topBackLink");
+const opToggleAllAccBtn = document.getElementById("opToggleAllAccBtn");
+
+const opHeroIllus = document.getElementById("opHeroIllus");
+if (opHeroIllus) opHeroIllus.innerHTML = MODULE_HERO_SVGS.oldPapers;
+
+function escapeOpHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    }[m]));
+}
+
+function paperMatchesFilters(paper, subjectName) {
+    if (selectedYear !== "all" && String(paper.year || "") !== selectedYear) return false;
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+        const hay = `${subjectName || ""} ${paper.title || ""} ${paper.year || ""} ${paper.type || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+    }
+    return true;
+}
+
+function buildPaperCardEl(paper) {
+    const isCommunity = !!paper._firestoreId;
+    const card = document.createElement("div");
+    card.className = "op-paper-card";
+
+    const communityBadge = isCommunity
+        ? `<span class="op-community-badge">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            COMMUNITY
+           </span>`
+        : "";
+
+    const uploadedBy = isCommunity && paper.uploadedBy
+        ? ` · Uploaded by ${escapeOpHtml(paper.uploadedBy)}`
+        : "";
+
+    const safeTitleAttr = (paper.title || "paper").replace(/'/g, "");
+
+    card.innerHTML = `
+        <div class="op-paper-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+        </div>
+        <div class="op-paper-info">
+            <div class="op-paper-header-pills">
+                <span class="op-paper-year-badge">${escapeOpHtml(paper.year || "Year")}</span>
+                <span class="op-paper-type-badge">${escapeOpHtml(paper.type || "Exam")}</span>
+                ${communityBadge}
+            </div>
+            <div class="op-paper-name">${escapeOpHtml(paper.title)}</div>
+            <div class="op-paper-meta">Question Paper · PDF${uploadedBy}</div>
+            <div class="op-paper-actions">
+                ${paper.url
+                    ? `<a href="${escapeOpHtml(paper.url)}" target="_blank" class="op-btn-view">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span>View</span>
+                       </a>
+                       <button type="button" class="op-btn-download" onclick="downloadPaper('${escapeOpHtml(paper.url)}', '${escapeOpHtml(safeTitleAttr)}')" title="Download Paper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Download</span>
+                       </button>`
+                    : `<button type="button" class="op-btn-view" onclick="alert('Paper link coming soon!')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span>View</span>
+                       </button>`
+                }
+            </div>
+        </div>
+    `;
+    return card;
+}
 
 // ========================================
 // MERGE FIRESTORE PAPERS INTO LOCAL DB
 // ========================================
 async function mergeFirestorePapers() {
     try {
-        const loadingText = document.getElementById('opLoadingText');
-        if (loadingText) loadingText.textContent = 'Loading community papers…';
+        const loadingText = document.getElementById("opLoadingText");
+        if (loadingText) loadingText.textContent = "Loading community papers…";
 
         const snap = await getDocs(collection(db, "papers"));
         snap.forEach(docSnap => {
@@ -545,7 +693,6 @@ async function mergeFirestorePapers() {
             const subject = (p.subject || "").trim();
             if (!course || !semNum || !subject) return;
 
-            // Ensure course and semester exist in DB
             if (!oldPapersDB[course]) oldPapersDB[course] = {};
             if (!oldPapersDB[course][semNum]) {
                 oldPapersDB[course][semNum] = {
@@ -555,8 +702,6 @@ async function mergeFirestorePapers() {
             }
 
             const semData = oldPapersDB[course][semNum];
-
-            // Find or create the subject entry
             let subEntry = semData.subjects.find(s => s.name.toLowerCase() === subject.toLowerCase());
             if (!subEntry) {
                 const safeId = course.toLowerCase() + semNum + "_" + subject.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
@@ -564,7 +709,6 @@ async function mergeFirestorePapers() {
                 semData.subjects.push(subEntry);
             }
 
-            // Avoid duplicate papers (same Firestore doc)
             const alreadyAdded = subEntry.papers.some(pp => pp._firestoreId === docSnap.id);
             if (!alreadyAdded) {
                 subEntry.papers.push({
@@ -587,73 +731,109 @@ async function mergeFirestorePapers() {
 // ========================================
 onAuthStateChanged(auth, async (user) => {
     if (user) {
-        // First merge community-uploaded papers, then render
         await mergeFirestorePapers();
 
-        opLoading.style.display = "none";
-        opMain.style.display    = "block";
-        renderSemGrid();
-
-        // Load student profile to populate My Semester dropdown
         try {
             const docRef  = doc(db, "users", user.uid);
             const docSnap = await getDoc(docRef);
             if (docSnap.exists() && docSnap.data().profile) {
                 const profile = docSnap.data().profile;
+                userSemNumber = profile.semester ? String(profile.semester) : null;
                 populateMySemFilter(profile);
             }
         } catch (e) {
             console.warn("Could not load profile for My Sem filter:", e);
         }
+
+        opLoading.style.display = "none";
+        opMain.style.display    = "block";
+        renderSemGrid();
     } else {
         window.location.href = "study.html";
     }
 });
 
 // ========================================
-// RENDER SEMESTER GRID
+// RENDER SEMESTER GRID & YEAR SPAN
 // ========================================
 function renderSemGrid() {
     const courseData = oldPapersDB[selectedCourse];
     if (!courseData) return;
 
+    const courseBadge = document.getElementById("heroCourseBadgeLabel");
+    if (courseBadge) courseBadge.textContent = selectedCourse;
+
     opSemGrid.innerHTML = "";
     const sems = Object.keys(courseData);
-    opSemCount.textContent = `${sems.length} semesters`;
+    opSemCount.textContent = `${sems.length} semester${sems.length !== 1 ? "s" : ""}`;
 
-    // Update dynamic stats on hero banner
     let grandTotalPapers = 0;
+    const allYears = new Set();
     sems.forEach(s => {
-        grandTotalPapers += courseData[s].subjects.reduce((sum, sub) => sum + sub.papers.length, 0);
+        courseData[s].subjects.forEach(sub => {
+            sub.papers.forEach(p => {
+                grandTotalPapers++;
+                if (p.year && /^\d{4}$/.test(String(p.year))) allYears.add(String(p.year));
+            });
+        });
     });
+
+    const sortedYears = [...allYears].sort((a, b) => Number(a) - Number(b));
     const heroSemStat = document.getElementById("heroSemStat");
     const heroPaperStat = document.getElementById("heroPaperStat");
+    const heroYearSpan = document.getElementById("heroYearSpan");
     if (heroSemStat) heroSemStat.textContent = sems.length;
     if (heroPaperStat) heroPaperStat.textContent = grandTotalPapers + "+";
+    if (heroYearSpan && sortedYears.length) {
+        const minY = sortedYears[0];
+        const maxY = sortedYears[sortedYears.length - 1];
+        heroYearSpan.textContent = minY === maxY ? minY : `${minY}–${maxY.slice(-2)}`;
+    }
 
     sems.forEach((semNum, idx) => {
-        const semData   = courseData[semNum];
+        const semData = courseData[semNum];
+        const semYears = new Set();
+        let matchingPapersCount = 0;
+
+        semData.subjects.forEach(sub => {
+            sub.papers.forEach(p => {
+                if (p.year && /^\d{4}$/.test(String(p.year))) semYears.add(String(p.year));
+                if (paperMatchesFilters(p, sub.name)) matchingPapersCount++;
+            });
+        });
+
         const totalPapers = semData.subjects.reduce((s, sub) => s + sub.papers.length, 0);
         const theme = semThemeStyles[idx % semThemeStyles.length];
+        const isCurrentUserSem = userSemNumber && String(semNum) === userSemNumber;
+        const yearList = [...semYears].sort((a, b) => Number(a) - Number(b));
+        const yearLabel = yearList.length > 1
+            ? `${yearList[0]}–${yearList[yearList.length - 1]}`
+            : (yearList[0] || "Latest");
 
         const card = document.createElement("div");
-        card.className = "op-sem-card";
+        card.className = `op-sem-card${isCurrentUserSem ? " is-user-sem" : ""}`;
         card.dataset.sem = semNum;
+        if ((selectedYear !== "all" || searchQuery.trim()) && matchingPapersCount === 0) {
+            card.style.opacity = "0.48";
+        }
+
         card.innerHTML = `
+            ${isCurrentUserSem ? `<div class="op-my-sem-tag">Your Current Semester</div>` : ""}
             <div class="op-sem-icon-box" style="background:${theme.bg};color:${theme.color};">
                 ${theme.icon}
             </div>
             <div class="op-sem-number">Semester ${semNum}</div>
-            <div class="op-sem-title">${semData.semLabel}</div>
+            <div class="op-sem-title">${escapeOpHtml(semData.semLabel)}</div>
             <div class="op-sem-meta">
                 <span class="op-sem-meta-chip">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                    ${totalPapers} papers
+                    ${selectedYear !== "all" || searchQuery.trim() ? `${matchingPapersCount} matching` : `${totalPapers} paper${totalPapers !== 1 ? "s" : ""}`}
                 </span>
                 <span class="op-sem-meta-chip">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                     ${semData.subjects.length} subjects
                 </span>
+                <span class="op-sem-meta-chip is-year">${yearLabel}</span>
             </div>
             <div class="op-sem-arrow">
                 <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -665,7 +845,124 @@ function renderSemGrid() {
         opSemGrid.appendChild(card);
     });
 
+    populateYearFilter(courseData);
     populateSubjectFilter();
+    renderCrossSemResults(courseData);
+}
+
+function renderCrossSemResults(courseData) {
+    if (!opCrossResults) return;
+    const hasFilter = selectedYear !== "all" || searchQuery.trim().length > 0;
+    if (!hasFilter) {
+        opCrossResults.innerHTML = "";
+        return;
+    }
+
+    const matches = [];
+    Object.keys(courseData).forEach(semNum => {
+        const semData = courseData[semNum];
+        semData.subjects.forEach(sub => {
+            sub.papers.forEach(p => {
+                if (paperMatchesFilters(p, sub.name)) {
+                    matches.push({ semNum, semLabel: semData.semLabel, subName: sub.name, paper: p });
+                }
+            });
+        });
+    });
+
+    if (matches.length === 0) {
+        opCrossResults.innerHTML = `
+            <div class="op-empty">
+                <div class="op-empty-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+                <h3>No matching papers</h3>
+                <p>No question papers in ${escapeOpHtml(selectedCourse)} match the selected year or search query.</p>
+            </div>
+        `;
+        return;
+    }
+
+    opCrossResults.innerHTML = `
+        <div class="op-section-header" style="margin-top:22px;">
+            <div class="op-section-title">Filtered Archive Results</div>
+            <div class="op-section-count">${matches.length} paper${matches.length !== 1 ? "s" : ""} found</div>
+        </div>
+    `;
+
+    // Group matching results cleanly by Semester -> Subject
+    const bySem = new Map();
+    matches.forEach(m => {
+        if (!bySem.has(m.semNum)) bySem.set(m.semNum, { label: m.semLabel, subs: new Map() });
+        const semBucket = bySem.get(m.semNum);
+        if (!semBucket.subs.has(m.subName)) semBucket.subs.set(m.subName, []);
+        semBucket.subs.get(m.subName).push(m.paper);
+    });
+
+    bySem.forEach((bucket, semNum) => {
+        const det = document.createElement("details");
+        det.className = "op-subject-accordion";
+        det.open = bySem.size <= 2;
+
+        let semCount = 0;
+        bucket.subs.forEach(arr => (semCount += arr.length));
+
+        const summary = document.createElement("summary");
+        summary.innerHTML = `
+            <span class="op-sub-acc-title">
+                <span class="op-sub-acc-svg">${getSubjectIllustration(bucket.label, bucket.label)}</span>
+                <strong>${escapeOpHtml(selectedCourse)} ${escapeOpHtml(bucket.label)}</strong>
+            </span>
+            <span class="op-sub-acc-badges">
+                <span class="op-sub-count-chip">${semCount} paper${semCount !== 1 ? "s" : ""}</span>
+            </span>
+        `;
+        det.appendChild(summary);
+
+        const body = document.createElement("div");
+        body.className = "op-sub-acc-body";
+
+        bucket.subs.forEach((papers, subName) => {
+            const grp = document.createElement("div");
+            grp.className = "op-year-group";
+            grp.innerHTML = `<div class="op-year-heading">${escapeOpHtml(subName)} &middot; ${papers.length}</div>`;
+            const grid = document.createElement("div");
+            grid.className = "op-papers-grid";
+            papers
+                .slice()
+                .sort((a, b) => Number(b.year || 0) - Number(a.year || 0))
+                .forEach(p => grid.appendChild(buildPaperCardEl(p)));
+            grp.appendChild(grid);
+            body.appendChild(grp);
+        });
+
+        det.appendChild(body);
+        opCrossResults.appendChild(det);
+    });
+}
+
+function populateYearFilter(courseData) {
+    if (!filterYear) return;
+    const prev = filterYear.value || "all";
+    const yearSet = new Set();
+    Object.values(courseData).forEach(semData => {
+        semData.subjects.forEach(sub => {
+            sub.papers.forEach(p => {
+                if (p.year && p.year !== "—") yearSet.add(String(p.year));
+            });
+        });
+    });
+
+    const sorted = [...yearSet].sort((a, b) => Number(b) - Number(a));
+    filterYear.innerHTML = `<option value="all">All Years</option>`;
+    sorted.forEach(y => {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = `Year: ${y}`;
+        filterYear.appendChild(opt);
+    });
+    if (sorted.includes(prev)) filterYear.value = prev;
+    else selectedYear = "all";
 }
 
 // ========================================
@@ -676,7 +973,6 @@ function populateMySemFilter(profile) {
     if (!syl) return;
 
     filterMySem.innerHTML = `<option value="all">My Sem Subjects</option>`;
-
     syl.subjects.forEach(sub => {
         const opt = document.createElement("option");
         opt.value = sub.name;
@@ -684,18 +980,7 @@ function populateMySemFilter(profile) {
         filterMySem.appendChild(opt);
     });
 
-    // Show the dropdown
     mySemFilterWrapper.style.display = "block";
-
-    // Add a subtle badge to differentiate
-    const existingBadge = mySemFilterWrapper.querySelector(".op-my-sem-label");
-    if (!existingBadge) {
-        const badge = document.createElement("div");
-        badge.className = "op-my-sem-label";
-        badge.style.cssText = "font-size:10px;font-weight:800;color:var(--coral);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;padding-left:4px;";
-        badge.textContent = `Sem ${profile.semester} · ${profile.branch}`;
-        mySemFilterWrapper.insertBefore(badge, filterMySem.parentElement || filterMySem);
-    }
 }
 
 // ========================================
@@ -703,6 +988,7 @@ function populateMySemFilter(profile) {
 // ========================================
 function populateSubjectFilter() {
     const courseData = oldPapersDB[selectedCourse];
+    const prev = filterSubject.value || "all";
     const subjectSet = new Set();
     Object.values(courseData).forEach(semData => {
         semData.subjects.forEach(sub => subjectSet.add(sub.name));
@@ -715,6 +1001,7 @@ function populateSubjectFilter() {
         opt.textContent = name;
         filterSubject.appendChild(opt);
     });
+    if (subjectSet.has(prev)) filterSubject.value = prev;
 }
 
 // ========================================
@@ -722,42 +1009,35 @@ function populateSubjectFilter() {
 // ========================================
 function openSemester(semNum, jumpToSubjectName) {
     selectedSem = semNum;
-    const semData = oldPapersDB[selectedCourse][semNum];
+    const semData = oldPapersDB[selectedCourse]?.[semNum];
     if (!semData) return;
 
-    // Update active card
     document.querySelectorAll(".op-sem-card").forEach(c => c.classList.remove("active-sem"));
     const activeCard = document.querySelector(`.op-sem-card[data-sem="${semNum}"]`);
     if (activeCard) activeCard.classList.add("active-sem");
 
-    // Switch views
     opSemGridView.style.display  = "none";
     opDetailView.classList.add("visible");
 
-    // Detail header
-    opDetailTitle.textContent    = semData.semLabel;
-    opDetailSubtitle.textContent = `${semData.subjects.length} subjects · ${semData.subjects.reduce((s,sub)=>s+sub.papers.length,0)} papers`;
+    opDetailTitle.textContent    = `${selectedCourse} · ${semData.semLabel}`;
+    opDetailSubtitle.textContent = `${semData.subjects.length} subjects · ${semData.subjects.reduce((s, sub) => s + sub.papers.length, 0)} archived papers`;
 
-    // Build subject tabs
     renderSubjectTabs(semData);
 
-    // If a specific subject was requested, jump to it; otherwise open first tab
     if (jumpToSubjectName) {
         const sub = semData.subjects.find(s => s.name.toLowerCase() === jumpToSubjectName.toLowerCase());
         if (sub) {
             activateTab(sub.id, semData);
-            // Scroll the tab into view
             setTimeout(() => {
                 const activeTab = document.querySelector(`.op-tab[data-tab-id="${sub.id}"]`);
-                if (activeTab) activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-                opDetailView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (activeTab) activeTab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+                opDetailView.scrollIntoView({ behavior: "smooth", block: "start" });
             }, 50);
             return;
         }
     }
-    // Default: activate first tab
     if (semData.subjects.length > 0) {
-        activateTab(semData.subjects[0].id, semData);
+        activateTab("all", semData);
     }
 }
 
@@ -767,24 +1047,17 @@ function openSemester(semNum, jumpToSubjectName) {
 function renderSubjectTabs(semData) {
     opSubjectTabs.innerHTML = "";
 
-    // Add "All" tab
     const allTab = document.createElement("button");
+    allTab.type = "button";
     allTab.className = "op-tab";
     allTab.dataset.tabId = "all";
-    allTab.innerHTML = `
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="7" height="7"/>
-            <rect x="14" y="3" width="7" height="7"/>
-            <rect x="14" y="14" width="7" height="7"/>
-            <rect x="3" y="14" width="7" height="7"/>
-        </svg>
-        <span>All Papers</span>
-    `;
+    allTab.textContent = `All Subjects (${semData.subjects.length})`;
     allTab.addEventListener("click", () => activateTab("all", semData));
     opSubjectTabs.appendChild(allTab);
 
     semData.subjects.forEach(sub => {
         const tab = document.createElement("button");
+        tab.type = "button";
         tab.className = "op-tab";
         tab.dataset.tabId = sub.id;
         tab.textContent = sub.name;
@@ -794,176 +1067,149 @@ function renderSubjectTabs(semData) {
 }
 
 // ========================================
-// ACTIVATE A TAB
+// ACTIVATE A TAB (Grouped by Subject -> Year)
 // ========================================
 function activateTab(tabId, semData) {
     activeTabId = tabId;
 
-    // Update tab styles
     document.querySelectorAll(".op-tab").forEach(t => t.classList.remove("active"));
     const activeTab = document.querySelector(`.op-tab[data-tab-id="${tabId}"]`);
     if (activeTab) activeTab.classList.add("active");
 
-    // Render papers
     opPapersContent.innerHTML = "";
 
     const subjectsToShow = tabId === "all"
         ? semData.subjects
         : semData.subjects.filter(s => s.id === tabId);
 
-    subjectsToShow.forEach(sub => {
-        const section = document.createElement("div");
-        section.innerHTML = `<div class="op-papers-section-title">${sub.name} <span>${sub.papers.length} paper${sub.papers.length !== 1 ? 's' : ''}</span></div>`;
+    if (opToggleAllAccBtn) {
+        opToggleAllAccBtn.style.display = subjectsToShow.length > 1 ? "" : "none";
+        opToggleAllAccBtn.textContent = allAccExpanded ? "Collapse All Subjects" : "Expand All Subjects";
+    }
 
-        if (sub.papers.length === 0) {
-            section.innerHTML += `<div class="op-empty" style="text-align:left;padding:24px 0">
-                <p style="color:var(--gray-500);font-size:14px;">No papers uploaded yet for this subject.</p></div>`;
+    let renderedCount = 0;
+
+    subjectsToShow.forEach((sub, idx) => {
+        const filteredPapers = sub.papers.filter(p => paperMatchesFilters(p, sub.name));
+        if ((selectedYear !== "all" || searchQuery.trim()) && filteredPapers.length === 0) return;
+        renderedCount++;
+
+        const acc = document.createElement("details");
+        acc.className = "op-subject-accordion";
+        acc.open = tabId !== "all" || allAccExpanded || idx < 2;
+
+        const yearsPresent = [...new Set(filteredPapers.map(p => String(p.year || "Archive")))].sort((a, b) => Number(b) - Number(a));
+
+        const summary = document.createElement("summary");
+        summary.innerHTML = `
+            <span class="op-sub-acc-title">
+                <span class="op-sub-acc-svg">${getSubjectIllustration(sub.id, sub.name)}</span>
+                <strong>${escapeOpHtml(sub.name)}</strong>
+            </span>
+            <span class="op-sub-acc-badges">
+                <span class="op-sub-count-chip">${filteredPapers.length} paper${filteredPapers.length !== 1 ? "s" : ""}</span>
+            </span>
+        `;
+        acc.appendChild(summary);
+
+        const body = document.createElement("div");
+        body.className = "op-sub-acc-body";
+
+        if (filteredPapers.length === 0) {
+            body.innerHTML = `<p style="font-size:0.84rem;color:#594333;">No papers uploaded yet for this subject.</p>`;
         } else {
-            const grid = document.createElement("div");
-            grid.className = "op-papers-grid";
+            yearsPresent.forEach(yr => {
+                const papersInYear = filteredPapers.filter(p => String(p.year || "Archive") === yr);
+                const yGroup = document.createElement("div");
+                yGroup.className = "op-year-group";
+                yGroup.innerHTML = `<div class="op-year-heading">${escapeOpHtml(yr)} &middot; ${papersInYear.length} paper${papersInYear.length !== 1 ? "s" : ""}</div>`;
 
-            sub.papers.forEach(paper => {
-                const isFirebase = paper.url && paper.url.startsWith("https://");
-                const isCommunity = !!paper._firestoreId;
-                const card = document.createElement("div");
-                card.className = "op-paper-card";
-
-                const communityBadge = isCommunity
-                    ? `<span class="op-community-badge">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                        COMMUNITY
-                       </span>`
-                    : '';
-
-                const uploadedBy = isCommunity && paper.uploadedBy
-                    ? `· Uploaded by ${paper.uploadedBy}`
-                    : '';
-
-                card.innerHTML = `
-                    <div class="op-paper-icon-box">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                            <polyline points="14 2 14 8 20 8"/>
-                            <line x1="16" y1="13" x2="8" y2="13"/>
-                            <line x1="16" y1="17" x2="8" y2="17"/>
-                            <polyline points="10 9 9 9 8 9"/>
-                        </svg>
-                    </div>
-                    <div class="op-paper-info">
-                        <div class="op-paper-header-pills">
-                            <span class="op-paper-year-badge">${paper.year}</span>
-                            <span class="op-paper-type-badge">${paper.type}</span>
-                            ${communityBadge}
-                        </div>
-                        <div class="op-paper-name">${paper.title}</div>
-                        <div class="op-paper-meta">Question Paper · PDF ${uploadedBy}</div>
-                        <div class="op-paper-actions">
-                            ${paper.url
-                                ? `<a href="${paper.url}" target="_blank" class="op-btn-view">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                    <span>View</span>
-                                   </a>
-                                   <button class="op-btn-download" onclick="downloadPaper('${paper.url}', '${(paper.title || 'paper').replace(/'/g, '')}')" title="Download Paper">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                                    <span>Download</span>
-                                   </button>`
-                                : `<button class="op-btn-view" onclick="alert('Paper link coming soon!')">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                    <span>View</span>
-                                   </button>
-                                   <button class="op-btn-download" onclick="alert('Download coming soon!')">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                                    <span>Download</span>
-                                   </button>`
-                            }
-                        </div>
-                    </div>
-                `;
-                grid.appendChild(card);
+                const grid = document.createElement("div");
+                grid.className = "op-papers-grid";
+                papersInYear.forEach(paper => grid.appendChild(buildPaperCardEl(paper)));
+                yGroup.appendChild(grid);
+                body.appendChild(yGroup);
             });
-
-            section.appendChild(grid);
         }
 
-        opPapersContent.appendChild(section);
+        acc.appendChild(body);
+        opPapersContent.appendChild(acc);
     });
 
-    if (subjectsToShow.length === 0) {
+    if (renderedCount === 0) {
         opPapersContent.innerHTML = `
             <div class="op-empty">
                 <div class="op-empty-icon-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </div>
                 <h3>No papers found</h3>
-                <p>There are no question papers matching this subject selection yet.</p>
+                <p>No question papers match the selected year or search filter in this semester.</p>
             </div>
         `;
     }
 }
 
+opToggleAllAccBtn?.addEventListener("click", () => {
+    allAccExpanded = !allAccExpanded;
+    opPapersContent.querySelectorAll(".op-subject-accordion").forEach(d => {
+        d.open = allAccExpanded;
+    });
+    opToggleAllAccBtn.textContent = allAccExpanded ? "Collapse All Subjects" : "Expand All Subjects";
+});
+
 // ========================================
-// BACK BUTTON – detail → grid
+// BACK BUTTON – detail -> grid
 // ========================================
 opDetailBackBtn.addEventListener("click", () => {
     opDetailView.classList.remove("visible");
     opSemGridView.style.display = "block";
     document.querySelectorAll(".op-sem-card").forEach(c => c.classList.remove("active-sem"));
     selectedSem = null;
-    // Reset filter dropdowns to "All"
     filterSubject.value = "all";
     filterMySem.value   = "all";
-    // Restore all card visibility
-    document.querySelectorAll(".op-sem-card").forEach(card => {
-        card.style.opacity = "1";
-        card.style.pointerEvents = "auto";
-        card.style.order = "0";
-    });
+    renderSemGrid();
 });
 
 // ========================================
-// TOP BACK LINK – handle detail view
-// ========================================
-topBackLink.addEventListener("click", (e) => {
-    if (opDetailView.classList.contains("visible")) {
-        e.preventDefault();
-        opDetailView.classList.remove("visible");
-        opSemGridView.style.display = "block";
-        document.querySelectorAll(".op-sem-card").forEach(c => c.classList.remove("active-sem"));
-    }
-});
-
-// ========================================
-// FILTER CHANGE – Course
+// FILTER EVENTS
 // ========================================
 filterCourse.addEventListener("change", () => {
     selectedCourse = filterCourse.value;
+    selectedYear = "all";
     opDetailView.classList.remove("visible");
     opSemGridView.style.display = "block";
     renderSemGrid();
 });
 
-// ========================================
-// FILTER CHANGE – Subject → navigate directly to semester + subject
-// ========================================
+filterYear?.addEventListener("change", () => {
+    selectedYear = filterYear.value || "all";
+    if (selectedSem && opDetailView.classList.contains("visible")) {
+        activateTab(activeTabId || "all", oldPapersDB[selectedCourse][selectedSem]);
+    } else {
+        renderSemGrid();
+    }
+});
+
+filterPaperSearch?.addEventListener("input", () => {
+    searchQuery = filterPaperSearch.value || "";
+    if (selectedSem && opDetailView.classList.contains("visible")) {
+        activateTab(activeTabId || "all", oldPapersDB[selectedCourse][selectedSem]);
+    } else {
+        renderSemGrid();
+    }
+});
+
 filterSubject.addEventListener("change", () => {
     const val = filterSubject.value;
-
-    // Reset My Sem filter
     if (val !== "all") filterMySem.value = "all";
 
     if (val === "all") {
-        // Back to grid, reset all card styles
         opDetailView.classList.remove("visible");
         opSemGridView.style.display = "block";
-        document.querySelectorAll(".op-sem-card").forEach(card => {
-            card.style.opacity = "1";
-            card.style.pointerEvents = "auto";
-            card.style.order = "0";
-        });
+        renderSemGrid();
         return;
     }
 
-    // Find the first semester that has this subject
     const courseData = oldPapersDB[selectedCourse];
     let foundSem = null;
     for (const semNum of Object.keys(courseData)) {
@@ -975,30 +1221,21 @@ filterSubject.addEventListener("change", () => {
     }
 
     if (foundSem) {
-        // Directly open that semester and jump to the subject tab
         openSemester(foundSem, val);
     }
 });
-// ========================================
-// FILTER CHANGE – My Semester Subject → navigate directly
-// ========================================
+
 filterMySem.addEventListener("change", () => {
     const val = filterMySem.value;
-    // Reset the other subject filter
     if (val !== "all") filterSubject.value = "all";
 
     if (val === "all") {
         opDetailView.classList.remove("visible");
         opSemGridView.style.display = "block";
-        document.querySelectorAll(".op-sem-card").forEach(card => {
-            card.style.opacity = "1";
-            card.style.pointerEvents = "auto";
-            card.style.order = "0";
-        });
+        renderSemGrid();
         return;
     }
 
-    // Find the first semester that has this subject
     const courseData = oldPapersDB[selectedCourse];
     let foundSem = null;
     for (const semNum of Object.keys(courseData)) {
@@ -1018,38 +1255,35 @@ filterMySem.addEventListener("change", () => {
 // DOWNLOAD HELPER – works for both local paths & Firebase Storage URLs
 // ========================================
 window.downloadPaper = async function(url, filename) {
-    if (!url) { alert('Download link not available.'); return; }
+    if (!url) { alert("Download link not available."); return; }
     try {
-        // For Firebase Storage / cross-origin URLs, fetch as blob first
-        if (url.startsWith('https://')) {
+        if (url.startsWith("https://")) {
             const resp = await fetch(url);
-            if (!resp.ok) throw new Error('Network error');
+            if (!resp.ok) throw new Error("Network error");
             const blob = await resp.blob();
             const blobUrl = URL.createObjectURL(blob);
-            const a = document.createElement('a');
+            const a = document.createElement("a");
             a.href = blobUrl;
-            a.download = filename.endsWith('.pdf') ? filename : filename + '.pdf';
+            a.download = filename.endsWith(".pdf") ? filename : filename + ".pdf";
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
         } else {
-            // Local file — standard anchor download
-            const a = document.createElement('a');
+            const a = document.createElement("a");
             a.href = url;
-            a.download = filename.endsWith('.pdf') ? filename : filename + '.pdf';
+            a.download = filename.endsWith(".pdf") ? filename : filename + ".pdf";
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
         }
-    } catch(e) {
-        // Fallback: open in new tab
-        window.open(url, '_blank');
+    } catch (e) {
+        window.open(url, "_blank");
     }
 };
 </script>
     <!-- ===== SITE FOOTER ===== -->
-    <footer class="rise-footer">
+    <footer class="rise-footer dash-footer">
 
         <!-- Ambient blobs -->
         <div class="rf-blob rf-blob-1"></div>
@@ -1183,7 +1417,7 @@ window.downloadPaper = async function(url, filename) {
                 </a>
             </div>
         </div>
-
     </footer>
+    <script defer src="rise-ui.js"></script>
 </body>
 </html>

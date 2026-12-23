@@ -4,64 +4,108 @@
 (function () {
   const NAV_SECTIONS = [
     {
+      id: 'home',
+      title: 'HOME',
+      items: [
+        { label: 'Campus Dashboard', url: 'index.html', match: ['index.html', ''], hashMatch: [''], icon: 'LayoutDashboard' }
+      ]
+    },
+    {
+      id: 'campus',
       title: 'MY CAMPUS',
       items: [
-        { label: 'Campus Dashboard', url: 'index.html', match: ['index.html', ''], icon: 'LayoutDashboard' },
-        { label: 'Community & Chat', url: 'index.html#create-post', match: [], icon: 'MessageSquare' },
+        { label: 'Community Feed', url: 'index.html#create-post', match: ['index.html'], hashMatch: ['#create-post'], icon: 'MessageSquare' },
+        { label: 'Semester Chat', url: 'index.html#chat', match: ['index.html'], hashMatch: ['#chat'], icon: 'Users' },
         { label: 'Events & Quizzes', url: 'events.html', match: ['events.html'], icon: 'CalendarCheck' },
-        { label: 'Lab Practicals', url: 'labs.html', match: ['labs.html'], icon: 'FlaskConical', badge: 'New' },
-        { label: 'Community Videos', url: 'suggestions.html', match: ['suggestions.html'], icon: 'PlaySquare', badge: 'New' },
-        { label: 'Video Library', url: 'library.html', match: ['library.html'], icon: 'BookmarkCheck' },
-        { label: 'Leaderboard', url: 'leaderboard.html', match: ['leaderboard.html'], icon: 'Trophy' }
+        { label: 'Leaderboard', url: 'leaderboard.html', match: ['leaderboard.html'], icon: 'Trophy' },
+        { label: 'Community Videos', url: 'suggestions.html', match: ['suggestions.html'], icon: 'PlaySquare' }
       ]
     },
     {
-      title: 'MY ACADEMICS',
+      id: 'academics',
+      title: 'ACADEMICS',
       items: [
-        { label: 'Study Hub & Syllabus', url: 'study.html', match: ['study.html', 'topics.html'], icon: 'GraduationCap' },
-        { label: 'Assignments & Exams', url: 'academics.html', match: ['academics.html'], icon: 'ClipboardCheck' },
-        { label: 'Old Papers', url: 'old-papers.html', match: ['old-papers.html', 'upload-paper.html'], icon: 'Files' }
+        { label: 'Study Hub', url: 'study.html', match: ['study.html'], icon: 'GraduationCap' },
+        { label: 'Syllabus Tracker', url: 'topics.html', match: ['topics.html'], icon: 'BookOpen' },
+        { label: 'Old Papers', url: 'old-papers.html', match: ['old-papers.html', 'upload-paper.html'], icon: 'Files' },
+        { label: 'Assignments', url: 'academics.html#assignments', match: ['academics.html'], hashMatch: ['#assignments', ''], icon: 'ClipboardCheck' },
+        { label: 'Exam Preparation', url: 'academics.html#exams', match: ['academics.html'], hashMatch: ['#exams'], icon: 'CalendarCheck' },
+        { label: 'Lab Practicals', url: 'labs.html', match: ['labs.html'], icon: 'FlaskConical' },
+        { label: 'Video Library', url: 'library.html', match: ['library.html'], icon: 'BookmarkCheck' }
       ]
     },
     {
-      title: 'MY PRODUCTIVITY',
+      id: 'productivity',
+      title: 'PRODUCTIVITY',
       items: [
-        { label: 'Productivity & Planner', url: 'productivity.html', match: ['productivity.html'], icon: 'Timer' },
-        { label: 'Projects', url: 'work.html', match: ['work.html'], icon: 'FolderKanban' }
+        {
+          id: 'prod-planner',
+          label: 'Productivity & Planner',
+          url: 'productivity.html',
+          match: ['productivity.html', 'work.html'],
+          icon: 'Timer',
+          children: [
+            { label: 'Smart Scheduler', url: 'productivity.html#scheduler', match: ['productivity.html'], hashMatch: ['#scheduler'], icon: 'CalendarDays' },
+            { label: 'Task Manager', url: 'productivity.html#tasks', match: ['productivity.html'], hashMatch: ['#tasks'], icon: 'ListChecks' },
+            { label: 'Focus Timer', url: 'productivity.html#timer', match: ['productivity.html'], hashMatch: ['#timer'], icon: 'Timer' },
+            { label: 'Projects', url: 'work.html', match: ['work.html'], icon: 'FolderKanban' },
+            { label: 'Goals & Habits', url: 'productivity.html#goals', match: ['productivity.html'], hashMatch: ['#goals'], icon: 'Target' }
+          ]
+        }
       ]
     },
     {
+      id: 'wellness',
       title: 'MY WELLNESS',
       items: [
-        { label: 'My Wellness', url: 'wellness.html', match: ['wellness.html'], icon: 'HeartPulse' }
+        {
+          id: 'wellness-overview',
+          label: 'Wellness Overview',
+          url: 'wellness.html',
+          match: ['wellness.html'],
+          icon: 'HeartPulse'
+        }
       ]
     },
     {
-      title: 'MY PROFILE',
+      id: 'ai',
+      title: 'AI TOOLS',
       items: [
-        { label: 'Analytics & Preferences', url: 'analytics.html', match: ['analytics.html'], icon: 'ChartNoAxesCombined' },
-        { label: 'Badges & Profile', url: 'profile.html', match: ['profile.html', 'add-back-subject.html'], icon: 'CircleUserRound' }
+        { label: 'Astra AI', url: 'ai-study.html', match: ['ai-study.html'], icon: 'Sparkles', badge: 'AI' }
+      ]
+    },
+    {
+      id: 'account',
+      title: 'ACCOUNT',
+      items: [
+        { label: 'Profile', url: 'profile.html', match: ['profile.html', 'add-back-subject.html'], icon: 'CircleUserRound' },
+        { label: 'Analytics', url: 'analytics.html', match: ['analytics.html'], hashMatch: ['', '#wellness'], icon: 'ChartNoAxesCombined' },
+        { label: 'Settings', url: 'analytics.html#preferences', match: ['analytics.html'], hashMatch: ['#preferences', '#settings'], icon: 'Settings2' }
       ]
     }
   ];
 
   const SEARCH_MODULES = [
     { title: 'Campus Dashboard', sub: 'Unified daily overview', url: 'index.html', keys: 'home dashboard campus overview' },
-    { title: 'Community Feed & Chat', sub: 'Campus posts & semester room', url: 'index.html#create-post', keys: 'community feed posts chat' },
+    { title: 'Community Feed', sub: 'Campus posts & study notes', url: 'index.html#create-post', keys: 'community feed posts notes' },
+    { title: 'Semester Chat', sub: 'Same-semester live batch chat', url: 'index.html#chat', keys: 'semester chat room batch messaging' },
+    { title: 'Events & Quizzes', sub: 'Campus quizzes & challenges', url: 'events.html', keys: 'events quizzes challenge badges' },
+    { title: 'Leaderboard', sub: 'Top campus scholars', url: 'leaderboard.html', keys: 'leaderboard ranking points' },
+    { title: 'Community Videos', sub: 'RISE, tech & semester study videos', url: 'suggestions.html', keys: 'community suggestions videos youtube tech semester playlist' },
     { title: 'Study Hub', sub: 'Subjects & semester progress', url: 'study.html', keys: 'study hub subjects syllabus' },
     { title: 'Syllabus Tracker', sub: 'Unit & topic mastery', url: 'topics.html', keys: 'topics syllabus units progress' },
-    { title: 'Assignments & Exams', sub: 'Deadlines & exam prep', url: 'academics.html', keys: 'assignments deadlines exams revision' },
-    { title: 'Old Question Papers', sub: 'University paper archives', url: 'old-papers.html', keys: 'old papers pyq exam pdf' },
-    { title: 'Smart Scheduler & Focus', sub: 'Timer, tasks, goals & schedule', url: 'productivity.html', keys: 'scheduler focus timer pomodoro tasks goals habits' },
-    { title: 'Projects & Quick Timer', sub: 'Classic 100x task board', url: 'work.html', keys: 'projects work todo pomodoro' },
+    { title: 'Old Papers', sub: 'University paper archives', url: 'old-papers.html', keys: 'old papers pyq exam pdf' },
+    { title: 'Assignments', sub: 'Deadlines & coursework tasks', url: 'academics.html#assignments', keys: 'assignments deadlines tasks coursework' },
+    { title: 'Exam Preparation', sub: 'Exam schedule & revision checklists', url: 'academics.html#exams', keys: 'exams preparation revision tests' },
+    { title: 'Lab Practicals', sub: 'Create & solve coding labs', url: 'labs.html', keys: 'lab practicals coding open selective submit score' },
+    { title: 'Video Library', sub: 'All saved study videos & playlists', url: 'library.html', keys: 'library saved videos bookmarks watch later notes' },
+    { title: 'Productivity & Planner', sub: 'Focus timer, tasks, scheduler & goals', url: 'productivity.html', keys: 'productivity planner timer tasks scheduler goals habits' },
+    { title: 'Projects', sub: 'Classic task board & project tracker', url: 'work.html', keys: 'projects work todo' },
     { title: 'Wellness Overview', sub: 'Hydration, activity, sleep & mood', url: 'wellness.html', keys: 'wellness water hydration activity sleep mood' },
-    { title: 'Unified Analytics', sub: 'Academic, productivity & wellness', url: 'analytics.html', keys: 'analytics charts progress settings preferences' },
-    { title: 'Events & Quizzes', sub: 'Campus quizzes & challenges', url: 'events.html', keys: 'events quizzes challenge badges' },
-    { title: 'Online Lab Practicals', sub: 'Create & solve coding labs', url: 'labs.html', keys: 'lab practicals coding open selective submit score' },
-    { title: 'Community Video Suggestions', sub: 'RISE, tech & semester study videos', url: 'suggestions.html', keys: 'community suggestions videos youtube tech semester playlist' },
-    { title: 'My Video Library', sub: 'All saved study videos & playlists', url: 'library.html', keys: 'library saved videos bookmarks watch later notes' },
-    { title: 'Leaderboard', sub: 'Top campus scholars', url: 'leaderboard.html', keys: 'leaderboard ranking points' },
-    { title: 'Profile & Badges', sub: 'Identity, backlogs & achievements', url: 'profile.html', keys: 'profile account badges report' },
+    { title: 'Astra AI', sub: 'Context-aware AI study assistant', url: 'ai-study.html', keys: 'astra ai assistant study buddy help' },
+    { title: 'Profile', sub: 'Identity, backlogs & achievements', url: 'profile.html', keys: 'profile account badges report' },
+    { title: 'Analytics', sub: 'Academic, productivity & wellness', url: 'analytics.html', keys: 'analytics charts progress' },
+    { title: 'Settings', sub: 'Study targets & notification settings', url: 'analytics.html#preferences', keys: 'settings preferences targets notifications' },
     { title: 'Upload Question Paper', sub: 'Contribute & earn +10 pts', url: 'upload-paper.html', keys: 'upload contribute paper pdf' }
   ];
 
@@ -70,33 +114,142 @@
     return seg === '' ? 'index.html' : seg;
   }
 
+  function isNavItemActive(item, currentPage, currentHash) {
+    if (!item || !Array.isArray(item.match) || !item.match.includes(currentPage)) return false;
+    if (Array.isArray(item.hashMatch)) {
+      return item.hashMatch.includes(currentHash);
+    }
+    if (typeof item.hashMatch === 'string') {
+      return item.hashMatch === currentHash || (item.hashMatch === '' && !currentHash);
+    }
+    return true;
+  }
+
+  function readUiStateMap(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeUiStateMap(key, map) {
+    try {
+      localStorage.setItem(key, JSON.stringify(map));
+    } catch {}
+  }
+
   function renderUnifiedSidebar(iconSvg) {
     const nav = document.querySelector('.sidebar .sidebar-nav');
     if (!nav) return;
 
     const currentPage = getActiveFilename();
     const currentHash = window.location.hash || '';
+    const savedGroups = readUiStateMap('rise_nav_expanded_groups');
+    const savedSubs = readUiStateMap('rise_nav_expanded_subs');
+
+    const renderLink = (item, extraClass = '') => {
+      const childActive = Array.isArray(item.children)
+        ? item.children.some(c => isNavItemActive(c, currentPage, currentHash))
+        : false;
+      const isSelfActive = isNavItemActive(item, currentPage, currentHash);
+      const isActive = isSelfActive || childActive;
+
+      if (Array.isArray(item.children) && item.children.length > 0) {
+        const subExpanded = typeof savedSubs[item.id] === 'boolean'
+          ? (savedSubs[item.id] || isActive)
+          : isActive;
+
+        const childrenHtml = item.children.map(sub => {
+          const subActive = isNavItemActive(sub, currentPage, currentHash);
+          return `
+            <a href="${sub.url}" class="sb-nav-item sb-sub-item ${subActive ? 'active' : ''}" data-nav-url="${sub.url}">
+              <span class="sb-icon">${iconSvg(sub.icon, 16)}</span>
+              <span>${sub.label}</span>
+            </a>
+          `;
+        }).join('');
+
+        return `
+          <div class="sb-parent-wrap ${subExpanded ? '' : 'is-sub-collapsed'}" data-sub-wrap="${item.id}">
+            <div class="sb-parent-row">
+              <a href="${item.url}" class="sb-nav-item ${isActive ? 'active' : ''}" data-nav-url="${item.url}" title="${item.label}">
+                <span class="sb-icon">${iconSvg(item.icon, 18)}</span>
+                <span>${item.label}</span>
+              </a>
+              <button type="button" class="sb-sub-toggle" data-toggle-sub="${item.id}" aria-expanded="${subExpanded}" aria-label="Toggle ${item.label} sub-items">
+                ${iconSvg('ChevronDown', 13)}
+              </button>
+            </div>
+            <div class="sb-sub-panel">
+              <div class="sb-sub-list">${childrenHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <a href="${item.url}" class="sb-nav-item ${extraClass} ${isActive ? 'active' : ''}" data-nav-url="${item.url}" title="${item.label}">
+          <span class="sb-icon">${iconSvg(item.icon, 18)}</span>
+          <span>${item.label}</span>
+          ${item.badge ? `<span class="sb-beta-pill">${item.badge}</span>` : ''}
+        </a>
+      `;
+    };
 
     nav.innerHTML = NAV_SECTIONS.map(sec => {
-      const itemsHtml = sec.items.map(item => {
-        let isActive = false;
-        if (item.match.includes(currentPage)) {
-          if (typeof item.hashMatch === 'string') {
-            isActive = item.hashMatch === currentHash || (item.hashMatch === '' && !currentHash);
-          } else {
-            isActive = true;
-          }
-        }
-        return `
-          <a href="${item.url}" class="sb-nav-item ${isActive ? 'active' : ''}" data-nav-url="${item.url}">
-            <span class="sb-icon">${iconSvg(item.icon, 19)}</span>
-            <span>${item.label}</span>
-            ${item.badge ? `<span class="sb-beta-pill">${item.badge}</span>` : ''}
-          </a>
-        `;
-      }).join('');
-      return `<div class="nav-section-title">${sec.title}</div>${itemsHtml}`;
+      const hasActive = sec.items.some(item =>
+        isNavItemActive(item, currentPage, currentHash) ||
+        (Array.isArray(item.children) && item.children.some(c => isNavItemActive(c, currentPage, currentHash)))
+      );
+      const isExpanded = typeof savedGroups[sec.id] === 'boolean'
+        ? (savedGroups[sec.id] || hasActive)
+        : (sec.id === 'home' || hasActive);
+
+      const itemsHtml = sec.items.map(item => renderLink(item)).join('');
+      return `
+        <div class="nav-group ${hasActive ? 'has-active' : ''} ${isExpanded ? '' : 'is-collapsed'}" data-nav-group="${sec.id}">
+          <button type="button" class="nav-group-btn" data-toggle-group="${sec.id}" aria-expanded="${isExpanded}">
+            <span>${sec.title}</span>
+            <span class="nav-group-chevron">${iconSvg('ChevronDown', 13)}</span>
+          </button>
+          <div class="nav-group-panel">
+            <div class="nav-group-items">${itemsHtml}</div>
+          </div>
+        </div>
+      `;
     }).join('');
+
+    // Collapsible category toggle listeners
+    nav.querySelectorAll('[data-toggle-group]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const gid = btn.dataset.toggleGroup;
+        const groupEl = btn.closest('.nav-group');
+        if (!groupEl) return;
+        const nowCollapsed = groupEl.classList.toggle('is-collapsed');
+        btn.setAttribute('aria-expanded', String(!nowCollapsed));
+        const st = readUiStateMap('rise_nav_expanded_groups');
+        st[gid] = !nowCollapsed;
+        writeUiStateMap('rise_nav_expanded_groups', st);
+      });
+    });
+
+    // Nested sub-menu toggle listeners (Productivity & Planner / Wellness Overview)
+    nav.querySelectorAll('[data-toggle-sub]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const sid = btn.dataset.toggleSub;
+        const wrapEl = btn.closest('.sb-parent-wrap');
+        if (!wrapEl) return;
+        const nowCollapsed = wrapEl.classList.toggle('is-sub-collapsed');
+        btn.setAttribute('aria-expanded', String(!nowCollapsed));
+        const st = readUiStateMap('rise_nav_expanded_subs');
+        st[sid] = !nowCollapsed;
+        writeUiStateMap('rise_nav_expanded_subs', st);
+      });
+    });
 
     // Handle same-page hash navigation smoothly (e.g., index.html#chat opens Semester Chat tab)
     nav.querySelectorAll('a.sb-nav-item').forEach(link => {
@@ -105,14 +258,20 @@
         const href = link.getAttribute('href') || '';
         if (currentPage === 'index.html' && href === 'index.html#chat') {
           document.getElementById('tabGroupChat')?.click();
+          document.getElementById('homeCommunitySection')?.scrollIntoView({ behavior: 'smooth' });
         } else if (currentPage === 'index.html' && href === 'index.html#create-post') {
           document.getElementById('tabCommunityFeed')?.click();
+          document.getElementById('create-post')?.scrollIntoView({ behavior: 'smooth' });
+        } else if (currentPage === 'index.html' && href === 'index.html') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       });
     });
 
     if (currentPage === 'index.html' && currentHash === '#chat') {
       setTimeout(() => document.getElementById('tabGroupChat')?.click(), 120);
+    } else if (currentPage === 'index.html' && currentHash === '#create-post') {
+      setTimeout(() => document.getElementById('tabCommunityFeed')?.click(), 120);
     }
   }
 
@@ -136,10 +295,10 @@
     const currentPage = getActiveFilename();
     const tabs = [
       { label: 'Home', url: 'index.html', match: ['index.html', ''], icon: 'Home' },
-      { label: 'Study', url: 'study.html', match: ['study.html', 'topics.html', 'academics.html', 'old-papers.html'], icon: 'GraduationCap' },
-      { label: 'Videos', url: 'suggestions.html', match: ['suggestions.html', 'library.html'], icon: 'PlaySquare' },
-      { label: 'Labs', url: 'labs.html', match: ['labs.html', 'events.html'], icon: 'FlaskConical' },
-      { label: 'Profile', url: 'profile.html', match: ['profile.html', 'analytics.html', 'leaderboard.html', 'wellness.html', 'productivity.html', 'work.html'], icon: 'CircleUserRound' }
+      { label: 'Campus', url: 'events.html', match: ['events.html', 'leaderboard.html', 'suggestions.html'], icon: 'CalendarCheck' },
+      { label: 'Academics', url: 'study.html', match: ['study.html', 'topics.html', 'old-papers.html', 'upload-paper.html', 'academics.html', 'labs.html', 'library.html'], icon: 'GraduationCap' },
+      { label: 'Planner', url: 'productivity.html', match: ['productivity.html', 'work.html', 'wellness.html', 'ai-study.html'], icon: 'Timer' },
+      { label: 'Profile', url: 'profile.html', match: ['profile.html', 'analytics.html', 'add-back-subject.html'], icon: 'CircleUserRound' }
     ];
     mob.innerHTML = tabs.map(t => {
       const active = t.match.includes(currentPage);
@@ -300,6 +459,7 @@
     renderUnifiedSidebar(iconSvg);
     populateChromeIcons(iconSvg);
     renderUnifiedMobileNav(iconSvg);
+    window.addEventListener('hashchange', () => renderUnifiedSidebar(iconSvg));
     initNotificationCenter(dataMod, iconSvg).catch(err => console.warn('Notif init note:', err));
 
     const collapseBtn = document.getElementById('sidebarCollapseBtn');
@@ -378,16 +538,25 @@
       const badgeEl = document.getElementById('heroCourseBadge');
       const creatorNameEl = document.getElementById('postCreatorName');
       const creatorAvatarImg = document.querySelector('#postCreatorAvatar img');
+      const pfNameEl = document.getElementById('pfName');
+      const pfAvatarImg = document.getElementById('pfAvatar');
+
+      let cachedProf = null;
+      try { cachedProf = JSON.parse(localStorage.getItem('rise_cached_profile') || 'null'); } catch {}
 
       let rawName = 'RISE Scholar';
       if (heroNameEl && heroNameEl.textContent && heroNameEl.textContent !== 'Student!') {
         rawName = heroNameEl.textContent.replace(/!+$/, '').trim();
+      } else if (pfNameEl && pfNameEl.textContent && pfNameEl.textContent !== '--') {
+        rawName = pfNameEl.textContent.trim();
       } else if (creatorNameEl && creatorNameEl.textContent && creatorNameEl.textContent !== 'Student') {
         rawName = creatorNameEl.textContent.trim();
+      } else if (cachedProf && cachedProf.studentName) {
+        rawName = cachedProf.studentName.trim();
       }
 
-      const branch = localStorage.getItem('studentBranch') || 'IMCA';
-      const sem = localStorage.getItem('studentSemester') || '';
+      const branch = (cachedProf && cachedProf.branch) || localStorage.getItem('studentBranch') || 'IMCA';
+      const sem = (cachedProf && cachedProf.semester) || localStorage.getItem('studentSemester') || '';
       const roleText = (badgeEl && badgeEl.textContent.trim())
         ? badgeEl.textContent.trim()
         : (sem ? `${branch} · Sem ${sem}` : `${branch} Campus`);
@@ -404,7 +573,10 @@
       if (sbRole) sbRole.textContent = roleText;
       if (topName) topName.textContent = rawName;
 
-      const photoSrc = creatorAvatarImg ? creatorAvatarImg.getAttribute('src') : '';
+      const photoSrc = (pfAvatarImg && pfAvatarImg.getAttribute('src'))
+        || (creatorAvatarImg && creatorAvatarImg.getAttribute('src'))
+        || (cachedProf && cachedProf.photoURL)
+        || '';
       if (photoSrc) {
         if (sbAvatar) sbAvatar.innerHTML = `<img src="${photoSrc}" alt="${escapeHtml(rawName)}" onerror="this.parentElement.textContent='${initials}'">`;
         if (topAvatar) topAvatar.innerHTML = `<img src="${photoSrc}" alt="${escapeHtml(rawName)}" onerror="this.parentElement.textContent='${initials}'">`;
@@ -415,12 +587,12 @@
     };
 
     syncIdentityUI();
-    const targets = ['heroName', 'heroCourseBadge', 'postCreatorName', 'postCreatorAvatar']
+    const targets = ['heroName', 'heroCourseBadge', 'postCreatorName', 'postCreatorAvatar', 'pfName', 'pfAvatar']
       .map(id => document.getElementById(id))
       .filter(Boolean);
     if (targets.length > 0) {
       const mo = new MutationObserver(syncIdentityUI);
-      targets.forEach(t => mo.observe(t, { childList: true, characterData: true, subtree: true }));
+      targets.forEach(t => mo.observe(t, { childList: true, characterData: true, subtree: true, attributes: true }));
     }
   }
 

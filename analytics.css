@@ -1,6 +1,36 @@
 /* ==========================================================================
-   ANALYTICS.CSS — Unified Academic, Productivity & Wellness Analytics + Settings
+   ANALYTICS.CSS — Stage 7 Unified Analytics & Settings Palette
+   Palette: Purple (#5546D8), Lavender (#F3F1FF), Peach (#FFE1D9 / #F28B78),
+   Gold (#F5C542), Warm Cream (#FFF8EC), Crisp White (#FFFFFF), Charcoal (#191715)
    ========================================================================== */
+
+.analytics-scope-main {
+  --bg-main: #FFF8EC;
+  --background: #FFF8EC;
+  background: #FFF8EC;
+}
+
+.analytics-scope-main .dash-hero.ana-hero {
+  display: block;
+  background:
+    radial-gradient(circle at 86% 24%, rgba(245, 197, 66, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 12% 86%, rgba(255, 225, 217, 0.16) 0%, transparent 44%),
+    linear-gradient(122deg, #191715 0%, #271F6E 54%, #5546D8 100%);
+  border: 1px solid rgba(245, 197, 66, 0.28);
+  box-shadow: 0 18px 38px rgba(39, 31, 110, 0.18);
+}
+
+.analytics-scope-main .ana-hero .hero-eyebrow {
+  background: rgba(245, 197, 66, 0.16);
+  border-color: rgba(245, 197, 66, 0.36);
+  color: #F5C542;
+}
+.analytics-scope-main .ana-hero .hero-name {
+  color: #F5C542;
+}
+.analytics-scope-main .ana-hero .hero-script {
+  color: #F3F1FF;
+}
 
 .ana-bar {
   display: flex;
@@ -16,10 +46,10 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
   border-radius: 16px;
-  box-shadow: var(--shadow-xs);
+  box-shadow: 0 4px 12px rgba(25, 23, 21, 0.04);
 }
 
 .ana-tab {
@@ -30,7 +60,7 @@
   border-radius: 12px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--text-muted);
+  color: #594333;
   font-family: var(--font-display);
   font-size: 0.85rem;
   font-weight: 700;
@@ -39,31 +69,31 @@
 }
 
 .ana-tab:hover {
-  background: var(--light-mint);
-  color: var(--deep-green);
+  background: #F3F1FF;
+  color: #5546D8;
 }
 
 .ana-tab:focus-visible {
-  outline: 2px solid var(--brand-gold);
+  outline: 2px solid #F5C542;
   outline-offset: 2px;
 }
 
 .ana-tab.active {
-  background: linear-gradient(135deg, #062D27 0%, #0C4037 100%);
-  color: var(--surface);
-  box-shadow: 0 6px 16px rgba(6, 45, 39, 0.2);
+  background: linear-gradient(135deg, #271F6E 0%, #5546D8 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(85, 70, 216, 0.24);
 }
 
 .ana-tab.active svg {
-  color: #FFC928;
+  color: #F5C542;
 }
 
 .ana-range {
   display: inline-flex;
   gap: 6px;
   padding: 5px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
   border-radius: 14px;
 }
 
@@ -75,7 +105,7 @@
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--text-muted);
+  color: #594333;
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
@@ -83,14 +113,14 @@
 }
 
 .ana-range-btn:hover {
-  background: var(--light-mint);
-  color: var(--deep-green);
+  background: #F3F1FF;
+  color: #5546D8;
 }
 
 .ana-range-btn.active {
-  background: rgba(255, 201, 40, 0.22);
-  color: #062D27;
-  border-color: rgba(255, 201, 40, 0.6);
+  background: rgba(245, 197, 66, 0.25);
+  color: #191715;
+  border-color: rgba(245, 197, 66, 0.72);
 }
 
 .ana-kpi-grid {
@@ -101,17 +131,17 @@
 }
 
 .ana-kpi-card {
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
+  border-radius: 18px;
   padding: 18px;
-  box-shadow: var(--shadow-subtle);
+  box-shadow: 0 6px 18px rgba(25, 23, 21, 0.04);
 }
 
 .ana-kpi-lbl {
   font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  font-weight: 800;
+  color: #594333;
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
@@ -120,13 +150,13 @@
   font-family: var(--font-display);
   font-size: 1.65rem;
   font-weight: 800;
-  color: var(--deep-green);
+  color: #5546D8;
   margin: 4px 0 2px;
 }
 
 .ana-kpi-sub {
   font-size: 0.76rem;
-  color: var(--text-muted);
+  color: #594333;
 }
 
 .ana-charts-grid {
@@ -137,18 +167,18 @@
 }
 
 .ana-card {
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
+  border-radius: 20px;
   padding: 22px;
-  box-shadow: var(--shadow-subtle);
+  box-shadow: 0 6px 18px rgba(25, 23, 21, 0.04);
 }
 
 .ana-card-title {
   font-family: var(--font-display);
   font-size: 1.04rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: #191715;
   margin-bottom: 14px;
   display: flex;
   align-items: center;
@@ -167,11 +197,13 @@
   justify-content: center;
   text-align: center;
   min-height: 200px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 12px;
+  border: 1.5px dashed rgba(85, 70, 216, 0.25);
+  border-radius: 14px;
   padding: 20px;
-  color: var(--text-muted);
+  background: #FFF8EC;
+  color: #594333;
   font-size: 0.86rem;
+  font-weight: 600;
 }
 
 /* Preferences & Personalization Card */
@@ -184,28 +216,33 @@
 .ana-field label {
   display: block;
   font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  font-weight: 800;
+  color: #5546D8;
   text-transform: uppercase;
   margin-bottom: 5px;
 }
 
 .ana-input {
   width: 100%;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-main);
-  color: var(--text-main);
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(85, 70, 216, 0.2);
+  background: #FFF8EC;
+  color: #191715;
   font-size: 0.86rem;
   font-family: inherit;
+  outline: none;
+}
+.ana-input:focus {
+  background: #FFFFFF;
+  border-color: #5546D8;
 }
 
 .ana-notif-checks {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 20px;
-  margin: 14px 0;
+  margin: 16px 0;
 }
 
 .ana-check-lbl {
@@ -214,8 +251,26 @@
   gap: 7px;
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--text-main);
+  color: #191715;
   cursor: pointer;
+}
+.ana-check-lbl input {
+  accent-color: #5546D8;
+}
+
+.analytics-scope-main .btn-rise-primary {
+  background: #5546D8;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.analytics-scope-main .btn-rise-primary:hover {
+  background: #191715;
+  color: #F5C542;
 }
 
 @media (max-width: 1024px) {

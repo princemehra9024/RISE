@@ -1,18 +1,78 @@
 /* ==========================================================================
-   ACADEMICS.CSS — Assignments Manager & Exam Preparation Workspace
-   Calm Academic SaaS Palette
+   ACADEMICS.CSS — Stage 3 Assignments Manager & Exam Preparation Workspace
+   Purple (#5546D8) & Soft Lavender (#F3F1FF), Warm Cream (#FFF8EC) & White,
+   Golden Yellow (#F5C542) progress indicators, Peach/Coral (#FFE1D9 / #F28B78)
    ========================================================================== */
 
+/* Hero Readiness Summary Card */
+.acad-summary-card {
+  min-width: 230px;
+  background: #FFFFFF;
+  color: #191715;
+  border-radius: 18px;
+  padding: 15px 18px;
+  border: 1px solid rgba(243, 241, 255, 0.35);
+  box-shadow: 0 10px 26px rgba(25, 23, 21, 0.14);
+}
+
+.acad-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.acad-summary-head span {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #594333;
+}
+
+.acad-summary-head strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #5546D8;
+}
+
+.acad-summary-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(85, 70, 216, 0.12);
+}
+
+.acad-stat-cell strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #191715;
+  line-height: 1.1;
+}
+
+.acad-stat-cell span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #594333;
+}
+
+/* Primary Workspace Tabs */
 .acad-tabs {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 8px;
   padding: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
   border-radius: 16px;
-  box-shadow: var(--shadow-xs);
-  margin-bottom: 22px;
+  box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
+  margin-bottom: 20px;
 }
 
 .acad-tab {
@@ -23,59 +83,84 @@
   border-radius: 12px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--text-muted);
+  color: #594333;
   font-family: var(--font-display);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s var(--transition-smooth);
+  transition: all 0.18s ease;
 }
 
 .acad-tab:hover {
-  background: var(--light-mint);
-  color: var(--deep-green);
-}
-
-.acad-tab:focus-visible {
-  outline: 2px solid var(--brand-gold);
-  outline-offset: 2px;
+  background: #F3F1FF;
+  color: #5546D8;
 }
 
 .acad-tab.active {
-  background: linear-gradient(135deg, #062D27 0%, #0C4037 100%);
-  color: var(--surface);
-  box-shadow: 0 6px 16px rgba(6, 45, 39, 0.2);
+  background: #5546D8;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(85, 70, 216, 0.24);
 }
 
 .acad-tab.active svg {
-  color: #FFC928;
+  color: #F5C542;
+}
+
+/* Exam Sub-Tabs */
+.acad-subtabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  background: #F3F1FF;
+  border: 1px solid rgba(85, 70, 216, 0.18);
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+.acad-subtab {
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #594333;
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.acad-subtab.active {
+  background: #5546D8;
+  color: #FFFFFF;
 }
 
 .acad-layout {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  gap: 22px;
+  grid-template-columns: 350px minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
 }
 
 .acad-card {
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
+  border-radius: 20px;
   padding: 22px;
-  box-shadow: var(--shadow-subtle);
+  box-shadow: 0 6px 20px rgba(25, 23, 21, 0.05);
 }
 
 .acad-card-title {
   font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 800;
-  color: var(--text-main);
+  color: #191715;
   margin-bottom: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .acad-form {
@@ -86,12 +171,12 @@
 
 .acad-field label {
   display: block;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: #594333;
   margin-bottom: 5px;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.04em;
 }
 
 .acad-input,
@@ -99,21 +184,21 @@
 .acad-textarea {
   width: 100%;
   padding: 10px 13px;
-  border-radius: 10px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-main);
-  color: var(--text-main);
-  font-size: 0.88rem;
+  border-radius: 11px;
+  border: 1px solid rgba(85, 70, 216, 0.18);
+  background: #FFF8EC;
+  color: #191715;
+  font-size: 0.86rem;
   font-family: inherit;
   outline: none;
-  transition: border-color 0.18s ease;
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
 
 .acad-input:focus,
 .acad-select:focus,
 .acad-textarea:focus {
-  border-color: var(--deep-green);
-  background: var(--surface);
+  border-color: #5546D8;
+  background: #FFFFFF;
 }
 
 .acad-row-2 {
@@ -122,12 +207,59 @@
   gap: 10px;
 }
 
-.acad-toolbar {
+.acad-btn-primary {
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: none;
+  background: #5546D8;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.acad-btn-primary:hover {
+  background: #372BA3;
+  transform: translateY(-1px);
+}
+
+/* Status Strip inside Assignments List Card */
+.acad-status-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.acad-stat-chip {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: #F3F1FF;
+  color: #5546D8;
+}
+
+.acad-stat-chip.is-warn {
+  background: #FFE1D9;
+  color: #9D3422;
+}
+
+.acad-stat-chip.is-gold {
+  background: rgba(245, 197, 66, 0.28);
+  color: #7A5400;
+}
+
+/* Toolbar & Filters */
+.acad-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin-bottom: 16px;
 }
 
@@ -138,48 +270,137 @@
 }
 
 .acad-pill {
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-main);
-  color: var(--text-muted);
-  font-size: 0.8rem;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(85, 70, 216, 0.16);
+  background: #FFF8EC;
+  color: #594333;
+  font-size: 0.77rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.18s ease;
-}
-.acad-pill:hover {
-  background: var(--light-mint);
-  color: var(--deep-green);
-  border-color: var(--primary-sage);
-}
-.acad-pill.active {
-  background: var(--deep-green);
-  color: #FFE58A;
-  border-color: var(--deep-green);
-}
-  border-color: var(--deep-green);
+  transition: all 0.15s ease;
 }
 
+.acad-pill:hover {
+  background: #F3F1FF;
+  color: #5546D8;
+}
+
+.acad-pill.active {
+  background: #5546D8;
+  color: #FFFFFF;
+  border-color: #5546D8;
+}
+
+.acad-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acad-select-compact {
+  width: auto;
+  flex: 1 1 160px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+}
+
+.acad-search-compact {
+  flex: 1 1 180px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+}
+
+/* Assignments List & Pending vs Completed Distinction */
 .acad-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.acad-item {
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-main);
-  border-radius: 14px;
-  padding: 15px 16px;
+.acad-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #5546D8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 4px;
+}
+
+.acad-group-heading span {
+  font-size: 0.72rem;
+  color: #594333;
+  text-transform: none;
+}
+
+.acad-done-drawer,
+.acad-subject-group {
+  border: 1px solid rgba(85, 70, 216, 0.14);
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: #F3F1FF;
+  margin-top: 6px;
+}
+
+.acad-done-drawer > summary,
+.acad-subject-group > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #5546D8;
+}
+
+.acad-done-drawer > summary::-webkit-details-marker,
+.acad-subject-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.acad-done-drawer-body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: border-color 0.18s ease;
+  margin-top: 12px;
+}
+
+.acad-item {
+  border: 1px solid rgba(85, 70, 216, 0.15);
+  background: #FFF8EC;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.16s ease;
 }
 
 .acad-item:hover {
-  border-color: var(--primary-sage);
+  border-color: #5546D8;
+}
+
+.acad-item.is-overdue {
+  border-left: 4px solid #F28B78;
+  background: #FFF5F2;
+}
+
+.acad-item.is-completed {
+  background: #FFFFFF;
+  border-style: dashed;
+  border-color: rgba(85, 70, 216, 0.24);
+  opacity: 0.86;
+}
+
+.acad-item.is-completed .acad-item-title {
+  text-decoration: line-through;
+  color: #594333;
 }
 
 .acad-item-head {
@@ -187,18 +408,19 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .acad-item-title {
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.96rem;
-  color: var(--text-main);
+  color: #191715;
 }
 
 .acad-item-meta {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  margin-top: 2px;
+  font-size: 0.77rem;
+  color: #594333;
+  margin-top: 3px;
 }
 
 .acad-badges {
@@ -209,17 +431,18 @@
 }
 
 .acad-badge {
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  border-radius: 999px;
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
-.acad-badge--high { background: var(--warm-peach); color: #7A3E1D; }
-.acad-badge--medium { background: var(--soft-blue); color: #244568; }
-.acad-badge--low { background: var(--soft-sage); color: var(--deep-green); }
-.acad-badge--status { background: var(--surface); border: 1px solid var(--border-subtle); color: var(--text-main); }
-.acad-badge--done { background: var(--deep-green); color: var(--surface); }
+.acad-badge--high { background: #FFE1D9; color: #9D3422; }
+.acad-badge--medium { background: rgba(245, 197, 66, 0.28); color: #7A5400; }
+.acad-badge--low { background: #F3F1FF; color: #5546D8; }
+.acad-badge--purple { background: #F3F1FF; color: #5546D8; }
+.acad-badge--status { background: #FFFFFF; border: 1px solid rgba(89, 67, 51, 0.18); color: #594333; }
+.acad-badge--done { background: #5546D8; color: #FFFFFF; }
 
 .acad-item-actions {
   display: flex;
@@ -227,45 +450,84 @@
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid rgba(85, 70, 216, 0.1);
   padding-top: 10px;
 }
 
 .acad-btn-sm {
-  padding: 6px 11px;
-  border-radius: 8px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface);
-  color: var(--text-main);
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(85, 70, 216, 0.2);
+  background: #FFFFFF;
+  color: #191715;
   font-size: 0.76rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .acad-btn-sm:hover {
-  background: var(--soft-sage);
-  color: var(--deep-green);
+  background: #F3F1FF;
+  color: #5546D8;
+}
+
+.acad-btn-toggle-done {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #5546D8;
+  background: #F3F1FF;
+  color: #5546D8;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.acad-btn-toggle-done:hover {
+  background: #5546D8;
+  color: #FFFFFF;
 }
 
 .acad-progress-track {
-  height: 7px;
-  background: var(--soft-sage);
-  border-radius: var(--radius-pill);
+  height: 8px;
+  background: #F3F1FF;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .acad-progress-fill {
   height: 100%;
-  background: var(--deep-green);
-  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #F5C542 0%, #F7D469 100%);
+  border-radius: 999px;
   transition: width 0.35s ease;
+}
+
+/* Expandable Exam Revision Checklist */
+.acad-exam-checklist {
+  background: #FFFFFF;
+  border: 1px solid rgba(85, 70, 216, 0.14);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.acad-exam-checklist > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: #5546D8;
+}
+
+.acad-exam-checklist > summary::-webkit-details-marker {
+  display: none;
 }
 
 .acad-checklist {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 6px;
+  gap: 7px;
+  margin-top: 10px;
 }
 
 .acad-check-row {
@@ -274,10 +536,10 @@
   justify-content: space-between;
   gap: 8px;
   padding: 7px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  background: #FFF8EC;
+  border: 1px solid rgba(89, 67, 51, 0.12);
   border-radius: 9px;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
 }
 
 .acad-check-row label {
@@ -290,19 +552,164 @@
 
 .acad-check-row input:checked + span {
   text-decoration: line-through;
-  color: var(--text-muted);
+  color: #76583F;
+}
+
+.acad-ai-chip {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #5546D8;
+  text-decoration: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #F3F1FF;
+  flex-shrink: 0;
+}
+
+.acad-ai-chip:hover {
+  background: #5546D8;
+  color: #FFFFFF;
+}
+
+/* Subject Readiness Grid */
+.acad-readiness-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.acad-ready-card {
+  background: #FFF8EC;
+  border: 1px solid rgba(85, 70, 216, 0.14);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.acad-ready-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.acad-ready-svg {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #F3F1FF;
+  padding: 5px;
+  flex-shrink: 0;
+}
+
+.acad-ready-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+.acad-ready-card h3 {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #191715;
+  line-height: 1.3;
+}
+
+.acad-ready-meta {
+  font-size: 0.75rem;
+  color: #594333;
+  margin-top: 2px;
+}
+
+.acad-ready-pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.acad-ready-pending-item {
+  font-size: 0.76rem;
+  color: #191715;
+  background: #FFFFFF;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(89, 67, 51, 0.1);
+}
+
+/* Exam Tools Hub Grid */
+.acad-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.acad-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #FFF8EC;
+  border: 1px solid rgba(85, 70, 216, 0.15);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.acad-tool-card:hover {
+  transform: translateY(-2px);
+  border-color: #5546D8;
+  background: #FFFFFF;
+}
+
+.acad-tool-ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #F3F1FF;
+  color: #5546D8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.acad-tool-ico svg {
+  width: 22px;
+  height: 22px;
+}
+
+.acad-tool-card strong {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #191715;
+}
+
+.acad-tool-card p {
+  font-size: 0.79rem;
+  color: #594333;
+  line-height: 1.45;
+}
+
+.acad-tool-cta {
+  margin-top: auto;
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: #5546D8;
 }
 
 .acad-empty {
   text-align: center;
-  padding: 36px 20px;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
-  color: var(--text-muted);
+  padding: 34px 20px;
+  border: 1px dashed rgba(85, 70, 216, 0.25);
+  border-radius: 18px;
+  background: #FFF8EC;
+  color: #594333;
   font-size: 0.88rem;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1024px) {
   .acad-layout {
     grid-template-columns: 1fr;
   }

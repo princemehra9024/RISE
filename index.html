@@ -313,7 +313,7 @@
         </aside>
 
         <!-- ===== MAIN CONTENT ===== -->
-        <main class="dash-main">
+        <main class="dash-main pw-home-main">
 
             <!-- ===== TOP NAVIGATION BAR ===== -->
             <div class="rise-topbar">
@@ -390,263 +390,227 @@
                         <div class="rise-dropdown-header">
                             <span class="rise-dropdown-title">Student Account</span>
                         </div>
-                        <a href="profile.html" class="rise-dropdown-link">My Profile &amp; Analytics</a>
+                        <a href="profile.html" class="rise-dropdown-link">My Profile</a>
                         <a href="study.html" class="rise-dropdown-link">Study Hub</a>
-                        <a href="upload-paper.html" class="rise-dropdown-link">Upload Question Paper</a>
+                        <a href="analytics.html#preferences" class="rise-dropdown-link">Settings</a>
                         <button type="button" id="signOutBtn" class="rise-dropdown-link">Sign Out</button>
                     </div>
                 </div>
             </div>
 
-            <!-- ===== CAMPUS HERO SECTION (Real College Photograph) ===== -->
-            <header class="dash-hero">
-                <div class="hero-left">
-                    <div class="hero-eyebrow"><span id="heroDateWeekday">Today</span> &middot; RISE Campus Ecosystem
-                    </div>
-                    <h1 class="hero-title">
-                        Hello, <span class="hero-name" id="heroName">Student!</span>
-                    </h1>
-                    <div class="hero-badge" id="heroCourseBadge" style="display: none;"></div>
-                    <p class="hero-script">Keep learning, keep growing — you're doing great.</p>
-                    <p class="hero-sub">Track your semester milestones, collaborate with classmates, and access curated
-                        campus resources in one workspace.</p>
+            <!-- ===== HOMEPAGE OVERVIEW (6 Focused Sections) ===== -->
+            <div id="homeOverviewPane" class="pw-home-overview">
 
-                    <div class="hero-actions">
-                        <button id="viewProfileBtn" class="hero-btn hero-btn-primary">
-                            View Profile ↗
-                        </button>
-                        <button id="oldPapersBtn" class="hero-btn hero-btn-secondary">
-                            Old Papers ↗
-                        </button>
+                <!-- 1. CAMPUS HERO SECTION (Real Original Campus Building Photo) -->
+                <header class="pw-home-hero" id="homeHeroSection">
+                    <div class="pw-hero-content">
+                        <div class="pw-hero-meta">
+                            <span class="pw-hero-eyebrow"><span id="heroDateWeekday">Today</span> &middot; RISE University</span>
+                            <span class="hero-badge" id="heroCourseBadge" style="display: none;"></span>
+                        </div>
+                        <h1 class="pw-hero-title">
+                            Welcome back, <span class="hero-name" id="heroName">Student!</span>
+                        </h1>
+                        <p class="pw-hero-sub">Track your semester syllabus, explore exam archives, and stay ahead with campus updates in one focused workspace.</p>
+
+                        <div class="pw-hero-actions">
+                            <a href="study.html" class="pw-hero-btn pw-hero-btn--primary">Continue Studying →</a>
+                            <button id="oldPapersBtn" class="pw-hero-btn pw-hero-btn--glass">Old Papers ↗</button>
+                            <button id="viewProfileBtn" class="pw-hero-btn pw-hero-btn--outline">View Profile</button>
+                        </div>
                     </div>
+                </header>
+
+                <!-- 2. IMPORTANT ANNOUNCEMENTS -->
+                <section class="pw-announcements" id="homeAnnouncementsSection" aria-label="Important Announcements">
+                    <div class="pw-ann-badge">
+                        <span class="pw-ann-dot" aria-hidden="true"></span>
+                        <span>IMPORTANT</span>
+                    </div>
+                    <div class="pw-ann-list" id="homeAnnouncementsList">
+                        <div class="pw-ann-item">
+                            <strong>Semester Study Resources &amp; Quizzes Active</strong>
+                            <span>Access old exam papers, check pending deadlines, and join batch quizzes.</span>
+                        </div>
+                    </div>
+                    <a href="academics.html" class="pw-view-all-link">View All →</a>
+                </section>
+
+                <!-- 3. QUICK ACCESS (5 FREQUENTLY USED FEATURES) -->
+                <section class="pw-quick-section" aria-label="Quick Access">
+                    <div class="pw-section-head">
+                        <h2>Quick Access</h2>
+                        <a href="analytics.html" class="pw-view-all-link">View All →</a>
+                    </div>
+                    <div class="pw-quick-grid">
+                        <a href="study.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="GraduationCap" data-eco-size="20"></span>
+                            <div class="pw-qa-copy">
+                                <strong>Study Hub</strong>
+                                <span>Syllabus &amp; units</span>
+                            </div>
+                        </a>
+                        <a href="old-papers.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="Files" data-eco-size="20"></span>
+                            <div class="pw-qa-copy">
+                                <strong>Old Papers</strong>
+                                <span>Exam PYQ vault</span>
+                            </div>
+                        </a>
+                        <a href="labs.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="FlaskConical" data-eco-size="20"></span>
+                            <div class="pw-qa-copy">
+                                <strong>Lab Practicals</strong>
+                                <span>Online coding labs</span>
+                            </div>
+                        </a>
+                        <a href="productivity.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="Timer" data-eco-size="20"></span>
+                            <div class="pw-qa-copy">
+                                <strong>Planner</strong>
+                                <span>Focus &amp; tasks</span>
+                            </div>
+                        </a>
+                        <a href="ai-study.html" class="pw-qa-card pw-qa-card--featured">
+                            <span class="pw-qa-ico" data-eco-icon="Sparkles" data-eco-size="20"></span>
+                            <div class="pw-qa-copy">
+                                <strong>Astra AI</strong>
+                                <span>Study assistant</span>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- 4–6. COMPACT ACADEMIC PROGRESS, COMMUNITY PREVIEW & UPCOMING EVENTS -->
+                <section class="pw-home-grid" aria-label="Campus Snapshot">
+                    <div class="pw-col-main">
+                        <!-- 5. Compact Academic Progress -->
+                        <article class="pw-card" id="homeAcademicCard">
+                            <div class="pw-card-head">
+                                <div>
+                                    <h2>Academic Progress</h2>
+                                    <p id="heroExamReadinessLabel">Syllabus mastery overview</p>
+                                </div>
+                                <a href="study.html" class="pw-view-all-link">View All →</a>
+                            </div>
+
+                            <div class="pw-acad-body">
+                                <div class="pw-chart-box">
+                                    <canvas id="growthChart"></canvas>
+                                    <div class="chart-center-overlay">
+                                        <span class="circle-pct" id="overallPercentage">0%</span>
+                                    </div>
+                                </div>
+
+                                <div class="pw-acad-metrics">
+                                    <div class="pw-metric-row">
+                                        <div class="pw-metric">
+                                            <strong id="completedTopics">0</strong>
+                                            <span>Completed</span>
+                                        </div>
+                                        <div class="pw-metric">
+                                            <strong id="remainingTopics">0</strong>
+                                            <span>Remaining</span>
+                                        </div>
+                                        <div class="pw-metric pw-metric--accent">
+                                            <strong id="heroExamReadiness">0%</strong>
+                                            <span>Readiness</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="progress-bar pw-progress-bar">
+                                        <div class="progress-fill pw-progress-fill" id="overallProgress" style="width: 0%;"></div>
+                                    </div>
+
+                                    <div class="pw-acad-links">
+                                        <a href="topics.html">Syllabus Tracker →</a>
+                                        <a href="academics.html">Assignments &amp; Exams →</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 6. Small Community Activity Preview -->
+                        <article class="pw-card" id="homeCommunityPreviewCard">
+                            <div class="pw-card-head">
+                                <div>
+                                    <h2>Community Activity</h2>
+                                    <p>Recent campus discussions &amp; notes</p>
+                                </div>
+                                <div class="pw-head-links">
+                                    <a href="index.html#create-post" class="pw-view-all-link" id="linkOpenFeedViewAll">View All →</a>
+                                    <a href="index.html#chat" class="pw-pill-link" id="linkOpenSemChat">Semester Chat</a>
+                                </div>
+                            </div>
+
+                            <div class="pw-comm-preview-list" id="homeCommunityPreviewList">
+                                <div class="pw-preview-empty">Loading recent peer posts...</div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="pw-col-side">
+                        <!-- 4. Upcoming Events -->
+                        <article class="pw-card pw-events-card" id="homeEventsCard">
+                            <div class="pw-card-head">
+                                <div>
+                                    <h2>Upcoming Events</h2>
+                                    <p>Campus quizzes &amp; deadlines</p>
+                                </div>
+                                <a href="events.html" class="pw-view-all-link">View All →</a>
+                            </div>
+
+                            <div class="pw-events-list" id="homeUpcomingEventsList">
+                                <a href="events.html" class="pw-event-row">
+                                    <div class="pw-ev-date"><strong>LIVE</strong><span>QUIZ</span></div>
+                                    <div class="pw-ev-info">
+                                        <strong>Semester Quizzes &amp; Challenges</strong>
+                                        <span>Test knowledge &amp; earn medals</span>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <div class="pw-events-foot">
+                                <a href="leaderboard.html" class="pw-sub-cta">
+                                    <span>Campus Leaderboard &amp; Ranks</span>
+                                    <span>View All →</span>
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ===== PRESERVED FULL COMMUNITY FEED & CHAT (Opened via View All / #create-post / #chat) ===== -->
+            <div class="home-grid hidden" id="homeCommunitySection">
+                <div class="pw-community-backbar">
+                    <button type="button" class="pw-back-overview-btn" id="btnBackToOverview">← Back to Campus Dashboard</button>
+                    <span>Campus &amp; Community Hub</span>
                 </div>
 
-                <div class="hero-right">
-                    <div class="hero-progress-card">
-                        <div class="hero-progress-header">
-                            <span class="hero-progress-eyebrow">Semester Progress</span>
-                            <span style="font-size: 0.72rem; color: var(--accent); font-weight: 700;">Live Sync</span>
-                        </div>
-                        <div class="hero-chart-container">
-                            <canvas id="growthChart"></canvas>
-                            <div class="chart-center-overlay">
-                                <span class="circle-pct" id="overallPercentage">0%</span>
-                                <span class="circle-label">Complete</span>
-                            </div>
-                        </div>
-                        <div class="hero-progress-bar-wrap">
-                            <div class="progress-bar">
-                                <div class="progress-fill" id="overallProgress" style="width: 0%;"></div>
-                            </div>
-                        </div>
-                        <div class="hero-progress-stats">
-                            <div class="hp-stat">
-                                <span class="hp-stat-val" id="completedTopics">0</span>
-                                <span class="hp-stat-lbl">Topics Done</span>
-                            </div>
-                            <div class="hp-stat-divider"></div>
-                            <div class="hp-stat">
-                                <span class="hp-stat-val" id="remainingTopics">0</span>
-                                <span class="hp-stat-lbl">Remaining</span>
-                            </div>
-                            <div class="hp-stat-divider"></div>
-                            <div class="hp-stat">
-                                <span class="hp-stat-val" id="heroExamReadiness">0%</span>
-                                <span class="hp-stat-lbl" id="heroExamReadinessLabel">Readiness</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </header>
+                <!-- Unified Stage 6 Campus & Community Sub-Navigation -->
+                <nav class="campus-subnav" aria-label="Campus & Community navigation">
+                    <a href="index.html#create-post" class="campus-subnav-link active" id="campusSubFeed">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        <span>Community Feed</span>
+                    </a>
+                    <a href="index.html#chat" class="campus-subnav-link" id="campusSubChat">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        <span>Semester Chat</span>
+                    </a>
+                    <a href="events.html" class="campus-subnav-link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        <span>Events &amp; Quizzes</span>
+                    </a>
+                    <a href="leaderboard.html" class="campus-subnav-link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                        <span>Leaderboard</span>
+                    </a>
+                </nav>
 
-            <!-- ===== ACADEMIC QUICK ACCESS (4 ILLUSTRATED MODULES) ===== -->
-            <section class="quick-access-grid" aria-label="Academic Quick Access">
-                <!-- Study Hub -->
-                <a href="study.html" class="qa-card">
-                    <div class="qa-illus" aria-hidden="true">
-                        <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
-                            <rect x="6" y="12" width="16" height="24" rx="3" fill="#062D27" fill-opacity="0.12"
-                                stroke="#062D27" stroke-width="2" />
-                            <rect x="26" y="12" width="16" height="24" rx="3" fill="#C6F36B" fill-opacity="0.45"
-                                stroke="#062D27" stroke-width="2" />
-                            <path d="M22 14C22 14 24 12 26 14V36C24 34 22 36 22 36V14Z" fill="#062D27" />
-                            <line x1="10" y1="19" x2="18" y2="19" stroke="#062D27" stroke-width="2"
-                                stroke-linecap="round" />
-                            <line x1="10" y1="24" x2="17" y2="24" stroke="#062D27" stroke-width="2"
-                                stroke-linecap="round" />
-                            <circle cx="36" cy="10" r="4" fill="#F5DDAA" stroke="#062D27" stroke-width="1.5" />
-                        </svg>
-                    </div>
-                    <div class="qa-body">
-                        <span class="qa-tag">Syllabus</span>
-                        <div class="qa-title">Study Hub</div>
-                        <div class="qa-sub">Track units &amp; topics</div>
-                    </div>
-                    <span class="qa-arrow">→</span>
-                </a>
-
-                <!-- Old Papers -->
-                <a href="old-papers.html" class="qa-card">
-                    <div class="qa-illus" aria-hidden="true">
-                        <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
-                            <rect x="14" y="10" width="22" height="28" rx="4" fill="#F5DDAA" fill-opacity="0.65"
-                                stroke="#062D27" stroke-width="2" />
-                            <rect x="10" y="14" width="22" height="26" rx="4" fill="#FFFFFF" stroke="#062D27"
-                                stroke-width="2" />
-                            <line x1="15" y1="22" x2="27" y2="22" stroke="#062D27" stroke-width="2"
-                                stroke-linecap="round" />
-                            <line x1="15" y1="27" x2="25" y2="27" stroke="#062D27" stroke-width="2"
-                                stroke-linecap="round" />
-                            <path d="M28 8L37 12L28 16L19 12L28 8Z" fill="#062D27" />
-                            <circle cx="35" cy="16" r="2.2" fill="#C6F36B" stroke="#062D27" stroke-width="1.2" />
-                        </svg>
-                    </div>
-                    <div class="qa-body">
-                        <span class="qa-tag">Archives</span>
-                        <div class="qa-title">Old Papers</div>
-                        <div class="qa-sub">Past university exams</div>
-                    </div>
-                    <span class="qa-arrow">→</span>
-                </a>
-
-                <!-- Online Labs -->
-                <a href="labs.html" class="qa-card qa-card--featured">
-                    <div class="qa-illus" aria-hidden="true">
-                        <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
-                            <path d="M18 10h12" stroke="#C6F36B" stroke-width="2.4" stroke-linecap="round" />
-                            <path d="M20 10v9l-7.5 13a3 3 0 0 0 2.6 4.5h17.8a3 3 0 0 0 2.6-4.5L28 19v-9" stroke="#C6F36B" stroke-width="2.2" stroke-linejoin="round" />
-                            <path d="M16 29h16" stroke="#F5DDAA" stroke-width="2" stroke-linecap="round" />
-                        </svg>
-                    </div>
-                    <div class="qa-body">
-                        <span class="qa-tag">Practicals</span>
-                        <div class="qa-title">Online Labs</div>
-                        <div class="qa-sub">Code, test &amp; submit</div>
-                    </div>
-                    <span class="qa-arrow">↗</span>
-                </a>
-
-                <!-- Video Studio -->
-                <a href="suggestions.html" class="qa-card">
-                    <div class="qa-illus" aria-hidden="true">
-                        <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
-                            <rect x="8" y="12" width="32" height="24" rx="5" fill="#FFFFFF" stroke="#062D27" stroke-width="2" />
-                            <polygon points="21,19 21,29 30,24" fill="#062D27" />
-                            <circle cx="35" cy="17" r="2.2" fill="#C6F36B" />
-                        </svg>
-                    </div>
-                    <div class="qa-body">
-                        <span class="qa-tag">Playlists</span>
-                        <div class="qa-title">Video Studio</div>
-                        <div class="qa-sub">Lectures &amp; shares</div>
-                    </div>
-                    <span class="qa-arrow">→</span>
-                </a>
-            </section>
-
-            <!-- ===== UNIFIED STUDENT ECOSYSTEM (QUICK ACTIONS, TODAY, PRODUCTIVITY, WELLNESS) ===== -->
-            <section class="eco-section" aria-label="Unified Student Workspace">
-                <div class="eco-section-bar">
-                    <h2 class="eco-section-heading">Your Daily Ecosystem</h2>
-                    <div class="eco-quick-actions">
-                        <a href="study.html" class="eco-qa-chip eco-qa-chip--primary">
-                            <span data-eco-icon="GraduationCap" data-eco-size="14"></span>
-                            <span>Continue Studying</span>
-                        </a>
-                        <a href="library.html" class="eco-qa-chip">
-                            <span data-eco-icon="BookmarkCheck" data-eco-size="14"></span>
-                            <span>My Video Library</span>
-                        </a>
-                        <a href="productivity.html#timer" class="eco-qa-chip">
-                            <span data-eco-icon="Timer" data-eco-size="14"></span>
-                            <span>Focus Timer</span>
-                        </a>
-                        <a href="academics.html#assignments" class="eco-qa-chip">
-                            <span data-eco-icon="ClipboardCheck" data-eco-size="14"></span>
-                            <span>Add Assignment</span>
-                        </a>
-                        <a href="wellness.html" class="eco-qa-chip">
-                            <span data-eco-icon="Droplets" data-eco-size="14"></span>
-                            <span>Log Wellness</span>
-                        </a>
-                        <button type="button" class="eco-qa-chip" id="ecoCustomizeBtn"
-                            title="Customize dashboard widgets">
-                            <span data-eco-icon="Settings2" data-eco-size="14"></span>
-                            <span>Customize</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Personalized Suggestions (Rule-Based from Real Data) -->
-                <div class="eco-suggestions-card" id="ecoSuggestionsSection">
-                    <div class="eco-card-head">
-                        <div class="eco-card-title">
-                            <span class="eco-card-icon"><span data-eco-icon="Target" data-eco-size="16"></span></span>
-                            <span>Personalized Next Steps</span>
-                        </div>
-                        <a href="analytics.html" class="eco-card-link">Unified Analytics →</a>
-                    </div>
-                    <div class="eco-suggestions-list" id="ecoSuggestionsList">
-                        <div class="eco-suggestion-item">
-                            <div>
-                                <strong>Syncing your semester insights...</strong>
-                                <span>Loading syllabus progress, deadlines, and wellness logs.</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3-Column Bento Grid: Schedule | Productivity | Optional Wellness -->
-                <div class="eco-bento-grid">
-                    <article class="eco-card" id="ecoScheduleCard">
-                        <div class="eco-card-head">
-                            <div class="eco-card-title">
-                                <span class="eco-card-icon eco-card-icon--blue"><span data-eco-icon="CalendarDays"
-                                        data-eco-size="16"></span></span>
-                                <span>Today's Schedule</span>
-                            </div>
-                            <a href="productivity.html" class="eco-card-link">Planner</a>
-                        </div>
-                        <div id="ecoScheduleBody">
-                            <div class="eco-mini-row"><span>Loading today's schedule...</span></div>
-                        </div>
-                    </article>
-
-                    <article class="eco-card" id="ecoProdCard">
-                        <div class="eco-card-head">
-                            <div class="eco-card-title">
-                                <span class="eco-card-icon eco-card-icon--peach"><span data-eco-icon="ClipboardCheck"
-                                        data-eco-size="16"></span></span>
-                                <span>Productivity Overview</span>
-                            </div>
-                            <a href="productivity.html" class="eco-card-link">Smart Planner</a>
-                        </div>
-                        <div id="ecoProdBody">
-                            <div class="eco-mini-row"><span>Loading tasks &amp; focus stats...</span></div>
-                        </div>
-                    </article>
-
-                    <article class="eco-card" id="ecoWellCard">
-                        <div class="eco-card-head">
-                            <div class="eco-card-title">
-                                <span class="eco-card-icon eco-card-icon--lavender"><span data-eco-icon="HeartPulse"
-                                        data-eco-size="16"></span></span>
-                                <span>Basic Wellness (Optional)</span>
-                            </div>
-                            <a href="wellness.html" class="eco-card-link">Wellness Hub</a>
-                        </div>
-                        <div id="ecoWellBody">
-                            <div class="eco-mini-row"><span>Loading hydration &amp; activity...</span></div>
-                        </div>
-                    </article>
-                </div>
-            </section>
-
-            <!-- ===== COMMUNITY & SIDEBAR GRID ===== -->
-            <div class="home-grid" id="homeCommunitySection">
                 <!-- Main Feed & Semester Chat -->
                 <div class="feed-section">
-                    <!-- Main Section Two-Part Tabs -->
+                    <!-- Main Section Two-Part Switcher -->
                     <div class="community-main-tabs">
                         <button type="button" class="community-main-tab active" id="tabCommunityFeed"
                             data-target="feedView">
@@ -671,11 +635,30 @@
 
                     <!-- 1. Community Feed View -->
                     <div id="feedView" class="community-view-pane">
-                        <div class="feed-header">
-                            <div class="feed-title">
-                                <span>Campus Discussions</span>
-                                <span class="feed-count-badge" id="feedCountBadge">✦ Live</span>
+                        <div class="feed-hero-strip">
+                            <div class="feed-hero-copy">
+                                <div class="feed-hero-eyebrow">Campus Social Commons</div>
+                                <div class="feed-title">
+                                    <span>Campus Discussions</span>
+                                    <span class="feed-count-badge" id="feedCountBadge">Live</span>
+                                </div>
+                                <p class="feed-hero-sub">Share concise class notes, ask peer doubts, and exchange study resources across batches.</p>
                             </div>
+                            <div class="feed-hero-illus" aria-hidden="true">
+                                <svg width="88" height="74" viewBox="0 0 96 80" fill="none">
+                                    <rect x="6" y="10" width="54" height="36" rx="12" fill="#FFFFFF" stroke="#5546D8" stroke-width="2"/>
+                                    <circle cx="20" cy="24" r="6" fill="#FFE1D9" stroke="#F28B78" stroke-width="1.5"/>
+                                    <line x1="32" y1="22" x2="50" y2="22" stroke="#5546D8" stroke-width="2.5" stroke-linecap="round"/>
+                                    <line x1="32" y1="30" x2="45" y2="30" stroke="#A59CE8" stroke-width="2" stroke-linecap="round"/>
+                                    <rect x="34" y="34" width="56" height="34" rx="12" fill="#F3F1FF" stroke="#5546D8" stroke-width="2"/>
+                                    <path d="M50 51L53 46L56 51L61 52L57 55.5L58 60.5L53 58L48 60.5L49 55.5L45 52L50 51Z" fill="#F5C542"/>
+                                    <line x1="65" y1="48" x2="80" y2="48" stroke="#191715" stroke-width="2.2" stroke-linecap="round"/>
+                                    <line x1="65" y1="55" x2="76" y2="55" stroke="#594333" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="feed-header">
                             <div class="feed-tabs" id="feedTabs">
                                 <button class="feed-tab active" data-tab="all">Latest</button>
                                 <button class="feed-tab" data-tab="popular">Popular</button>
@@ -688,7 +671,7 @@
                         <div class="create-post-card" id="create-post">
                             <div class="create-post-header">
                                 <div class="create-post-author">
-                                    <div class="create-post-avatar" id="postCreatorAvatar">✦</div>
+                                    <div class="create-post-avatar" id="postCreatorAvatar">ST</div>
                                     <div class="create-post-author-details">
                                         <span class="create-post-author-name" id="postCreatorName">Student</span>
                                         <span class="create-post-subtext">Share with campus peers</span>
@@ -707,7 +690,7 @@
 
                             <div class="create-post-body">
                                 <textarea id="postContentInput" class="create-post-input"
-                                    placeholder="What are you studying today? Share insights, notes, or questions..."
+                                    placeholder="What are you studying today? Share concise insights, notes, or questions..."
                                     rows="2"></textarea>
                             </div>
 
@@ -748,7 +731,7 @@
                                 </div>
 
                                 <button type="button" class="create-post-btn" id="submitPostBtn">
-                                    <span>Publish</span>
+                                    <span>Publish Post</span>
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -784,12 +767,12 @@
                                             <span class="chat-live-dot" title="Live connection"></span>
                                         </div>
                                         <div class="chat-header-sub" id="chatRoomSub">
-                                            🔒 Exclusive to verified Semester 1 students
+                                            Verified room · Exclusive to Semester 1 students
                                         </div>
                                     </div>
                                 </div>
                                 <div class="chat-header-actions">
-                                    <span class="chat-header-badge" id="chatHeaderSemBadge">✦ Sem 1 Room</span>
+                                    <span class="chat-header-badge" id="chatHeaderSemBadge">Sem 1 Room</span>
                                 </div>
                             </div>
 
@@ -798,7 +781,7 @@
                             <div id="chatImagePreviewBar" class="chat-image-preview-bar hidden">
                                 <img id="chatImagePreviewThumb" class="chat-image-preview-thumb" src=""
                                     alt="Attached photo">
-                                <span style="font-size: 0.75rem; color: var(--primary); font-weight: 600;">Photo ready
+                                <span style="font-size: 0.75rem; color: #5546D8; font-weight: 700;">Photo ready
                                     to send</span>
                                 <button type="button" id="chatRemoveImageBtn" class="remove-image-btn"
                                     style="position:static; width:22px; height:22px;" title="Remove image">
@@ -853,10 +836,10 @@
                                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                                 </svg>
                             </span>
-                            <span class="ql-title">Study Plan</span>
+                            <span class="ql-title">Study Hub</span>
                             <span class="ql-sub">Track syllabus</span>
                         </a>
-                        <a href="#" class="quick-link-btn" onclick="openQuizModal(); return false;">
+                        <a href="events.html" class="quick-link-btn">
                             <span class="quick-link-icon ql-icon-quiz">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -865,8 +848,8 @@
                                     <circle cx="12" cy="12" r="2"></circle>
                                 </svg>
                             </span>
-                            <span class="ql-title">Take Quiz</span>
-                            <span class="ql-sub">Earn badges</span>
+                            <span class="ql-title">Events &amp; Quizzes</span>
+                            <span class="ql-sub">Join &amp; earn badges</span>
                         </a>
                     </div>
 
@@ -887,8 +870,8 @@
                         </div>
                         <a href="events.html" class="event-mini-item">
                             <div class="event-mini-date">
-                                <strong>✦</strong>
-                                <span>LIVE</span>
+                                <strong>LIVE</strong>
+                                <span>QUIZ</span>
                             </div>
                             <div class="event-mini-info">
                                 <strong>Semester Quizzes &amp; Challenges</strong>
@@ -907,7 +890,7 @@
                         </a>
                     </div>
 
-                    <!-- Top Achievers -->
+                    <!-- Top Achievers (Real Firestore Scholars) -->
                     <div class="leaderboard-mini">
                         <div class="lm-title-row">
                             <div class="lm-title">
@@ -943,15 +926,6 @@
                         </div>
                         <div class="badges-carousel" id="badgesCarousel"></div>
                     </div>
-
-                    <!-- Projects & Productivity Promo -->
-                    <a href="work.html" class="projects-promo-card">
-                        <div>
-                            <div class="projects-promo-title">Build. Learn. Achieve.</div>
-                            <div class="projects-promo-sub">Focus timer &amp; task planner</div>
-                        </div>
-                        <span class="projects-promo-cta">Projects →</span>
-                    </a>
                 </aside>
             </div>
         </main>
