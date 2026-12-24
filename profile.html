@@ -5,145 +5,317 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Student Profile</title>
+    <title>Profile &amp; Account — RISE</title>
     <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
+    <meta name="description" content="Manage your RISE personal information, academic details, profile picture, badges, progress, and account settings.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="index.css">
     <link rel="stylesheet" href="profile.css">
     <link rel="stylesheet" href="footer.css">
 </head>
 
 <body>
+    <div id="dashboard" class="dash-wrap">
+        <div class="rise-sidebar-backdrop" id="riseSidebarBackdrop"></div>
 
-    <div class="profile-standalone">
-        
-        <!-- Decorative Background -->
-        <div class="pf-bg-blob pf-bg-blob-1"></div>
-        <div class="pf-bg-blob pf-bg-blob-2"></div>
-        <div class="pf-bg-blob pf-bg-blob-3"></div>
-
-        <!-- Top Nav -->
-        <div class="pf-topbar">
-            <div class="pf-topbar-inner">
-                <a href="index.html" class="pf-back-link">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                    <span>Dashboard</span>
+        <!-- Unified Collapsible Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="index.html" class="sb-brand-link">
+                    <span class="sb-logo-mark"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    <div class="sb-brand-text">
+                        <div class="sb-brand-row"><span class="sb-rise">RISE</span></div>
+                        <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
+                    </div>
                 </a>
-                <div class="pf-topbar-title">
-                    <a href="index.html" class="rise-brand-lockup">
-                        <span class="rise-brand-badge">
-                            <img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img">
-                        </span>
-                        <div class="rise-brand-copy rise-brand-copy--hide-sm">
-                            <span class="pf-brand-word">RISE</span>
-                            <span class="rise-brand-tag">LEARN. CONNECT. GROW.</span>
-                        </div>
-                    </a>
-                    <span class="pf-brand-sep">/</span>
-                    <h2>Profile</h2>
-                </div>
-                <nav class="pf-quick-nav" aria-label="Quick Navigation">
-                    <a href="study.html" class="pf-qnav-pill">Study</a>
-                    <a href="academics.html" class="pf-qnav-pill">Exams</a>
-                    <a href="productivity.html" class="pf-qnav-pill">Planner</a>
-                    <a href="wellness.html" class="pf-qnav-pill">Wellness</a>
-                    <a href="analytics.html" class="pf-qnav-pill">Analytics</a>
-                    <a href="old-papers.html" class="pf-qnav-pill">Papers</a>
-                    <a href="leaderboard.html" class="pf-qnav-pill">Leaderboard</a>
-                    <a href="ai-study.html" class="pf-qnav-pill pf-qnav-ai">Astra AI</a>
-                </nav>
+                <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" aria-label="Toggle sidebar"></button>
             </div>
-        </div>
+            <nav class="sidebar-nav"></nav>
+            <div class="sb-user-footer">
+                <a href="profile.html" class="sb-user-link">
+                    <div class="sb-user-avatar" id="sbUserAvatar">RS</div>
+                    <div class="sb-user-meta">
+                        <div class="sb-user-name" id="sbUserName">RISE Scholar</div>
+                        <div class="sb-user-role" id="sbUserRole">Campus Student</div>
+                    </div>
+                </a>
+            </div>
+        </aside>
 
-        <!-- Loading State -->
-        <div id="profileLoading" class="pf-page-loading">Loading profile...</div>
+        <!-- Unified Mobile Bottom Navigation -->
+        <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+            <a href="index.html"><span class="mob-icon"></span><span>Home</span></a>
+            <a href="academics.html"><span class="mob-icon"></span><span>Exams</span></a>
+            <a href="productivity.html"><span class="mob-icon"></span><span>Focus</span></a>
+            <a href="analytics.html"><span class="mob-icon"></span><span>Progress</span></a>
+            <a href="profile.html" class="active"><span class="mob-icon"></span><span>Profile</span></a>
+        </nav>
 
-        <!-- Not Logged In State -->
-        <div id="profileNotLoggedIn" class="pf-page-loading hidden">
-            You are not logged in. <a href="study.html">Go to Dashboard</a> to sign in.
-        </div>
+        <main class="dash-main profile-dash-main">
+            <!-- Unified Topbar -->
+            <div class="rise-topbar">
+                <div class="rise-topbar-left">
+                    <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu"></button>
+                    <a href="index.html" class="rise-topbar-mobile-logo" aria-label="RISE Home">
+                        <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                    </a>
+                    <nav class="rise-breadcrumb" aria-label="Breadcrumb">
+                        <a href="index.html" class="rise-breadcrumb-brand">RISE</a>
+                        <span class="rise-breadcrumb-sep">/</span>
+                        <span class="rise-breadcrumb-current">Profile &amp; Account</span>
+                    </nav>
+                </div>
 
-        <!-- Profile Content -->
-        <div id="profileContent" class="profile-page pf-bento-shell hidden">
+                <div class="rise-search-wrap">
+                    <span class="rise-search-icon"></span>
+                    <input type="search" id="riseSearchInput" class="rise-search-input" placeholder="Search modules, papers, planner, wellness..." autocomplete="off">
+                    <div id="riseSearchResults" class="rise-search-results"></div>
+                </div>
 
-            <div class="pf-bento-layout">
+                <div class="rise-topbar-right">
+                    <button type="button" class="rise-avatar-btn" id="riseUserMenuBtn" aria-label="Student menu">
+                        <span class="rise-avatar-circle" id="topbarUserAvatar">RS</span>
+                        <span class="rise-avatar-name" id="topbarUserName">Student</span>
+                    </button>
+                    <div id="riseUserMenu" class="rise-dropdown">
+                        <div class="rise-dropdown-header"><span class="rise-dropdown-title">Student Account</span></div>
+                        <a href="profile.html" class="rise-dropdown-link">Profile &amp; Achievements</a>
+                        <a href="analytics.html" class="rise-dropdown-link">Analytics &amp; Preferences</a>
+                        <a href="study.html" class="rise-dropdown-link">Study Hub</a>
+                        <a href="index.html" class="rise-dropdown-link">Campus Home</a>
+                    </div>
+                </div>
+            </div>
 
-                <!-- ===== LEFT STICKY RAIL (Identity + Event Wing + Actions) ===== -->
-                <aside class="pf-left-rail">
+            <!-- Loading State -->
+            <div id="profileLoading" class="pf-page-loading">
+                <div class="pf-loading-card">
+                    <div class="pf-spinner" aria-hidden="true"></div>
+                    <span>Loading your RISE profile...</span>
+                </div>
+            </div>
 
-                    <!-- Identity Card -->
-                    <div class="pf-bento-card pf-identity-card" id="pfOverviewSection">
-                        <div class="pf-id-banner-illus" aria-hidden="true">
-                            <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
-                                <circle cx="24" cy="24" r="20" stroke="#C6F36B" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="4 3"/>
-                                <path d="M24 12L26.5 21.5L36 24L26.5 26.5L24 36L21.5 26.5L12 24L21.5 21.5L24 12Z" fill="#C6F36B" fill-opacity="0.35"/>
-                            </svg>
+            <!-- Not Logged In State -->
+            <div id="profileNotLoggedIn" class="pf-page-loading hidden">
+                <div class="pf-auth-empty-card">
+                    <div class="pf-auth-empty-icon" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <h2>Sign in to view your profile</h2>
+                    <p>Access your personal details, academic progress, earned medals, and account settings.</p>
+                    <a href="study.html" class="pf-primary-btn">Go to Study Hub to Sign In</a>
+                </div>
+            </div>
+
+            <!-- Profile Content -->
+            <div id="profileContent" class="profile-page pf-bento-shell hidden">
+
+                <!-- Profile Hero Summary Banner -->
+                <section class="pf-hero-banner" id="pfOverviewSection">
+                    <div class="pf-hero-deco" aria-hidden="true">
+                        <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+                            <circle cx="55" cy="55" r="46" stroke="#C6F36B" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="6 5"/>
+                            <circle cx="55" cy="55" r="30" stroke="#FFC928" stroke-opacity="0.22" stroke-width="1.2"/>
+                            <path d="M55 28L59.2 48.8L80 53L59.2 57.2L55 78L50.8 57.2L30 53L50.8 48.8L55 28Z" fill="#C6F36B" fill-opacity="0.24"/>
+                        </svg>
+                    </div>
+                    <div class="pf-hero-identity">
+                        <div class="pf-avatar-wrap pf-hero-avatar">
+                            <img id="pfAvatar" src="" alt="Profile picture" class="pf-avatar" style="display:none;">
+                            <span id="pfAvatarFallback" class="pf-avatar-fallback">S</span>
                         </div>
-                        <div class="pf-id-top">
-                            <div class="pf-avatar-wrap">
-                                <img id="pfAvatar" src="" alt="" class="pf-avatar" style="display:none;">
-                                <span id="pfAvatarFallback" class="pf-avatar-fallback">S</span>
+                        <div class="pf-hero-text">
+                            <span class="pf-hero-eyebrow">Student Profile</span>
+                            <h1 id="pfName">--</h1>
+                            <p id="pfEmail" class="pf-email">--</p>
+                            <div class="pf-tags">
+                                <span class="pf-tag pf-tag-blue" id="pfBranch">--</span>
+                                <span class="pf-tag pf-tag-purple" id="pfSemester" role="button" tabindex="0" title="Click to change semester">--</span>
+                                <span class="pf-tag pf-tag-dark" id="pfRollNumber">--</span>
                             </div>
-                            <div class="pf-id-text">
-                                <h2 id="pfName">--</h2>
-                                <p id="pfEmail" class="pf-email">--</p>
-                            </div>
-                        </div>
-
-                        <div class="pf-tags">
-                            <span class="pf-tag pf-tag-blue" id="pfBranch">--</span>
-                            <span class="pf-tag pf-tag-purple" id="pfSemester" style="cursor: pointer;" title="Click to change semester">--</span>
-                            <span class="pf-tag pf-tag-dark" id="pfRollNumber">--</span>
-                        </div>
-
-                        <div class="pf-header-badges-row" id="pfHeaderBadgesRow"></div>
-
-                        <div class="pf-meta-list">
-                            <div class="pf-meta-item">
-                                <span class="pf-label">College</span>
-                                <span id="pfCollege" class="pf-value">--</span>
-                            </div>
-                            <div class="pf-meta-item">
-                                <span class="pf-label">Study Goal</span>
-                                <span id="pfGoal" class="pf-value">--</span>
-                            </div>
-                        </div>
-
-                        <div class="pf-rail-actions">
-                            <button class="edit-profile-btn" id="pfEditBtn">Edit Profile</button>
-                            <button id="pfSemCompleteBtn" class="pf-sem-btn">Complete Semester ↗</button>
-                            <button class="pf-signout-btn" id="pfSignOutBtn">Sign Out</button>
+                            <div class="pf-header-badges-row" id="pfHeaderBadgesRow"></div>
                         </div>
                     </div>
+                    <div class="pf-hero-actions">
+                        <button type="button" class="edit-profile-btn" id="pfEditBtn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            <span>Edit Profile</span>
+                        </button>
+                        <button type="button" id="pfSemCompleteBtn" class="pf-sem-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                            <span>Complete Semester</span>
+                        </button>
+                        <button type="button" class="pf-signout-btn" id="pfSignOutBtn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            <span>Sign Out</span>
+                        </button>
+                    </div>
+                </section>
 
+                <!-- Interactive Workspace Filter Bar -->
+                <div class="pf-workspace-bar">
+                    <div class="pf-workspace-tabs" id="pfWorkspaceTabs" role="tablist" aria-label="Profile sections">
+                        <button type="button" class="pf-wtab active" data-filter="all" role="tab" aria-selected="true">All Overview</button>
+                        <button type="button" class="pf-wtab" data-filter="account" role="tab" aria-selected="false">Account &amp; Info</button>
+                        <button type="button" class="pf-wtab" data-filter="subjects" role="tab" aria-selected="false">Subjects &amp; Progress</button>
+                        <button type="button" class="pf-wtab" data-filter="badges" role="tab" aria-selected="false">Badges</button>
+                        <button type="button" class="pf-wtab" data-filter="leaderboard" role="tab" aria-selected="false">Leaderboard</button>
+                        <button type="button" class="pf-wtab" data-filter="backlogs" role="tab" aria-selected="false">Back Subjects</button>
+                    </div>
+                </div>
+
+                <!-- Organized Information Grid: Personal, Academic, Profile Picture & Account Settings -->
+                <section class="pf-info-grid pf-filter-panel" data-panel="account" aria-label="Profile information and settings">
+
+                    <!-- Personal Information Card -->
+                    <article class="pf-bento-card pf-info-card">
+                        <div class="pf-card-head">
+                            <span class="pf-sec-icon">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
+                            <div>
+                                <h3>Personal Information</h3>
+                                <p>Your RISE account identity</p>
+                            </div>
+                        </div>
+                        <div class="pf-picture-row">
+                            <div class="pf-picture-preview">
+                                <img id="pfAvatarMirror" src="" alt="Current profile picture" class="pf-avatar" style="display:none;">
+                                <span id="pfAvatarMirrorFallback" class="pf-avatar-fallback">S</span>
+                            </div>
+                            <div class="pf-picture-meta">
+                                <strong>Profile Picture</strong>
+                                <span id="pfPhotoSourceNote">Synced from your sign-in account or initials.</span>
+                            </div>
+                        </div>
+                        <dl class="pf-detail-list">
+                            <div class="pf-detail-row">
+                                <dt>Full Name</dt>
+                                <dd id="pfInfoName">--</dd>
+                            </div>
+                            <div class="pf-detail-row">
+                                <dt>Email Address</dt>
+                                <dd id="pfInfoEmail" class="pf-break-all">--</dd>
+                            </div>
+                            <div class="pf-detail-row">
+                                <dt>Study Goal</dt>
+                                <dd id="pfGoal">--</dd>
+                            </div>
+                        </dl>
+                    </article>
+
+                    <!-- Academic Information Card -->
+                    <article class="pf-bento-card pf-info-card">
+                        <div class="pf-card-head">
+                            <span class="pf-sec-icon pf-sec-icon-sage">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                            </span>
+                            <div>
+                                <h3>Academic Information</h3>
+                                <p>Program, semester &amp; campus details</p>
+                            </div>
+                        </div>
+                        <dl class="pf-detail-list">
+                            <div class="pf-detail-row">
+                                <dt>College / University</dt>
+                                <dd id="pfCollege">--</dd>
+                            </div>
+                            <div class="pf-detail-row">
+                                <dt>Branch / Program</dt>
+                                <dd id="pfInfoBranch">--</dd>
+                            </div>
+                            <div class="pf-detail-row">
+                                <dt>Current Semester</dt>
+                                <dd id="pfInfoSemester">--</dd>
+                            </div>
+                            <div class="pf-detail-row">
+                                <dt>Roll Number</dt>
+                                <dd id="pfInfoRoll">--</dd>
+                            </div>
+                        </dl>
+                        <div class="pf-inline-links">
+                            <a href="study.html" class="pf-mini-link">Study Hub</a>
+                            <a href="timetable.html" class="pf-mini-link">Timetable</a>
+                            <a href="academics.html" class="pf-mini-link">Exams</a>
+                        </div>
+                    </article>
+
+                    <!-- Account Settings & Scholar Wing Card -->
+                    <article class="pf-bento-card pf-info-card pf-settings-card">
+                        <div class="pf-card-head">
+                            <span class="pf-sec-icon pf-sec-icon-gold">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            </span>
+                            <div>
+                                <h3>Account Settings</h3>
+                                <p>Quick profile &amp; session actions</p>
+                            </div>
+                        </div>
+                        <div class="pf-settings-list">
+                            <a href="study.html?edit=1" class="pf-setting-row">
+                                <div>
+                                    <strong>Update Profile Details</strong>
+                                    <span>Edit name, branch, roll number, college &amp; goal</span>
+                                </div>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                            </a>
+                            <a href="analytics.html" class="pf-setting-row">
+                                <div>
+                                    <strong>Analytics &amp; Preferences</strong>
+                                    <span>Review metrics and wellness privacy settings</span>
+                                </div>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                            </a>
+                            <a href="add-back-subject.html" class="pf-setting-row">
+                                <div>
+                                    <strong>Manage Back Subjects</strong>
+                                    <span>Add or track backlog revision targets</span>
+                                </div>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                            </a>
+                            <button type="button" class="pf-setting-row pf-setting-btn" id="pfChangeSemQuickBtn">
+                                <div>
+                                    <strong>Switch Semester</strong>
+                                    <span>Jump directly to another semester syllabus</span>
+                                </div>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                            </button>
+                        </div>
+                    </article>
+
+                </section>
+
+                <!-- Event Wing + Contribution Stars Split Row -->
+                <div class="pf-highlights-row">
                     <!-- Event Achievements Card -->
-                    <div class="pf-bento-card pf-wing-card" id="pfEventsSection" data-panel="badges">
+                    <div class="pf-bento-card pf-wing-card pf-filter-panel" id="pfEventsSection" data-panel="badges">
                         <div class="pf-wing-left">
                             <div class="pf-wing-icon">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
                             </div>
                             <div>
                                 <h4 class="pf-wing-title">Top Scholar Wing</h4>
-                                <p class="pf-wing-sub"><strong id="pfQuizzesPlayed">0</strong> quizzes & events</p>
+                                <p class="pf-wing-sub"><strong id="pfQuizzesPlayed">0</strong> quizzes &amp; events completed</p>
                             </div>
                         </div>
                         <div class="pf-wing-right">
-                            <div class="pf-wing-pts-label">Points</div>
+                            <div class="pf-wing-pts-label">Quiz Points</div>
                             <div id="pfQuizPoints" class="pf-wing-pts-val">0</div>
                         </div>
                     </div>
 
                     <!-- Contribution Stars (Revealed by JS if applicable) -->
-                    <div class="pf-bento-card" id="pfContribSection" style="display:none;">
+                    <div class="pf-bento-card pf-contrib-wrap" id="pfContribSection" style="display:none;">
                         <div class="pf-section-header" style="margin-bottom:14px;">
                             <div>
                                 <h3 style="margin:0; font-size:1rem;">Contribution Stars</h3>
                                 <p style="margin:2px 0 0; font-size:0.78rem; color:var(--gray-500);">Share past papers with peers</p>
                             </div>
-                            <a href="upload-paper.html" class="pf-upload-pill">Upload ↗</a>
+                            <a href="upload-paper.html" class="pf-upload-pill">Upload Paper ↗</a>
                         </div>
 
                         <div class="pf-contrib-card">
@@ -171,258 +343,229 @@
 
                         <div style="display:flex;flex-direction:column;gap:8px;" id="pfTierList"></div>
 
-                        <div id="pfNextMilestone" style="margin-top:14px;background:var(--cream);border:1px solid rgba(28,61,53,0.1);border-radius:12px;padding:12px 14px;display:none;">
-                            <div style="font-size:10.5px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Next Milestone</div>
-                            <div id="pfNextMilestoneText" style="font-size:13px;color:var(--teal);font-weight:600;"></div>
-                            <div style="background:rgba(28,61,53,0.08);border-radius:100px;height:5px;overflow:hidden;margin-top:8px;">
-                                <div id="pfMilestoneBar" style="height:100%;background:linear-gradient(90deg,var(--teal),var(--coral));border-radius:100px;width:0%;transition:width 1s ease;"></div>
+                        <div id="pfNextMilestone" style="margin-top:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:12px 14px;display:none;">
+                            <div style="font-size:10.5px;font-weight:700;color:rgba(255,255,255,0.72);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Next Milestone</div>
+                            <div id="pfNextMilestoneText" style="font-size:13px;color:#FFFFFF;font-weight:600;"></div>
+                            <div style="background:rgba(255,255,255,0.15);border-radius:100px;height:5px;overflow:hidden;margin-top:8px;">
+                                <div id="pfMilestoneBar" style="height:100%;background:linear-gradient(90deg,var(--accent-lime),var(--brand-gold));border-radius:100px;width:0%;transition:width 1s ease;"></div>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                </aside>
+                <!-- Analytics Cards -->
+                <div class="pf-analytics pf-filter-panel" data-panel="subjects">
+                    <div class="pf-stat-card">
+                        <div class="pf-stat-icon-wrap">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        </div>
+                        <div class="pf-stat-content">
+                            <div class="pf-stat-label">Overall Progress</div>
+                            <div class="pf-stat-value" id="pfProgress">0%</div>
+                        </div>
+                        <div class="pf-progress-bar"><div class="pf-progress-fill" id="pfProgressBar"></div></div>
+                    </div>
 
-                <!-- ===== RIGHT MAIN WORKSPACE ===== -->
-                <div class="pf-right-main">
-
-                    <!-- Interactive Workspace Filter Bar -->
-                    <div class="pf-workspace-bar">
-                        <div class="pf-workspace-tabs" id="pfWorkspaceTabs">
-                            <button type="button" class="pf-wtab active" data-filter="all">All Overview</button>
-                            <button type="button" class="pf-wtab" data-filter="subjects">Subjects & Progress</button>
-                            <button type="button" class="pf-wtab" data-filter="badges">Badges</button>
-                            <button type="button" class="pf-wtab" data-filter="leaderboard">Leaderboard</button>
-                            <button type="button" class="pf-wtab" data-filter="backlogs">Back Subjects</button>
+                    <div class="pf-stat-card">
+                        <div class="pf-stat-icon-wrap">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                        <div class="pf-stat-content">
+                            <div class="pf-stat-label">Completed Topics</div>
+                            <div class="pf-stat-value" id="pfCompleted">0</div>
                         </div>
                     </div>
 
-                    <!-- Analytics Cards -->
-                    <div class="pf-analytics pf-filter-panel" data-panel="subjects">
-                        <div class="pf-stat-card">
-                            <div class="pf-stat-icon-wrap pf-bg-blue">
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                            </div>
-                            <div class="pf-stat-content">
-                                <div class="pf-stat-label">Overall Progress</div>
-                                <div class="pf-stat-value pf-stat-primary" id="pfProgress">0%</div>
-                            </div>
-                            <div class="pf-progress-bar"><div class="pf-progress-fill" id="pfProgressBar"></div></div>
+                    <div class="pf-stat-card">
+                        <div class="pf-stat-icon-wrap">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
                         </div>
-                        
-                        <div class="pf-stat-card">
-                            <div class="pf-stat-icon-wrap pf-bg-green">
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                            </div>
-                            <div class="pf-stat-content">
-                                <div class="pf-stat-label">Completed Topics</div>
-                                <div class="pf-stat-value pf-stat-green" id="pfCompleted">0</div>
-                            </div>
-                        </div>
-                        
-                        <div class="pf-stat-card">
-                            <div class="pf-stat-icon-wrap pf-bg-orange">
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-                            </div>
-                            <div class="pf-stat-content">
-                                <div class="pf-stat-label">Remaining Topics</div>
-                                <div class="pf-stat-value pf-stat-orange" id="pfRemaining">0</div>
-                            </div>
-                        </div>
-                        
-                        <div class="pf-stat-card">
-                            <div class="pf-stat-icon-wrap pf-bg-red">
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                            </div>
-                            <div class="pf-stat-content">
-                                <div class="pf-stat-label">Exam Readiness</div>
-                                <div class="pf-stat-value pf-stat-red" id="pfReadiness">0%</div>
-                            </div>
-                            <div class="pf-stat-sub">If exam was today</div>
+                        <div class="pf-stat-content">
+                            <div class="pf-stat-label">Remaining Topics</div>
+                            <div class="pf-stat-value" id="pfRemaining">0</div>
                         </div>
                     </div>
 
-                    <!-- Earned Badges -->
-                    <div class="pf-bento-card pf-section pf-filter-panel" id="pfBadgesSection" data-panel="badges">
-                        <div class="pf-section-header">
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <span class="pf-sec-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg></span>
-                                <div>
-                                    <h3 style="margin:0;">Earned Badges & Achievements</h3>
-                                    <p style="margin:2px 0 0; font-size:0.8rem; color:var(--gray-500);">Badges unlocked and claimed from quizzes and events</p>
+                    <div class="pf-stat-card">
+                        <div class="pf-stat-icon-wrap">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        </div>
+                        <div class="pf-stat-content">
+                            <div class="pf-stat-label">Exam Readiness</div>
+                            <div class="pf-stat-value" id="pfReadiness">0%</div>
+                        </div>
+                        <div class="pf-stat-sub">If exam was today</div>
+                    </div>
+                </div>
+
+                <!-- Earned Badges -->
+                <div class="pf-bento-card pf-section pf-filter-panel" id="pfBadgesSection" data-panel="badges">
+                    <div class="pf-section-header">
+                        <div class="pf-sec-title-group">
+                            <span class="pf-sec-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg></span>
+                            <div>
+                                <h3>Earned Badges &amp; Achievements</h3>
+                                <p>Badges unlocked and claimed from quizzes and events</p>
+                            </div>
+                        </div>
+                        <span class="pf-badges-count" id="pfBadgesCount">0 Badges</span>
+                    </div>
+                    <div id="pfBadgesGrid" class="pf-badges-grid"></div>
+                </div>
+
+                <!-- Subject-wise Report -->
+                <div class="pf-bento-card pf-section pf-filter-panel" id="pfSubjectsSection" data-panel="subjects">
+                    <div class="pf-section-header">
+                        <h3>Subject-wise Report</h3>
+                        <a href="study.html" class="pf-upload-pill">Open Study Plan ↗</a>
+                    </div>
+                    <div id="subjectReportContainer" class="pf-subject-reports"></div>
+                </div>
+
+                <!-- Rank & Leaderboard -->
+                <div class="pf-bento-card pf-section pf-filter-panel" id="pfLeaderboardSection" data-panel="leaderboard">
+                    <div class="pf-section-header">
+                        <h3>Rank &amp; Leaderboard</h3>
+                        <div class="pf-rank-badge" id="pfRankBadge">Rank #-- / --</div>
+                    </div>
+                    <div id="leaderboardLoading" class="pf-loading">Loading leaderboard...</div>
+                    <div class="pf-leaderboard-wrap">
+                        <table class="pf-leaderboard" id="leaderboardTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Student</th>
+                                    <th>Progress</th>
+                                    <th>Topics Done</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Back Subjects -->
+                <div class="pf-bento-card pf-section pf-filter-panel" id="pfBackSubjectsSection" data-panel="backlogs">
+                    <div class="pf-section-header">
+                        <h3>Back Subjects</h3>
+                        <button type="button" id="pfAddBackBtn" class="pf-primary-btn pf-primary-btn-sm">+ Add Back Subject</button>
+                    </div>
+                    <div id="pfBackSubjectsList" class="pf-back-subjects-list"></div>
+                </div>
+
+            </div>
+
+            <!-- ===== SITE FOOTER ===== -->
+            <footer class="rise-footer" style="margin-top:40px">
+                <div class="rf-blob rf-blob-1"></div>
+                <div class="rf-blob rf-blob-2"></div>
+                <div class="rf-blob rf-blob-3"></div>
+
+                <div class="rf-acronym-strip">
+                    <div class="rf-acronym-item"><span class="rf-acr-letter">R</span><span class="rf-acr-word">Review</span></div>
+                    <div class="rf-acronym-item"><span class="rf-acr-letter">I</span><span class="rf-acr-word">Improve</span></div>
+                    <div class="rf-acronym-item"><span class="rf-acr-letter">S</span><span class="rf-acr-word">Study</span></div>
+                    <div class="rf-acronym-item"><span class="rf-acr-letter">E</span><span class="rf-acr-word">Excel</span></div>
+                </div>
+                <div class="rf-acronym-rule"></div>
+
+                <div class="rise-footer-inner">
+                    <div class="rf-brand-col">
+                        <div class="rf-logo">
+                            <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+                            <span class="rf-logo-rise">RISE</span>
+                        </div>
+                        <p class="rf-tagline">LEARN. CONNECT. GROW.</p>
+                        <p class="rf-sub-desc">A student-first platform built to track progress, access resources and achieve academic excellence.</p>
+                        <div class="rf-powered">
+                            <span class="rf-powered-dot"></span>
+                            <span class="rf-powered-label">Powered by</span>
+                            <span class="rf-powered-name">Educant</span>
+                        </div>
+                        <p class="rf-copyright">© 2025 RISE Platform · All rights reserved</p>
+                    </div>
+
+                    <div class="rf-links-col">
+                        <span class="rf-col-heading">Navigate</span>
+                        <a href="study.html">Dashboard</a>
+                        <a href="old-papers.html">Old Papers</a>
+                        <a href="profile.html">My Profile</a>
+                    </div>
+
+                    <div class="rf-links-col">
+                        <span class="rf-col-heading">Project</span>
+                        <a href="#">Report a Bug</a>
+                        <a href="#">Suggest a Feature</a>
+                        <a href="#">Changelog</a>
+                    </div>
+
+                    <div class="rf-credits-col">
+                        <span class="rf-made-label">Made with ♡ — Presently</span>
+                        <p class="rf-made-love">Crafted with <strong>♡</strong> by our passionate team</p>
+                        <div class="rf-credits-grid">
+                            <div class="rf-credit-item is-founder">
+                                <span class="rf-credit-av" style="background:linear-gradient(135deg,#E8856A,#F5C842)">P</span>
+                                <div class="rf-credit-info">
+                                    <span class="rf-credit-name">Priyanshu</span>
+                                    <span class="rf-credit-role">Founder</span>
                                 </div>
                             </div>
-                            <span class="pf-badges-count" id="pfBadgesCount">0 Badges</span>
-                        </div>
-                        <div id="pfBadgesGrid" class="pf-badges-grid"></div>
-                    </div>
-
-                    <!-- Subject-wise Report -->
-                    <div class="pf-bento-card pf-section pf-filter-panel" id="pfSubjectsSection" data-panel="subjects">
-                        <div class="pf-section-header">
-                            <h3>Subject-wise Report</h3>
-                            <a href="study.html" class="pf-upload-pill">Open Study Plan ↗</a>
-                        </div>
-                        <div id="subjectReportContainer" class="pf-subject-reports"></div>
-                    </div>
-
-                    <!-- Rank & Leaderboard -->
-                    <div class="pf-bento-card pf-section pf-filter-panel" id="pfLeaderboardSection" data-panel="leaderboard">
-                        <div class="pf-section-header">
-                            <h3>Rank & Leaderboard</h3>
-                            <div class="pf-rank-badge" id="pfRankBadge">Rank #-- / --</div>
-                        </div>
-                        <div id="leaderboardLoading" class="pf-loading">Loading leaderboard...</div>
-                        <div class="pf-leaderboard-wrap">
-                            <table class="pf-leaderboard" id="leaderboardTable">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Student</th>
-                                        <th>Progress</th>
-                                        <th>Topics Done</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="leaderboardBody"></tbody>
-                            </table>
+                            <div class="rf-credit-item">
+                                <span class="rf-credit-av" style="background:linear-gradient(135deg,#E8856A,#c96b50)">P</span>
+                                <div class="rf-credit-info">
+                                    <span class="rf-credit-name">Prince Mehra</span>
+                                    <span class="rf-credit-role">Lead Developer</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
-
-                    <!-- Back Subjects -->
-                    <div class="pf-bento-card pf-section pf-filter-panel" id="pfBackSubjectsSection" data-panel="backlogs">
-                        <div class="pf-section-header">
-                            <h3>Back Subjects</h3>
-                            <button id="pfAddBackBtn" class="pf-action-btn" style="background:rgba(232,133,106,0.1);color:var(--coral);border:1px solid rgba(232,133,106,0.2);padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;">+ Add Back Subject</button>
-                        </div>
-                        <div id="pfBackSubjectsList" class="pf-back-subjects-list"></div>
-                    </div>
-
                 </div>
-            </div>
 
-        </div>
-
+                <div class="rf-bottom-bar">
+                    <div class="rf-bottom-left">
+                        <span class="rf-bottom-copy">© 2025 RISE &nbsp;·&nbsp; Review · Improve · Study · Excel</span>
+                        <div class="rf-bottom-pills">
+                            <span class="rf-bottom-pill">IMCA</span>
+                            <span class="rf-bottom-pill">Open Platform</span>
+                            <span class="rf-bottom-pill">Student First</span>
+                        </div>
+                    </div>
+                    <div class="rf-bottom-right">
+                        <a href="https://executiveplans.antideploy.com/" target="_blank" rel="noopener noreferrer" class="ep-card">
+                            <div class="ep-noise"></div>
+                            <div class="ep-logo">
+                                <span class="ep-logo-mark">EP</span>
+                                <span class="ep-logo-text">EXECUTIVE <strong>PLANS</strong></span>
+                                <div class="ep-ornament">
+                                    <div class="ep-line-l"></div>
+                                    <div class="ep-diamond"></div>
+                                    <div class="ep-line-r"></div>
+                                </div>
+                            </div>
+                            <div class="ep-content">
+                                <h3>CRAFTED WITH <span class="ep-accent">PURPOSE.</span></h3>
+                                <p class="ep-sub">Designed &amp; Developed by Executive Plans</p>
+                                <div class="ep-divider"></div>
+                                <p class="ep-desc">We build modern digital experiences<br>that help businesses grow.</p>
+                            </div>
+                            <div class="ep-bottom">
+                                <span class="ep-explore">EXPLORE OUR WORK <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></span>
+                                <span class="ep-domain">executiveplans.antideploy.com</span>
+                            </div>
+                            <div class="ep-shine"></div>
+                        </a>
+                    </div>
+                </div>
+            </footer>
+        </main>
     </div>
 
-
-
-    <!-- ===== SITE FOOTER ===== -->
-    <footer class="rise-footer" style="margin-top:40px">
-
-        <div class="rf-blob rf-blob-1"></div>
-        <div class="rf-blob rf-blob-2"></div>
-        <div class="rf-blob rf-blob-3"></div>
-
-        <div class="rf-acronym-strip">
-            <div class="rf-acronym-item"><span class="rf-acr-letter">R</span><span class="rf-acr-word">Review</span></div>
-            <div class="rf-acronym-item"><span class="rf-acr-letter">I</span><span class="rf-acr-word">Improve</span></div>
-            <div class="rf-acronym-item"><span class="rf-acr-letter">S</span><span class="rf-acr-word">Study</span></div>
-            <div class="rf-acronym-item"><span class="rf-acr-letter">E</span><span class="rf-acr-word">Excel</span></div>
-        </div>
-        <div class="rf-acronym-rule"></div>
-
-        <div class="rise-footer-inner">
-            <div class="rf-brand-col">
-                <div class="rf-logo">
-                    <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
-                    <span class="rf-logo-rise">RISE</span>
-                </div>
-                <p class="rf-tagline">LEARN. CONNECT. GROW.</p>
-                <p class="rf-sub-desc">A student-first platform built to track progress, access resources and achieve academic excellence.</p>
-                <div class="rf-powered">
-                    <span class="rf-powered-dot"></span>
-                    <span class="rf-powered-label">Powered by</span>
-                    <span class="rf-powered-name">Educant</span>
-                </div>
-                <p class="rf-copyright">© 2025 RISE Platform · All rights reserved</p>
-            </div>
-
-            <div class="rf-links-col">
-                <span class="rf-col-heading">Navigate</span>
-                <a href="study.html">Dashboard</a>
-                <a href="old-papers.html">Old Papers</a>
-                <a href="profile.html">My Profile</a>
-
-            </div>
-
-            <div class="rf-links-col">
-                <span class="rf-col-heading">Project</span>
-
-                <a href="#">Report a Bug</a>
-                <a href="#">Suggest a Feature</a>
-                <a href="#">Changelog</a>
-            </div>
-
-            <div class="rf-credits-col">
-                <span class="rf-made-label">Made with ♡ — Presently</span>
-                <p class="rf-made-love">Crafted with <strong>♡</strong> by our passionate team</p>
-                <div class="rf-credits-grid">
-                    <div class="rf-credit-item is-founder">
-                        <span class="rf-credit-av" style="background:linear-gradient(135deg,#E8856A,#F5C842)">P</span>
-                        <div class="rf-credit-info">
-                            <span class="rf-credit-name">Priyanshu</span>
-                            <span class="rf-credit-role">Founder</span>
-                        </div>
-                    </div>
-                    <div class="rf-credit-item">
-                        <span class="rf-credit-av" style="background:linear-gradient(135deg,#E8856A,#c96b50)">P</span>
-                        <div class="rf-credit-info">
-                            <span class="rf-credit-name">Prince Mehra</span>
-                            <span class="rf-credit-role">Lead Developer</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="rf-bottom-bar">
-            <div class="rf-bottom-left">
-                <span class="rf-bottom-copy">© 2025 RISE &nbsp;·&nbsp; Review · Improve · Study · Excel</span>
-                <div class="rf-bottom-pills">
-                    <span class="rf-bottom-pill">IMCA</span>
-                    <span class="rf-bottom-pill">Open Platform</span>
-                    <span class="rf-bottom-pill">Student First</span>
-                </div>
-            </div>
-            <div class="rf-bottom-right">
-                <a href="https://executiveplans.antideploy.com/" target="_blank" rel="noopener noreferrer" class="ep-card">
-                    <!-- Noise texture -->
-                    <div class="ep-noise"></div>
-                    <!-- Logo -->
-                    <div class="ep-logo">
-                        <span class="ep-logo-mark">EP</span>
-                        <span class="ep-logo-text">EXECUTIVE <strong>PLANS</strong></span>
-                        <div class="ep-ornament">
-                            <div class="ep-line-l"></div>
-                            <div class="ep-diamond"></div>
-                            <div class="ep-line-r"></div>
-                        </div>
-                    </div>
-                    <!-- Content -->
-                    <div class="ep-content">
-                        <h3>CRAFTED WITH <span class="ep-accent">PURPOSE.</span></h3>
-                        <p class="ep-sub">Designed & Developed by Executive Plans</p>
-                        <div class="ep-divider"></div>
-                        <p class="ep-desc">We build modern digital experiences<br>that help businesses grow.</p>
-                    </div>
-                    <!-- Footer -->
-                    <div class="ep-bottom">
-                        <span class="ep-explore">EXPLORE OUR WORK <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></span>
-                        <span class="ep-domain">🌐 executiveplans.antideploy.com</span>
-                    </div>
-                    <!-- Shine -->
-                    <div class="ep-shine"></div>
-                </a>
-            </div>
-        </div>
-
-    </footer>
-
     <!-- ===== INTERACTIVE VIEW MEDAL & CLAIM ANIMATION MODAL ===== -->
-    <div class="pf-medal-modal-overlay hidden" id="pfBadgeViewModalOverlay" role="dialog" aria-modal="true">
+    <div class="pf-medal-modal-overlay hidden" id="pfBadgeViewModalOverlay" role="dialog" aria-modal="true" aria-labelledby="pfViewCongratsTitle">
         <div class="pf-medal-backdrop" id="pfBadgeModalBackdrop"></div>
         <div class="pf-medal-modal-card" id="pfBadgeModalCard">
             <button type="button" class="pf-medal-close-btn" id="pfCloseBadgeModal" aria-label="Close">&times;</button>
-            <div class="pf-tier-banner" id="pfViewTierBanner">🥇 1ST PLACE · GOLD MEDAL</div>
+            <div class="pf-tier-banner" id="pfViewTierBanner">1ST PLACE · GOLD MEDAL</div>
             <h2 class="pf-medal-title" id="pfViewCongratsTitle">Achievement Medal</h2>
             <p class="pf-medal-sub" id="pfViewCongratsSub">Hover to tilt in 3D · Tap medal or click Flip to inspect back!</p>
 
@@ -431,7 +574,7 @@
                 <div class="pf-halo"></div>
                 <div class="pf-shockwave"></div>
                 <span class="pf-ostar os1">✦</span>
-                <span class="pf-ostar os2">✨</span>
+                <span class="pf-ostar os2">✦</span>
                 <span class="pf-ostar os3">★</span>
                 <span class="pf-ostar os4">✦</span>
                 <div class="pf-tilt-card" id="pfBadgeTiltCard">
@@ -451,16 +594,16 @@
             </div>
 
             <div class="pf-stage-toolbar">
-                <button type="button" class="pf-tbtn" id="pfBtnFlipMedal">🔄 Flip Back</button>
-                <button type="button" class="pf-tbtn" id="pfBtnSpinMedal">✨ Spin &amp; Shine</button>
-                <button type="button" class="pf-tbtn" id="pfBtnModalCert">📜 Certificate</button>
+                <button type="button" class="pf-tbtn" id="pfBtnFlipMedal">Flip Back</button>
+                <button type="button" class="pf-tbtn" id="pfBtnSpinMedal">Spin &amp; Shine</button>
+                <button type="button" class="pf-tbtn" id="pfBtnModalCert">Certificate</button>
             </div>
 
             <h3 class="pf-modal-bname" id="pfModalBadgeName">Medal Name</h3>
             <p class="pf-modal-bmeta" id="pfModalBadgeMeta">Event details</p>
 
             <div class="pf-claimed-pop hidden" id="pfClaimedAfterPop">
-                <div class="pf-cap-icon">🎉</div>
+                <div class="pf-cap-icon">✓</div>
                 <div class="pf-cap-text">
                     <strong>Claimed &amp; Upgraded!</strong>
                     <span>Badge verified without double counting.</span>
@@ -468,15 +611,16 @@
             </div>
 
             <button type="button" class="pf-modal-claim-btn" id="pfBtnModalClaim">
-                <span>✨ Play Claim &amp; Upgrade Animation</span>
+                <span>Play Claim &amp; Upgrade Animation</span>
             </button>
         </div>
     </div>
 
+    <script type="module" src="rise-ui.js"></script>
     <script type="module" src="profile.js"></script>
 
     <!-- ===== AI STUDY ASSISTANT FAB ===== -->
-    <a href="ai-study.html" class="ai-fab" title="AI Study Assistant">
+    <a href="ai-study.html" class="ai-fab" title="AI Study Assistant" aria-label="Open Astra AI Study Assistant">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
         </svg>

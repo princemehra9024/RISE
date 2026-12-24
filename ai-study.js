@@ -381,6 +381,8 @@ document.addEventListener("DOMContentLoaded", () => {
             // Finalise
             contentEl.innerHTML = renderMarkdown(fullText);
             if (typeof hljs !== "undefined") contentEl.querySelectorAll("pre code").forEach(b => hljs.highlightElement(b));
+            const actionsEl = msgDiv.querySelector(".ai-msg-actions");
+            if (actionsEl) actionsEl.style.opacity = "1";
 
             msgDiv.querySelector(".copy-msg-btn")?.addEventListener("click", () => {
                 navigator.clipboard.writeText(fullText).then(() => {

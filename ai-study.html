@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Astra — RISE AI</title>
     <link rel="icon" type="image/png" href="assets/rise-logo-r.png">
-    <meta name="description" content="Your intelligent study companion by RISE.">
+    <meta name="description" content="Astra — Your intelligent study companion by RISE.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -18,130 +18,211 @@
 
     <div class="ai-sidebar-overlay" id="sidebarOverlay"></div>
 
-    <aside class="ai-sidebar" id="sidebar">
+    <!-- Clean Chat History Sidebar -->
+    <aside class="ai-sidebar" id="sidebar" aria-label="Chat history sidebar">
         <div class="ai-sidebar-top">
             <div class="ai-sidebar-brand">
-                <div class="sidebar-brand-icon" style="padding:4px; background:linear-gradient(145deg,#071915,#101B24); border-color:rgba(255,201,40,0.38);">
+                <div class="sidebar-brand-icon">
                     <img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img">
                 </div>
                 <div>
-                    <div class="sidebar-brand-name">Astra <span style="font-size:0.72rem;color:#FFC928;font-weight:700;">by RISE</span></div>
-                    <div class="sidebar-brand-sub" style="font-size:0.56rem;letter-spacing:0.08em;text-transform:uppercase;">LEARN. CONNECT. GROW.</div>
+                    <div class="sidebar-brand-name">Astra <span class="sidebar-brand-pill">by RISE</span></div>
+                    <div class="sidebar-brand-sub">LEARN. CONNECT. GROW.</div>
                 </div>
             </div>
-            <button class="ai-new-chat-btn" id="newChatBtn" title="New chat">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            </button>
-            <button class="ai-sidebar-toggle" id="closeSidebarBtn" title="Close sidebar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <button type="button" class="ai-sidebar-toggle" id="closeSidebarBtn" title="Close sidebar" aria-label="Close sidebar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
         </div>
 
+        <button type="button" class="ai-new-chat-btn" id="newChatBtn" title="Start a new chat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>New Conversation</span>
+        </button>
+
+        <div class="ai-history-section-label">Recent Chats</div>
         <div class="ai-history-list" id="historyList"></div>
 
         <div class="ai-sidebar-bottom">
             <a href="index.html" class="ai-back-link">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
-                Back to Dashboard
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Back to Dashboard</span>
             </a>
             <div class="ai-user-profile">
-                <div class="user-avatar">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <div class="user-avatar" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 </div>
-                <span class="user-name">Student</span>
+                <div class="user-meta">
+                    <span class="user-name">Student</span>
+                    <span class="user-role">RISE Study Space</span>
+                </div>
             </div>
         </div>
     </aside>
 
+    <!-- Main Chat Workspace -->
     <main class="ai-main">
         <header class="ai-header">
-            <button class="ai-sidebar-open-btn" id="openSidebarBtn" title="Open sidebar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
-            </button>
-            <div class="ai-model-label">
-                <div class="astra-header-brand">
-                    <div class="astra-header-dot"></div>
-                    <span class="astra-header-name">Astra</span>
+            <div class="ai-header-left">
+                <button type="button" class="ai-sidebar-open-btn" id="openSidebarBtn" title="Open chat history" aria-label="Open chat history">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
+                </button>
+                <div class="ai-model-label">
+                    <div class="astra-header-brand">
+                        <span class="astra-header-dot" aria-hidden="true"></span>
+                        <span class="astra-header-name">Astra</span>
+                    </div>
+                    <span class="astra-header-tag">Study Assistant</span>
                 </div>
-                <span class="astra-header-tag">Study Buddy</span>
             </div>
-            <div class="ai-header-actions" style="display:flex;align-items:center;gap:10px;">
-                <label title="Share only syllabus, course, deadlines & focus hours (never private wellness/mood)" style="display:inline-flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(120,151,123,0.14);color:var(--deep-green,#344C3B);cursor:pointer;">
-                    <input type="checkbox" id="astraContextToggle" checked style="accent-color:#344C3B;">
+            <div class="ai-header-actions">
+                <label class="astra-context-toggle" title="Share only syllabus, course, deadlines &amp; focus hours (never private wellness/mood)">
+                    <input type="checkbox" id="astraContextToggle" checked>
                     <span>Academic Context</span>
                 </label>
-                <button class="header-btn" id="exportChatBtn" title="Export Chat as Markdown">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <button type="button" class="header-btn" id="exportChatBtn" title="Export Chat as Markdown" aria-label="Export chat as Markdown">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span class="header-btn-label">Export</span>
                 </button>
             </div>
         </header>
 
         <div class="ai-chat-window" id="chatWindow">
-            <div id="aiSetupBanner" style="display:none;margin:0 auto 16px;max-width:740px;padding:12px 16px;border-radius:12px;background:#E4EDF7;border:1px solid #C8D9EC;color:#244568;font-size:0.84rem;line-height:1.45;"></div>
+            <div id="aiSetupBanner" class="ai-setup-banner" style="display:none;"></div>
+
+            <!-- Redesigned Welcome Section with Bespoke Astra SVG Illustration -->
             <div class="ai-welcome-container" id="welcomeMessage">
-                <div class="ai-welcome-logo">
-                    <div class="astra-orb-wrap" aria-hidden="true">
-                        <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
-                            <circle cx="32" cy="32" r="24" stroke="#C6F36B" stroke-width="1.6" stroke-dasharray="5 4"/>
-                            <circle cx="32" cy="32" r="15" fill="#C6F36B" fill-opacity="0.22" stroke="#F5DDAA" stroke-width="1.5"/>
-                            <path d="M32 19L34.9 29.1L45 32L34.9 34.9L32 45L29.1 34.9L19 32L29.1 29.1L32 19Z" fill="#C6F36B"/>
-                            <circle cx="50" cy="14" r="3" fill="#F5DDAA"/>
-                        </svg>
+                <div class="ai-welcome-hero">
+                    <div class="ai-welcome-logo" aria-hidden="true">
+                        <div class="astra-illustration">
+                            <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <radialGradient id="astraAura" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#C6F36B" stop-opacity="0.32"/>
+                                        <stop offset="58%" stop-color="#78977B" stop-opacity="0.12"/>
+                                        <stop offset="100%" stop-color="#062D27" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <linearGradient id="astraCore" x1="42" y1="36" x2="138" y2="144" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#0E4A40"/>
+                                        <stop offset="60%" stop-color="#062D27"/>
+                                        <stop offset="100%" stop-color="#101B24"/>
+                                    </linearGradient>
+                                    <linearGradient id="astraStar" x1="65" y1="54" x2="115" y2="126" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#FFE58A"/>
+                                        <stop offset="55%" stop-color="#C6F36B"/>
+                                        <stop offset="100%" stop-color="#8FD45B"/>
+                                    </linearGradient>
+                                </defs>
+                                <!-- Soft aura -->
+                                <circle cx="90" cy="90" r="82" fill="url(#astraAura)"/>
+                                <!-- Outer orbital arcs -->
+                                <circle cx="90" cy="90" r="68" stroke="#062D27" stroke-opacity="0.14" stroke-width="1.5" stroke-dasharray="6 7"/>
+                                <ellipse cx="90" cy="90" rx="74" ry="30" transform="rotate(-24 90 90)" stroke="#78977B" stroke-opacity="0.45" stroke-width="1.6"/>
+                                <ellipse cx="90" cy="90" rx="70" ry="26" transform="rotate(28 90 90)" stroke="#FFC928" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="4 5"/>
+                                <!-- Core badge -->
+                                <circle cx="90" cy="90" r="44" fill="url(#astraCore)" stroke="#C6F36B" stroke-opacity="0.55" stroke-width="2"/>
+                                <circle cx="90" cy="90" r="34" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+                                <!-- Central Astra Spark -->
+                                <path d="M90 58L96.8 83.2L122 90L96.8 96.8L90 122L83.2 96.8L58 90L83.2 83.2L90 58Z" fill="url(#astraStar)"/>
+                                <circle cx="90" cy="90" r="6" fill="#062D27" fill-opacity="0.25"/>
+                                <!-- Secondary spark nodes -->
+                                <path d="M138 46L140.2 52.8L147 55L140.2 57.2L138 64L135.8 57.2L129 55L135.8 52.8L138 46Z" fill="#FFC928"/>
+                                <circle cx="40" cy="60" r="5" fill="#78977B"/>
+                                <circle cx="40" cy="60" r="9" stroke="#78977B" stroke-opacity="0.28" stroke-width="1.5"/>
+                                <circle cx="138" cy="128" r="4.5" fill="#C6F36B" stroke="#062D27" stroke-width="1.5"/>
+                                <circle cx="48" cy="132" r="3.5" fill="#FFC928"/>
+                                <!-- Floating mini study card chip -->
+                                <rect x="122" y="76" width="22" height="16" rx="4" fill="#FFFFFF" stroke="#062D27" stroke-opacity="0.18" stroke-width="1.2"/>
+                                <path d="M126 82H138M126 86H134" stroke="#062D27" stroke-width="1.6" stroke-linecap="round"/>
+                                <rect x="34" y="88" width="20" height="18" rx="4" fill="#E8EFE5" stroke="#062D27" stroke-opacity="0.16" stroke-width="1.2"/>
+                                <path d="M39 95L43 99L49 92" stroke="#062D27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
                     </div>
+                    <div class="astra-welcome-eyebrow">RISE Intelligent Study Companion</div>
+                    <h1>Hello, I&#39;m <span>Astra</span></h1>
+                    <p class="ai-welcome-tagline">Ask about your syllabus, debug code, prepare for exams, or quiz yourself on any topic.</p>
                 </div>
-                <h1>Hello, I&#39;m <span>Astra</span></h1>
-                <p class="ai-welcome-tagline">Let's sketch out some brilliant ideas today!</p>
+
+                <div class="ai-suggestions-header">
+                    <span>Suggested Study Prompts</span>
+                </div>
                 <div class="ai-suggestions-grid">
-                    <button class="ai-suggest-card" data-prompt="Explain Data Structures like I'm 5 years old">
+                    <button type="button" class="ai-suggest-card" data-prompt="Explain Data Structures like I'm 5 years old">
                         <div class="card-icon">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
                         </div>
                         <div class="card-text">
                             <span class="card-title">Data Structures</span>
-                            <span class="card-desc">Explain like I'm 5</span>
+                            <span class="card-desc">Explain like I'm 5 with simple analogies</span>
                         </div>
                     </button>
-                    <button class="ai-suggest-card" data-prompt="Help me debug this C programming code">
-                        <div class="card-icon">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M17.47 9c1.93-.2 3.53-1.9 3.53-4"/><path d="M3 15h2"/><path d="M19 15h2"/><path d="M4 19.5c2.1 1.7 5.2 2.5 8 2.5s5.9-.8 8-2.5"/></svg>
+                    <button type="button" class="ai-suggest-card" data-prompt="Help me debug this C programming code">
+                        <div class="card-icon card-icon-gold">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                         </div>
                         <div class="card-text">
                             <span class="card-title">Debug C Code</span>
-                            <span class="card-desc">Find the bug for me</span>
+                            <span class="card-desc">Trace logic bugs &amp; suggest clean fixes</span>
                         </div>
                     </button>
-                    <button class="ai-suggest-card" data-prompt="Quiz me on Mathematics concepts">
-                        <div class="card-icon">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <button type="button" class="ai-suggest-card" data-prompt="Quiz me on Mathematics concepts">
+                        <div class="card-icon card-icon-blue">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                         </div>
                         <div class="card-text">
-                            <span class="card-title">Math Quiz</span>
-                            <span class="card-desc">Test my knowledge</span>
+                            <span class="card-title">Math Practice Quiz</span>
+                            <span class="card-desc">Test your understanding step by step</span>
                         </div>
                     </button>
-                    <button class="ai-suggest-card" data-prompt="Summarize the concept of linked lists with examples">
-                        <div class="card-icon">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <button type="button" class="ai-suggest-card" data-prompt="Summarize the concept of linked lists with examples">
+                        <div class="card-icon card-icon-lavender">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                         </div>
                         <div class="card-text">
-                            <span class="card-title">Linked Lists</span>
-                            <span class="card-desc">Summarize with examples</span>
+                            <span class="card-title">Linked Lists Summary</span>
+                            <span class="card-desc">Clear notes with code examples</span>
+                        </div>
+                    </button>
+                    <button type="button" class="ai-suggest-card" data-prompt="Create a focused 7-day exam revision plan for my upcoming semester exams">
+                        <div class="card-icon card-icon-peach">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </div>
+                        <div class="card-text">
+                            <span class="card-title">7-Day Exam Plan</span>
+                            <span class="card-desc">Organize revision blocks by priority</span>
+                        </div>
+                    </button>
+                    <button type="button" class="ai-suggest-card" data-prompt="Give me concise bullet-point revision notes and 3 likely exam questions for DBMS normalization">
+                        <div class="card-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        </div>
+                        <div class="card-text">
+                            <span class="card-title">Quick Revision Notes</span>
+                            <span class="card-desc">Key points &amp; likely exam questions</span>
                         </div>
                     </button>
                 </div>
             </div>
         </div>
 
+        <!-- Organized Input Composer -->
         <div class="ai-input-container">
-            <div class="ai-input-box" id="inputBox">
-                <textarea id="chatInput" placeholder="Message Astra..." rows="1"></textarea>
-                <div class="ai-input-actions">
-                    <button class="ai-send-btn" id="sendBtn" title="Send message" disabled>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
-                    </button>
+            <div class="ai-input-shell">
+                <div class="ai-input-box" id="inputBox">
+                    <textarea id="chatInput" placeholder="Ask Astra anything about your subjects, code, or exams..." rows="1" aria-label="Message Astra"></textarea>
+                    <div class="ai-input-actions">
+                        <button type="button" class="ai-send-btn" id="sendBtn" title="Send message" aria-label="Send message" disabled>
+                            <svg class="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+                            <svg class="icon-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="ai-input-meta">
+                    <span class="ai-input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift</kbd> + <kbd>Enter</kbd> for new line</span>
+                    <span class="ai-input-footer">Astra can make mistakes. Verify important details.</span>
                 </div>
             </div>
-            <p class="ai-input-footer">Astra can make mistakes. Consider verifying important information.</p>
         </div>
     </main>
 </div>

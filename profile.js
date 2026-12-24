@@ -90,7 +90,11 @@ onAuthStateChanged(auth, async (user) => {
         const pfAvatarFallback = document.getElementById("pfAvatarFallback");
         const fullName = (profile.studentName || user.displayName || "Student").trim();
         const initials = fullName.split(/\s+/).map(w => w[0]).join("").substring(0, 2).toUpperCase() || "S";
+        const pfAvatarMirror = document.getElementById("pfAvatarMirror");
+        const pfAvatarMirrorFallback = document.getElementById("pfAvatarMirrorFallback");
+        const pfPhotoSourceNote = document.getElementById("pfPhotoSourceNote");
         if (pfAvatarFallback) pfAvatarFallback.textContent = initials;
+        if (pfAvatarMirrorFallback) pfAvatarMirrorFallback.textContent = initials;
         if (pfAvatarEl) {
             if (user.photoURL) {
                 pfAvatarEl.onload = () => {
@@ -102,14 +106,39 @@ onAuthStateChanged(auth, async (user) => {
                     if (pfAvatarFallback) pfAvatarFallback.style.display = "flex";
                 };
                 pfAvatarEl.src = user.photoURL;
+                if (pfAvatarMirror) {
+                    pfAvatarMirror.onload = () => {
+                        pfAvatarMirror.style.display = "block";
+                        if (pfAvatarMirrorFallback) pfAvatarMirrorFallback.style.display = "none";
+                    };
+                    pfAvatarMirror.onerror = () => {
+                        pfAvatarMirror.style.display = "none";
+                        if (pfAvatarMirrorFallback) pfAvatarMirrorFallback.style.display = "flex";
+                    };
+                    pfAvatarMirror.src = user.photoURL;
+                }
+                if (pfPhotoSourceNote) pfPhotoSourceNote.textContent = "Synced from your connected sign-in account.";
             } else {
                 pfAvatarEl.style.display = "none";
                 if (pfAvatarFallback) pfAvatarFallback.style.display = "flex";
+                if (pfAvatarMirror) pfAvatarMirror.style.display = "none";
+                if (pfAvatarMirrorFallback) pfAvatarMirrorFallback.style.display = "flex";
+                if (pfPhotoSourceNote) pfPhotoSourceNote.textContent = "Using generated RISE monogram initials.";
             }
         }
         document.getElementById("pfName").textContent = profile.studentName || "--";
         document.getElementById("pfEmail").textContent = user.email || "--";
         document.getElementById("pfBranch").textContent = profile.branch || "--";
+        const pfInfoName = document.getElementById("pfInfoName");
+        const pfInfoEmail = document.getElementById("pfInfoEmail");
+        const pfInfoBranch = document.getElementById("pfInfoBranch");
+        const pfInfoSemester = document.getElementById("pfInfoSemester");
+        const pfInfoRoll = document.getElementById("pfInfoRoll");
+        if (pfInfoName) pfInfoName.textContent = profile.studentName || "--";
+        if (pfInfoEmail) pfInfoEmail.textContent = user.email || "--";
+        if (pfInfoBranch) pfInfoBranch.textContent = profile.branch || "--";
+        if (pfInfoSemester) pfInfoSemester.textContent = profile.semester ? `Semester ${profile.semester}` : "--";
+        if (pfInfoRoll) pfInfoRoll.textContent = profile.rollNumber || "--";
         
         const pfSemester = document.getElementById("pfSemester");
         pfSemester.innerHTML = `Sem ${profile.semester} <span style="font-size:10px; margin-left:4px;">✎</span>`;
@@ -366,6 +395,20 @@ onAuthStateChanged(auth, async (user) => {
         document.getElementById("pfEditBtn").addEventListener("click", () => {
             window.location.href = "study.html?edit=1";
         });
+
+        // -- Quick Switch Semester Settings Button --
+        const pfChangeSemQuickBtn = document.getElementById("pfChangeSemQuickBtn");
+        if (pfChangeSemQuickBtn && pfSemester) {
+            pfChangeSemQuickBtn.addEventListener("click", () => pfSemester.click());
+        }
+        if (pfSemester) {
+            pfSemester.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    pfSemester.click();
+                }
+            });
+        }
 
         // -- Sign Out Button --
         document.getElementById("pfSignOutBtn").addEventListener("click", async () => {
@@ -922,8 +965,12 @@ document.querySelectorAll(".pf-snav-pill").forEach(pill => {
 // Interactive Workspace Filter Tabs
 document.querySelectorAll(".pf-wtab").forEach(tab => {
     tab.addEventListener("click", () => {
-        document.querySelectorAll(".pf-wtab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".pf-wtab").forEach(t => {
+            t.classList.remove("active");
+            t.setAttribute("aria-selected", "false");
+        });
         tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
         const filter = tab.dataset.filter;
         document.querySelectorAll(".pf-filter-panel").forEach(panel => {
             if (filter === "all" || panel.dataset.panel === filter) {
