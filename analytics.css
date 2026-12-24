@@ -1,6 +1,6 @@
 /* ==========================================================================
    ANALYTICS.CSS — Stage 7 Unified Analytics & Settings Palette
-   Palette: Purple (#5546D8), Lavender (#F3F1FF), Peach (#FFE1D9 / #F28B78),
+   Palette: Fuchsia Pink (#C2185B), Light Emerald (#ECFDF5), Blush (#FDF2F8), Peach (#FFE1D9 / #F28B78),
    Gold (#F5C542), Warm Cream (#FFF8EC), Crisp White (#FFFFFF), Charcoal (#191715)
    ========================================================================== */
 
@@ -15,9 +15,9 @@
   background:
     radial-gradient(circle at 86% 24%, rgba(245, 197, 66, 0.24) 0%, transparent 48%),
     radial-gradient(circle at 12% 86%, rgba(255, 225, 217, 0.16) 0%, transparent 44%),
-    linear-gradient(122deg, #191715 0%, #271F6E 54%, #5546D8 100%);
+    linear-gradient(122deg, #191715 0%, #0F4C3A 54%, #C2185B 100%);
   border: 1px solid rgba(245, 197, 66, 0.28);
-  box-shadow: 0 18px 38px rgba(39, 31, 110, 0.18);
+  box-shadow: 0 18px 38px rgba(15, 76, 58, 0.18);
 }
 
 .analytics-scope-main .ana-hero .hero-eyebrow {
@@ -29,7 +29,7 @@
   color: #F5C542;
 }
 .analytics-scope-main .ana-hero .hero-script {
-  color: #F3F1FF;
+  color: #FDF2F8;
 }
 
 .ana-bar {
@@ -47,7 +47,7 @@
   gap: 8px;
   padding: 6px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 16px;
   box-shadow: 0 4px 12px rgba(25, 23, 21, 0.04);
 }
@@ -69,8 +69,8 @@
 }
 
 .ana-tab:hover {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 
 .ana-tab:focus-visible {
@@ -79,9 +79,9 @@
 }
 
 .ana-tab.active {
-  background: linear-gradient(135deg, #271F6E 0%, #5546D8 100%);
+  background: linear-gradient(135deg, #0F4C3A 0%, #C2185B 100%);
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(85, 70, 216, 0.24);
+  box-shadow: 0 6px 16px rgba(194, 24, 91, 0.24);
 }
 
 .ana-tab.active svg {
@@ -93,7 +93,7 @@
   gap: 6px;
   padding: 5px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 14px;
 }
 
@@ -113,8 +113,8 @@
 }
 
 .ana-range-btn:hover {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 
 .ana-range-btn.active {
@@ -132,7 +132,7 @@
 
 .ana-kpi-card {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 18px;
   padding: 18px;
   box-shadow: 0 6px 18px rgba(25, 23, 21, 0.04);
@@ -150,7 +150,7 @@
   font-family: var(--font-display);
   font-size: 1.65rem;
   font-weight: 800;
-  color: #5546D8;
+  color: #C2185B;
   margin: 4px 0 2px;
 }
 
@@ -168,7 +168,7 @@
 
 .ana-card {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 20px;
   padding: 22px;
   box-shadow: 0 6px 18px rgba(25, 23, 21, 0.04);
@@ -197,7 +197,7 @@
   justify-content: center;
   text-align: center;
   min-height: 200px;
-  border: 1.5px dashed rgba(85, 70, 216, 0.25);
+  border: 1.5px dashed rgba(194, 24, 91, 0.25);
   border-radius: 14px;
   padding: 20px;
   background: #FFF8EC;
@@ -217,7 +217,7 @@
   display: block;
   font-size: 0.74rem;
   font-weight: 800;
-  color: #5546D8;
+  color: #C2185B;
   text-transform: uppercase;
   margin-bottom: 5px;
 }
@@ -226,7 +226,7 @@
   width: 100%;
   padding: 10px 13px;
   border-radius: 12px;
-  border: 1px solid rgba(85, 70, 216, 0.2);
+  border: 1px solid rgba(194, 24, 91, 0.2);
   background: #FFF8EC;
   color: #191715;
   font-size: 0.86rem;
@@ -235,7 +235,7 @@
 }
 .ana-input:focus {
   background: #FFFFFF;
-  border-color: #5546D8;
+  border-color: #C2185B;
 }
 
 .ana-notif-checks {
@@ -255,11 +255,11 @@
   cursor: pointer;
 }
 .ana-check-lbl input {
-  accent-color: #5546D8;
+  accent-color: #C2185B;
 }
 
 .analytics-scope-main .btn-rise-primary {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
   border: none;
   border-radius: 999px;

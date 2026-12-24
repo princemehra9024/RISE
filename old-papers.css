@@ -1,6 +1,6 @@
 /* ==========================================================================
    OLD-PAPERS.CSS — Stage 3 RISE Old Question Papers Archive
-   Palette: Purple (#5546D8) & Soft Lavender (#F3F1FF), Warm Cream (#FFF8EC),
+   Palette: Purple (#C2185B) & Soft Lavender (#FDF2F8), Warm Cream (#FFF8EC),
    White (#FFFFFF), Golden Yellow (#F5C542), Peach/Coral (#FFE1D9 / #F28B78)
    ========================================================================== */
 
@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #5546D8;
+  color: #C2185B;
   font-weight: 700;
 }
 
@@ -18,7 +18,7 @@
   height: 42px;
   border-radius: 50%;
   border: 3px solid #DDD8FB;
-  border-top-color: #5546D8;
+  border-top-color: #C2185B;
   border-right-color: #F5C542;
   animation: spin 0.8s linear infinite;
 }
@@ -36,7 +36,7 @@
   background:
     radial-gradient(circle at 88% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
     radial-gradient(circle at 12% 94%, rgba(242, 139, 120, 0.16) 0%, transparent 42%),
-    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #5546D8 100%);
+    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #C2185B 100%);
   color: #FFFFFF;
   border-radius: 22px;
   padding: 32px 36px;
@@ -45,7 +45,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  border: 1px solid rgba(243, 241, 255, 0.24);
+  border: 1px solid rgba(236, 253, 245, 0.24);
   box-shadow: 0 18px 40px rgba(36, 28, 104, 0.18);
   position: relative;
   overflow: hidden;
@@ -63,9 +63,9 @@
   gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(243, 241, 255, 0.16);
-  border: 1px solid rgba(243, 241, 255, 0.3);
-  color: #F3F1FF;
+  background: rgba(236, 253, 245, 0.16);
+  border: 1px solid rgba(236, 253, 245, 0.3);
+  color: #FDF2F8;
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -83,7 +83,7 @@
 
 .op-hero-subtitle {
   font-size: 0.92rem;
-  color: rgba(243, 241, 255, 0.9);
+  color: rgba(236, 253, 245, 0.9);
   margin-bottom: 14px;
   line-height: 1.5;
 }
@@ -112,7 +112,7 @@
 .op-upload-nav-btn:hover {
   transform: translateY(-2px);
   background: #FFFFFF;
-  color: #5546D8;
+  color: #C2185B;
 }
 
 .op-upload-nav-btn svg {
@@ -124,7 +124,7 @@
   padding: 6px 13px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(243, 241, 255, 0.3);
+  border: 1px solid rgba(236, 253, 245, 0.3);
   color: #FFFFFF;
   font-size: 0.74rem;
   font-weight: 800;
@@ -164,7 +164,7 @@
 
 .op-stat-pill {
   background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(243, 241, 255, 0.24);
+  border: 1px solid rgba(236, 253, 245, 0.24);
   padding: 14px 18px;
   border-radius: 16px;
   text-align: center;
@@ -181,7 +181,7 @@
 
 .op-stat-label {
   font-size: 0.72rem;
-  color: #F3F1FF;
+  color: #FDF2F8;
   margin-top: 4px;
   font-weight: 600;
 }
@@ -189,7 +189,7 @@
 /* Filter Bar */
 .op-filter-bar {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 18px;
   padding: 14px 18px;
   margin-bottom: 20px;
@@ -208,7 +208,7 @@
   font-family: var(--font-display);
   font-size: 0.86rem;
   font-weight: 800;
-  color: #5546D8;
+  color: #C2185B;
 }
 
 .op-filter-controls {
@@ -229,7 +229,7 @@
 .op-select-icon {
   position: absolute;
   left: 12px;
-  color: #5546D8;
+  color: #C2185B;
   pointer-events: none;
   display: flex;
 }
@@ -248,7 +248,7 @@
   -webkit-appearance: none;
   padding: 9px 32px 9px 34px;
   border-radius: 999px;
-  border: 1px solid rgba(85, 70, 216, 0.18);
+  border: 1px solid rgba(194, 24, 91, 0.18);
   background: #FFF8EC;
   color: #191715;
   font-size: 0.81rem;
@@ -266,7 +266,7 @@
 
 .op-select:focus,
 .op-search-input:focus {
-  border-color: #5546D8;
+  border-color: #C2185B;
   background: #FFFFFF;
 }
 
@@ -290,10 +290,10 @@
 .op-section-count {
   font-size: 0.78rem;
   font-weight: 800;
-  color: #5546D8;
+  color: #C2185B;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #F3F1FF;
+  background: #FDF2F8;
 }
 
 /* Semester Grid */
@@ -305,7 +305,7 @@
 
 .op-sem-card {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 20px;
   padding: 20px;
   box-shadow: 0 6px 20px rgba(25, 23, 21, 0.05);
@@ -316,13 +316,13 @@
 
 .op-sem-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 14px 32px rgba(85, 70, 216, 0.12);
-  border-color: #5546D8;
+  box-shadow: 0 14px 32px rgba(194, 24, 91, 0.12);
+  border-color: #C2185B;
 }
 
 .op-sem-card.active-sem {
-  border-color: #5546D8;
-  box-shadow: 0 0 0 3px rgba(85, 70, 216, 0.2);
+  border-color: #C2185B;
+  box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.2);
 }
 
 .op-sem-card.is-user-sem {
@@ -361,7 +361,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #5546D8;
+  color: #C2185B;
 }
 
 .op-sem-title {
@@ -391,8 +391,8 @@
 }
 
 .op-sem-meta-chip.is-year {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 
 .op-sem-meta-chip svg {
@@ -407,15 +407,15 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .op-sem-card:hover .op-sem-arrow {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
 }
 
@@ -441,7 +441,7 @@
   flex-wrap: wrap;
   margin-bottom: 16px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 18px;
   padding: 16px 20px;
 }
@@ -459,16 +459,16 @@
   gap: 7px;
   padding: 8px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(85, 70, 216, 0.22);
-  background: #F3F1FF;
-  color: #5546D8;
+  border: 1px solid rgba(194, 24, 91, 0.22);
+  background: #FDF2F8;
+  color: #C2185B;
   font-size: 0.81rem;
   font-weight: 800;
   cursor: pointer;
 }
 
 .op-detail-back:hover {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
 }
 
@@ -487,16 +487,16 @@
 .op-expand-toggle-btn {
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(85, 70, 216, 0.2);
+  border: 1px solid rgba(194, 24, 91, 0.2);
   background: #FFF8EC;
-  color: #5546D8;
+  color: #C2185B;
   font-size: 0.77rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .op-expand-toggle-btn:hover {
-  background: #F3F1FF;
+  background: #FDF2F8;
 }
 
 .op-subject-tabs {
@@ -512,7 +512,7 @@
   gap: 6px;
   padding: 8px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(85, 70, 216, 0.16);
+  border: 1px solid rgba(194, 24, 91, 0.16);
   background: #FFFFFF;
   color: #191715;
   font-size: 0.81rem;
@@ -522,20 +522,20 @@
 }
 
 .op-tab:hover {
-  border-color: #5546D8;
-  background: #F3F1FF;
+  border-color: #C2185B;
+  background: #FDF2F8;
 }
 
 .op-tab.active {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  border-color: #5546D8;
+  border-color: #C2185B;
 }
 
 /* Subject Accordion + Year Groups */
 .op-subject-accordion {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 18px;
   padding: 16px 20px;
   margin-bottom: 14px;
@@ -566,7 +566,7 @@
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: #F3F1FF;
+  background: #FDF2F8;
   padding: 4px;
   display: flex;
   align-items: center;
@@ -604,7 +604,7 @@
 .op-sub-acc-body {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid rgba(85, 70, 216, 0.1);
+  border-top: 1px solid rgba(194, 24, 91, 0.1);
 }
 
 .op-year-group {
@@ -621,8 +621,8 @@
   gap: 7px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
   font-size: 0.74rem;
   font-weight: 800;
   margin-bottom: 10px;
@@ -636,7 +636,7 @@
 
 .op-paper-card {
   background: #FFF8EC;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 16px;
   padding: 16px 18px;
   display: flex;
@@ -647,8 +647,8 @@
 
 .op-paper-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(85, 70, 216, 0.1);
-  border-color: #5546D8;
+  box-shadow: 0 10px 24px rgba(194, 24, 91, 0.1);
+  border-color: #C2185B;
   background: #FFFFFF;
 }
 
@@ -656,8 +656,8 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -684,7 +684,7 @@
 .op-paper-year-badge {
   padding: 2px 9px;
   border-radius: 999px;
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
   font-size: 0.69rem;
   font-weight: 800;
@@ -748,14 +748,14 @@
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid rgba(85, 70, 216, 0.2);
+  border: 1px solid rgba(194, 24, 91, 0.2);
   transition: all 0.16s ease;
 }
 
 .op-btn-view {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  border-color: #5546D8;
+  border-color: #C2185B;
 }
 
 .op-btn-view:hover {
@@ -764,7 +764,7 @@
 
 .op-btn-download {
   background: #FFFFFF;
-  color: #5546D8;
+  color: #C2185B;
 }
 
 .op-btn-download:hover {
@@ -782,7 +782,7 @@
 /* Upload CTA Banner */
 .op-upload-cta {
   margin-top: 22px;
-  background: linear-gradient(122deg, #241C68 0%, #5546D8 100%);
+  background: linear-gradient(122deg, #241C68 0%, #C2185B 100%);
   color: #FFFFFF;
   border-radius: 20px;
   padding: 26px 30px;
@@ -812,7 +812,7 @@
 
 .op-upload-cta p {
   font-size: 0.86rem;
-  color: rgba(243, 241, 255, 0.88);
+  color: rgba(236, 253, 245, 0.88);
 }
 
 .op-upload-btn {
@@ -836,7 +836,7 @@
   text-align: center;
   padding: 36px 20px;
   background: #FFFFFF;
-  border: 1px dashed rgba(85, 70, 216, 0.25);
+  border: 1px dashed rgba(194, 24, 91, 0.25);
   border-radius: 18px;
   color: #594333;
 }
@@ -846,8 +846,8 @@
   height: 44px;
   margin: 0 auto 10px;
   border-radius: 50%;
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
   display: flex;
   align-items: center;
   justify-content: center;

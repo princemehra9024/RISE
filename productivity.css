@@ -1,6 +1,6 @@
 /* ==========================================================================
    PRODUCTIVITY.CSS — Stage 4 RISE Productivity & Planner Redesign
-   Palette: Purple (#5546D8), Lavender (#F3F1FF), Golden Yellow (#F5C542),
+   Palette: Fuchsia Pink (#C2185B), Light Emerald (#ECFDF5), Blush (#FDF2F8), Golden Yellow (#F5C542),
    Warm Cream (#FFF8EC), Dark Charcoal (#191715)
    ========================================================================== */
 
@@ -21,9 +21,9 @@
   align-items: center;
   background:
     radial-gradient(circle at 88% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
-    linear-gradient(122deg, #191715 0%, #2B245C 52%, #5546D8 100%);
+    linear-gradient(122deg, #191715 0%, #2B245C 52%, #C2185B 100%);
   color: #FFFFFF;
-  border: 1px solid rgba(243, 241, 255, 0.2);
+  border: 1px solid rgba(236, 253, 245, 0.2);
   box-shadow: 0 18px 40px rgba(25, 23, 21, 0.16);
 }
 
@@ -33,9 +33,9 @@
   gap: 7px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(243, 241, 255, 0.14);
-  border: 1px solid rgba(243, 241, 255, 0.26);
-  color: #F3F1FF;
+  background: rgba(236, 253, 245, 0.14);
+  border: 1px solid rgba(236, 253, 245, 0.26);
+  color: #FDF2F8;
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -58,7 +58,7 @@
 
 .prod-hero-sub {
   font-size: 0.92rem;
-  color: rgba(243, 241, 255, 0.9);
+  color: rgba(236, 253, 245, 0.9);
   max-width: 560px;
   line-height: 1.5;
 }
@@ -99,7 +99,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #F3F1FF;
+  color: #FDF2F8;
 }
 
 .prod-live-pill {
@@ -154,7 +154,7 @@
   gap: 7px;
   padding: 7px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.16);
+  border: 1px solid rgba(194, 24, 91, 0.16);
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
   margin-bottom: 20px;
@@ -177,18 +177,18 @@
 }
 
 .prod-tab svg {
-  color: #5546D8;
+  color: #C2185B;
 }
 
 .prod-tab:hover {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 
 .prod-tab.active {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(85, 70, 216, 0.24);
+  box-shadow: 0 6px 16px rgba(194, 24, 91, 0.24);
 }
 
 .prod-tab.active svg {
@@ -205,7 +205,7 @@
 
 .prod-card {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 20px;
   padding: 22px;
   box-shadow: 0 6px 20px rgba(25, 23, 21, 0.05);
@@ -242,7 +242,7 @@
   width: 100%;
   padding: 10px 12px;
   border-radius: 11px;
-  border: 1px solid rgba(85, 70, 216, 0.18);
+  border: 1px solid rgba(194, 24, 91, 0.18);
   background: #FFF8EC;
   color: #191715;
   font-size: 0.85rem;
@@ -253,7 +253,7 @@
 
 .prod-input:focus,
 .prod-select:focus {
-  border-color: #5546D8;
+  border-color: #C2185B;
   background: #FFFFFF;
 }
 
@@ -268,7 +268,7 @@
   padding: 10px 18px;
   border-radius: 12px;
   border: none;
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
   font-family: var(--font-display);
   font-size: 0.85rem;
@@ -319,7 +319,7 @@
 .prod-btn-sm {
   padding: 6px 11px;
   border-radius: 9px;
-  border: 1px solid rgba(85, 70, 216, 0.2);
+  border: 1px solid rgba(194, 24, 91, 0.2);
   background: #FFF8EC;
   color: #191715;
   font-size: 0.76rem;
@@ -328,8 +328,8 @@
 }
 
 .prod-btn-sm:hover {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 
 .prod-pill {
@@ -337,8 +337,8 @@
   border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 800;
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 
 .prod-pill--gold {
@@ -355,7 +355,7 @@
   width: 100%;
   height: 8px;
   border-radius: 999px;
-  background: #F3F1FF;
+  background: #FDF2F8;
   overflow: hidden;
 }
 
@@ -377,7 +377,7 @@
 
 .prod-ov-card {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 18px;
   padding: 18px;
   box-shadow: 0 5px 18px rgba(25, 23, 21, 0.04);
@@ -398,8 +398,8 @@
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -424,7 +424,7 @@
   background: none;
   border: none;
   padding: 0;
-  color: #5546D8;
+  color: #C2185B;
   font-size: 0.74rem;
   font-weight: 800;
   cursor: pointer;
@@ -437,8 +437,8 @@
 .prod-ov-pct {
   padding: 3px 9px;
   border-radius: 999px;
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -469,8 +469,8 @@
 }
 
 .prod-ov-promo {
-  background: linear-gradient(135deg, #F3F1FF 0%, #FFF8EC 100%);
-  border: 1px solid rgba(85, 70, 216, 0.22);
+  background: linear-gradient(135deg, #FDF2F8 0%, #FFF8EC 100%);
+  border: 1px solid rgba(194, 24, 91, 0.22);
   display: flex;
   align-items: center;
 }
@@ -499,7 +499,7 @@
 .prod-filter-pill {
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(85, 70, 216, 0.18);
+  border: 1px solid rgba(194, 24, 91, 0.18);
   background: #FFF8EC;
   color: #191715;
   font-size: 0.76rem;
@@ -508,9 +508,9 @@
 }
 
 .prod-filter-pill.active {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  border-color: #5546D8;
+  border-color: #C2185B;
 }
 
 .prod-tasks-toolbar {
@@ -530,7 +530,7 @@
   padding: 24px 18px;
   background: linear-gradient(155deg, #191715 0%, #241D52 100%);
   color: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.35);
+  border: 1px solid rgba(194, 24, 91, 0.35);
   border-radius: 18px;
   margin-bottom: 16px;
 }
@@ -554,14 +554,14 @@
   border-radius: 999px;
   border: none;
   background: transparent;
-  color: rgba(243, 241, 255, 0.85);
+  color: rgba(236, 253, 245, 0.85);
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .timer-mode-btn.active {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
 }
 
@@ -584,7 +584,7 @@
 
 .timer-ring-track {
   fill: none;
-  stroke: rgba(243, 241, 255, 0.16);
+  stroke: rgba(236, 253, 245, 0.16);
   stroke-width: 10;
 }
 
@@ -616,7 +616,7 @@
 
 .timer-status-note {
   font-size: 0.79rem;
-  color: #F3F1FF;
+  color: #FDF2F8;
   opacity: 0.9;
 }
 
@@ -643,11 +643,11 @@
   padding: 12px 14px;
   border-radius: 13px;
   background: #FFF8EC;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
 }
 
 .prod-item.done {
-  background: #F3F1FF;
+  background: #FDF2F8;
   opacity: 0.8;
 }
 
@@ -684,14 +684,14 @@
   align-items: center;
   padding: 13px 15px;
   border-radius: 14px;
-  border: 1px solid rgba(85, 70, 216, 0.16);
+  border: 1px solid rgba(194, 24, 91, 0.16);
   background: #FFF8EC;
 }
 
 .sched-time-chip {
   padding: 5px 10px;
   border-radius: 999px;
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
   font-size: 0.75rem;
   font-weight: 800;
@@ -699,9 +699,9 @@
 }
 
 .sched-block--break {
-  background: #F3F1FF;
+  background: #FDF2F8;
   border-style: dashed;
-  border-color: rgba(85, 70, 216, 0.35);
+  border-color: rgba(194, 24, 91, 0.35);
 }
 
 .sched-block--break .sched-time-chip {
@@ -718,7 +718,7 @@
 
 .prod-project-card {
   background: #FFF8EC;
-  border: 1px solid rgba(85, 70, 216, 0.16);
+  border: 1px solid rgba(194, 24, 91, 0.16);
   border-radius: 18px;
   padding: 18px;
   display: flex;
@@ -729,7 +729,7 @@
 
 .prod-project-card:hover {
   transform: translateY(-2px);
-  border-color: #5546D8;
+  border-color: #C2185B;
   background: #FFFFFF;
 }
 
@@ -760,13 +760,13 @@
   gap: 8px;
   flex-wrap: wrap;
   padding-top: 8px;
-  border-top: 1px solid rgba(85, 70, 216, 0.1);
+  border-top: 1px solid rgba(194, 24, 91, 0.1);
 }
 
 .prod-empty {
   text-align: center;
   padding: 28px 18px;
-  border: 1px dashed rgba(85, 70, 216, 0.28);
+  border: 1px dashed rgba(194, 24, 91, 0.28);
   border-radius: 15px;
   background: #FFF8EC;
   color: #594333;

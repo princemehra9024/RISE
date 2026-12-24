@@ -1,6 +1,6 @@
 /* ==========================================================================
    AI-STUDY.CSS — Stage 7 Astra AI Study Companion
-   Palette: Purple (#5546D8), Lavender (#F3F1FF), Peach (#FFE1D9 / #F28B78),
+   Palette: Fuchsia Pink (#C2185B), Light Emerald (#ECFDF5), Blush (#FDF2F8), Peach (#FFE1D9 / #F28B78),
    Gold (#F5C542), Warm Cream (#FFF8EC), Crisp White (#FFFFFF), Charcoal (#191715)
    ========================================================================== */
 
@@ -160,10 +160,10 @@
   background: rgba(255, 255, 255, 0.09);
 }
 .history-item.active {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
   font-weight: 700;
-  box-shadow: 0 6px 14px rgba(85, 70, 216, 0.28);
+  box-shadow: 0 6px 14px rgba(194, 24, 91, 0.28);
 }
 .history-item-text {
   flex: 1;
@@ -287,7 +287,7 @@
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(85, 70, 216, 0.14);
+  border-bottom: 1px solid rgba(194, 24, 91, 0.14);
   transition: box-shadow 0.2s ease;
 }
 .ai-header.scrolled {
@@ -305,9 +305,9 @@
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1px solid rgba(85, 70, 216, 0.18);
+  border: 1px solid rgba(194, 24, 91, 0.18);
   background: #FFFFFF;
-  color: #5546D8;
+  color: #C2185B;
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -328,8 +328,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #5546D8;
-  box-shadow: 0 0 0 4px rgba(85, 70, 216, 0.18);
+  background: #C2185B;
+  box-shadow: 0 0 0 4px rgba(194, 24, 91, 0.18);
 }
 .astra-header-name {
   font-family: var(--font-display);
@@ -340,8 +340,8 @@
 .astra-header-tag {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -354,22 +354,22 @@
   font-weight: 700;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #F3F1FF;
-  border: 1px solid rgba(85, 70, 216, 0.18);
-  color: #5546D8;
+  background: #FDF2F8;
+  border: 1px solid rgba(194, 24, 91, 0.18);
+  color: #C2185B;
   cursor: pointer;
 }
 .astra-ctx-pill input {
-  accent-color: #5546D8;
+  accent-color: #C2185B;
 }
 
 .header-btn {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1px solid rgba(85, 70, 216, 0.18);
+  border: 1px solid rgba(194, 24, 91, 0.18);
   background: #FFFFFF;
-  color: #5546D8;
+  color: #C2185B;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -377,7 +377,7 @@
   transition: all 0.2s ease;
 }
 .header-btn:hover {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
 }
 .header-btn svg { width: 17px; height: 17px; }
@@ -399,8 +399,8 @@
   width: 100%;
   padding: 12px 16px;
   border-radius: 14px;
-  background: #F3F1FF;
-  border: 1px solid rgba(85, 70, 216, 0.24);
+  background: #FDF2F8;
+  border: 1px solid rgba(194, 24, 91, 0.24);
   color: #191715;
   font-size: 0.84rem;
   line-height: 1.5;
@@ -418,12 +418,12 @@
   background:
     radial-gradient(circle at 86% 20%, rgba(255, 225, 217, 0.68) 0%, transparent 48%),
     radial-gradient(circle at 12% 88%, rgba(245, 197, 66, 0.18) 0%, transparent 45%),
-    linear-gradient(130deg, #FFFFFF 0%, #F3F1FF 68%, #FFF8EC 100%);
-  border: 1px solid rgba(85, 70, 216, 0.16);
+    linear-gradient(130deg, #FFFFFF 0%, #FDF2F8 68%, #FFF8EC 100%);
+  border: 1px solid rgba(194, 24, 91, 0.16);
   border-radius: 26px;
   padding: 30px 28px;
   margin-bottom: 22px;
-  box-shadow: 0 14px 34px rgba(85, 70, 216, 0.08);
+  box-shadow: 0 14px 34px rgba(194, 24, 91, 0.08);
 }
 .ai-welcome-logo {
   display: inline-flex;
@@ -444,8 +444,8 @@
   padding: 4px 12px;
   border-radius: 999px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.2);
-  color: #5546D8;
+  border: 1px solid rgba(194, 24, 91, 0.2);
+  color: #C2185B;
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -460,7 +460,7 @@
   margin-bottom: 8px;
 }
 .ai-welcome-container h1 span {
-  color: #5546D8;
+  color: #C2185B;
 }
 .ai-welcome-tagline {
   font-size: 0.94rem;
@@ -493,7 +493,7 @@
   gap: 14px;
   padding: 15px 17px;
   border-radius: 18px;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   background: #FFFFFF;
   box-shadow: 0 6px 18px rgba(25, 23, 21, 0.04);
   cursor: pointer;
@@ -501,8 +501,8 @@
 }
 .ai-suggest-card:hover {
   transform: translateY(-2px);
-  border-color: #5546D8;
-  box-shadow: 0 12px 24px rgba(85, 70, 216, 0.1);
+  border-color: #C2185B;
+  box-shadow: 0 12px 24px rgba(194, 24, 91, 0.1);
 }
 .card-icon {
   width: 44px;
@@ -513,7 +513,7 @@
   justify-content: center;
   flex-shrink: 0;
 }
-.card-icon--purple { background: #F3F1FF; color: #5546D8; }
+.card-icon--purple { background: #FDF2F8; color: #C2185B; }
 .card-icon--peach { background: #FFE1D9; color: #191715; }
 .card-icon--gold { background: rgba(245, 197, 66, 0.25); color: #594333; }
 
@@ -562,7 +562,7 @@
 .ai-msg-body { max-width: 85%; min-width: 0; }
 .ai-msg-content {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 18px;
   padding: 15px 19px;
   color: #191715;
@@ -572,17 +572,17 @@
   overflow-x: auto;
 }
 .ai-message-user .ai-msg-content {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  border-color: #5546D8;
-  box-shadow: 0 8px 20px rgba(85, 70, 216, 0.22);
+  border-color: #C2185B;
+  box-shadow: 0 8px 20px rgba(194, 24, 91, 0.22);
 }
 
 .ai-msg-content h1,
 .ai-msg-content h2,
 .ai-msg-content h3 {
   margin: 12px 0 6px;
-  color: #5546D8;
+  color: #C2185B;
 }
 .ai-msg-content ul,
 .ai-msg-content ol { padding-left: 20px; margin: 8px 0; }
@@ -598,7 +598,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #271F6E;
+  background: #0F4C3A;
   color: #F5C542;
   padding: 7px 12px;
   border-radius: 12px 12px 0 0;
@@ -625,7 +625,7 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  border: 1px solid rgba(85, 70, 216, 0.16);
+  border: 1px solid rgba(194, 24, 91, 0.16);
   background: #FFFFFF;
   color: #594333;
   display: inline-flex;
@@ -649,7 +649,7 @@
 }
 
 .typing-indicator { display: inline-flex; gap: 5px; padding: 4px 2px; }
-.typing-dot { width: 7px; height: 7px; border-radius: 50%; background: #5546D8; animation: pulseSoft 1s infinite; }
+.typing-dot { width: 7px; height: 7px; border-radius: 50%; background: #C2185B; animation: pulseSoft 1s infinite; }
 .typing-dot:nth-child(2) { animation-delay: 0.18s; }
 .typing-dot:nth-child(3) { animation-delay: 0.36s; }
 
@@ -666,13 +666,13 @@
   gap: 10px;
   padding: 10px 12px 10px 18px;
   background: #FFFFFF;
-  border: 1.5px solid rgba(85, 70, 216, 0.24);
+  border: 1.5px solid rgba(194, 24, 91, 0.24);
   border-radius: 22px;
   box-shadow: 0 10px 26px rgba(25, 23, 21, 0.06);
 }
 .ai-input-box:focus-within {
-  border-color: #5546D8;
-  box-shadow: 0 0 0 4px rgba(85, 70, 216, 0.14);
+  border-color: #C2185B;
+  box-shadow: 0 0 0 4px rgba(194, 24, 91, 0.14);
 }
 .ai-input-box textarea {
   flex: 1;
@@ -691,7 +691,7 @@
   height: 42px;
   border-radius: 50%;
   border: none;
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
   display: inline-flex;
   align-items: center;

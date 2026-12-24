@@ -1,6 +1,6 @@
 /* ==========================================================================
    LEADERBOARD.CSS — Stage 6 Global Scholars Leaderboard
-   Palette: Purple (#5546D8), Lavender (#F3F1FF), Peach (#FFE1D9 / #F28B78),
+   Palette: Fuchsia Pink (#C2185B), Light Emerald (#ECFDF5), Blush (#FDF2F8), Peach (#FFE1D9 / #F28B78),
    Gold (#F5C542), Warm Cream (#FFF8EC), Charcoal (#191715), Brown (#594333)
    ========================================================================== */
 
@@ -18,7 +18,7 @@
   padding: 6px;
   border-radius: 16px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   box-shadow: 0 4px 14px rgba(25, 23, 21, 0.04);
   margin-bottom: 18px;
 }
@@ -36,13 +36,13 @@
   transition: all 0.2s ease;
 }
 .campus-subnav-link:hover {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 .campus-subnav-link.active {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(85, 70, 216, 0.24);
+  box-shadow: 0 6px 16px rgba(194, 24, 91, 0.24);
 }
 .campus-subnav-link.active svg {
   color: #F5C542;
@@ -54,7 +54,7 @@
   background:
     radial-gradient(circle at 86% 24%, rgba(245, 197, 66, 0.24) 0%, transparent 48%),
     radial-gradient(circle at 12% 86%, rgba(255, 225, 217, 0.16) 0%, transparent 44%),
-    linear-gradient(122deg, #191715 0%, #271F6E 54%, #5546D8 100%);
+    linear-gradient(122deg, #191715 0%, #0F4C3A 54%, #C2185B 100%);
   color: #FFFFFF;
   border-radius: var(--radius-xl);
   padding: 32px 36px;
@@ -64,7 +64,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   border: 1px solid rgba(245, 197, 66, 0.28);
-  box-shadow: 0 18px 40px rgba(39, 31, 110, 0.2);
+  box-shadow: 0 18px 40px rgba(15, 76, 58, 0.2);
 }
 
 .lb-hero-eyebrow {
@@ -96,7 +96,7 @@
 }
 .events-subtitle {
   font-size: 0.94rem;
-  color: rgba(243, 241, 255, 0.88);
+  color: rgba(236, 253, 245, 0.88);
   max-width: 560px;
   line-height: 1.55;
 }
@@ -125,9 +125,9 @@
   padding: 14px 20px;
   margin-bottom: 18px;
   border-radius: 18px;
-  background: linear-gradient(120deg, #FFFFFF 0%, #F3F1FF 65%, #FFE1D9 100%);
-  border: 1px solid rgba(85, 70, 216, 0.2);
-  box-shadow: 0 6px 18px rgba(85, 70, 216, 0.06);
+  background: linear-gradient(120deg, #FFFFFF 0%, #FDF2F8 65%, #FFE1D9 100%);
+  border: 1px solid rgba(194, 24, 91, 0.2);
+  box-shadow: 0 6px 18px rgba(194, 24, 91, 0.06);
 }
 .lb-standing-left {
   display: flex;
@@ -139,7 +139,7 @@
   height: 44px;
   padding: 0 10px;
   border-radius: 12px;
-  background: #5546D8;
+  background: #C2185B;
   color: #F5C542;
   font-family: var(--font-display);
   font-size: 1.05rem;
@@ -170,7 +170,7 @@
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 800;
-  color: #5546D8;
+  color: #C2185B;
 }
 .lb-st-chip span {
   font-size: 0.7rem;
@@ -185,7 +185,7 @@
   gap: 8px;
   padding: 6px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 16px;
   margin-bottom: 26px;
   box-shadow: 0 4px 12px rgba(25, 23, 21, 0.04);
@@ -206,17 +206,17 @@
   transition: all 0.2s var(--transition-smooth);
 }
 .lb-tab:hover {
-  color: #5546D8;
-  background: #F3F1FF;
+  color: #C2185B;
+  background: #FDF2F8;
 }
 .lb-tab:focus-visible {
   outline: 2px solid #F5C542;
   outline-offset: 2px;
 }
 .lb-tab.active {
-  background: linear-gradient(135deg, #271F6E 0%, #5546D8 100%);
+  background: linear-gradient(135deg, #0F4C3A 0%, #C2185B 100%);
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(85, 70, 216, 0.24);
+  box-shadow: 0 6px 16px rgba(194, 24, 91, 0.24);
 }
 .lb-tab.active svg {
   color: #F5C542;
@@ -238,7 +238,7 @@
   flex-direction: column;
   align-items: center;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: var(--radius-xl);
   padding: 26px 22px 24px;
   width: 248px;
@@ -249,7 +249,7 @@
 }
 .podium-item:hover {
   transform: translateY(-5px);
-  box-shadow: 0 16px 34px rgba(85, 70, 216, 0.14);
+  box-shadow: 0 16px 34px rgba(194, 24, 91, 0.14);
 }
 
 .podium-medal-ribbon {
@@ -273,10 +273,10 @@
   padding-bottom: 30px;
   background:
     radial-gradient(circle at 50% 0%, rgba(245, 197, 66, 0.26) 0%, transparent 65%),
-    linear-gradient(155deg, #191715 0%, #271F6E 52%, #5546D8 100%);
+    linear-gradient(155deg, #191715 0%, #0F4C3A 52%, #C2185B 100%);
   color: #FFFFFF;
   border: 1.5px solid rgba(245, 197, 66, 0.65);
-  box-shadow: 0 18px 42px rgba(85, 70, 216, 0.34), 0 0 0 1px rgba(245, 197, 66, 0.18);
+  box-shadow: 0 18px 42px rgba(194, 24, 91, 0.34), 0 0 0 1px rgba(245, 197, 66, 0.18);
 }
 .podium-item.rank-1 .podium-medal-ribbon {
   background: rgba(245, 197, 66, 0.2);
@@ -284,28 +284,28 @@
   color: #F5C542;
 }
 .podium-item.rank-1 .podium-name { color: #FFFFFF; font-size: 1.18rem; }
-.podium-item.rank-1 .podium-meta { color: rgba(243, 241, 255, 0.82); }
+.podium-item.rank-1 .podium-meta { color: rgba(236, 253, 245, 0.82); }
 .podium-item.rank-1 .podium-points { color: #F5C542; font-size: 1.48rem; }
-.podium-item.rank-1 .podium-played { color: rgba(243, 241, 255, 0.82); }
+.podium-item.rank-1 .podium-played { color: rgba(236, 253, 245, 0.82); }
 
 /* Rank 2 — Lavender + Purple Distinction */
 .podium-item.rank-2 {
   order: 1;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F3F1FF 100%);
-  border-top: 4px solid #5546D8;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FDF2F8 100%);
+  border-top: 4px solid #C2185B;
 }
 .podium-item.rank-2 .podium-medal-ribbon {
-  background: #F3F1FF;
-  color: #5546D8;
-  border: 1px solid rgba(85, 70, 216, 0.3);
+  background: #FDF2F8;
+  color: #C2185B;
+  border: 1px solid rgba(194, 24, 91, 0.3);
 }
 .podium-item.rank-2 .podium-avatar {
-  background: linear-gradient(135deg, #F3F1FF 0%, #DFDAFF 100%);
-  color: #5546D8;
-  border-color: #5546D8;
+  background: linear-gradient(135deg, #FDF2F8 0%, #DFDAFF 100%);
+  color: #C2185B;
+  border-color: #C2185B;
 }
 .podium-item.rank-2 .diamond-badge {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
 }
 
@@ -384,7 +384,7 @@
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
 }
 .podium-item.rank-1 .diamond-badge {
-  border-color: #271F6E;
+  border-color: #0F4C3A;
 }
 
 .podium-name {
@@ -408,7 +408,7 @@
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 800;
-  color: #5546D8;
+  color: #C2185B;
 }
 .podium-played {
   font-size: 0.78rem;
@@ -430,14 +430,14 @@
   letter-spacing: 0.05em;
 }
 .podium-item:not(.rank-1) .podium-you-tag {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
 }
 
 /* Leaderboard Table */
 .leaderboard-list-container {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: var(--radius-xl);
   overflow: hidden;
   box-shadow: 0 8px 24px rgba(25, 23, 21, 0.05);
@@ -447,7 +447,7 @@
   grid-template-columns: 82px 1fr 110px 115px;
   align-items: center;
   padding: 15px 24px;
-  background: linear-gradient(120deg, #191715 0%, #271F6E 100%);
+  background: linear-gradient(120deg, #191715 0%, #0F4C3A 100%);
   color: #F5C542;
   font-size: 0.74rem;
   font-weight: 800;
@@ -479,18 +479,18 @@
   border-bottom: none;
 }
 .list-item:hover {
-  background: #F3F1FF;
+  background: #FDF2F8;
 }
 .list-item.is-current-user {
-  background: linear-gradient(90deg, rgba(255, 225, 217, 0.55) 0%, rgba(243, 241, 255, 0.7) 100%);
-  border-left: 4px solid #5546D8;
+  background: linear-gradient(90deg, rgba(255, 225, 217, 0.55) 0%, rgba(236, 253, 245, 0.7) 100%);
+  border-left: 4px solid #C2185B;
   padding-left: 20px;
 }
 
 .col-rank {
   font-family: var(--font-display);
   font-weight: 800;
-  color: #5546D8;
+  color: #C2185B;
 }
 .col-quizzes {
   text-align: center;
@@ -507,7 +507,7 @@
   padding: 0 8px;
   border-radius: 9px;
   background: #FFF8EC;
-  border: 1px solid rgba(85, 70, 216, 0.16);
+  border: 1px solid rgba(194, 24, 91, 0.16);
   font-size: 0.82rem;
   font-weight: 800;
   color: #191715;
@@ -552,7 +552,7 @@
 .scholar-you-pill {
   padding: 2px 8px;
   border-radius: var(--radius-pill);
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
   font-size: 0.66rem;
   font-weight: 800;
@@ -566,7 +566,7 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1rem;
-  color: #5546D8;
+  color: #C2185B;
   text-align: right;
 }
 
@@ -575,7 +575,7 @@
   padding: 40px 24px;
   width: 100%;
   background: #FFFFFF;
-  border: 1.5px dashed rgba(85, 70, 216, 0.25);
+  border: 1.5px dashed rgba(194, 24, 91, 0.25);
   border-radius: 20px;
 }
 

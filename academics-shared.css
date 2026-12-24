@@ -1,7 +1,7 @@
 /* ==========================================================================
    ACADEMICS-SHARED.CSS — Stage 3 Unified RISE Academics Theme Tokens & Shell
    Palette:
-   - Primary Academic Accents: Purple (#5546D8) & Soft Lavender (#F3F1FF)
+   - Primary Academic Accents: Purple (#C2185B) & Soft Lavender (#FDF2F8)
    - Content Backgrounds: Warm Cream (#FFF8EC) & Crisp White (#FFFFFF)
    - Progress Indicators: Golden Yellow (#F5C542)
    - Urgency / Highlight Accents: Peach (#FFE1D9) & Coral (#F28B78)
@@ -11,11 +11,11 @@
 .acad-scope-main {
   --bg-main: #FFF8EC;
   --background: #FFF8EC;
-  --acad-purple: #5546D8;
+  --acad-purple: #C2185B;
   --acad-purple-dark: #372BA3;
   --acad-purple-deep: #241C68;
-  --acad-lavender: #F3F1FF;
-  --acad-lavender-border: rgba(85, 70, 216, 0.22);
+  --acad-lavender: #FDF2F8;
+  --acad-lavender-border: rgba(194, 24, 91, 0.22);
   --acad-cream: #FFF8EC;
   --acad-white: #FFFFFF;
   --acad-gold: #F5C542;
@@ -37,7 +37,7 @@
   padding: 8px;
   margin-bottom: 20px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
 }
@@ -60,20 +60,20 @@
 .acad-subnav-link svg {
   width: 16px;
   height: 16px;
-  color: #5546D8;
+  color: #C2185B;
   flex-shrink: 0;
 }
 
 .acad-subnav-link:hover {
-  background: #F3F1FF;
-  color: #5546D8;
-  border-color: rgba(85, 70, 216, 0.2);
+  background: #FDF2F8;
+  color: #C2185B;
+  border-color: rgba(194, 24, 91, 0.2);
 }
 
 .acad-subnav-link.is-active {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(85, 70, 216, 0.24);
+  box-shadow: 0 6px 16px rgba(194, 24, 91, 0.24);
 }
 
 .acad-subnav-link.is-active svg {
@@ -94,9 +94,9 @@
   background:
     radial-gradient(circle at 90% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
     radial-gradient(circle at 12% 95%, rgba(242, 139, 120, 0.18) 0%, transparent 42%),
-    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #5546D8 100%);
+    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #C2185B 100%);
   color: #FFFFFF;
-  border: 1px solid rgba(243, 241, 255, 0.24);
+  border: 1px solid rgba(236, 253, 245, 0.24);
   box-shadow: 0 18px 40px rgba(36, 28, 104, 0.18);
 }
 
@@ -106,9 +106,9 @@
   gap: 7px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(243, 241, 255, 0.16);
-  border: 1px solid rgba(243, 241, 255, 0.28);
-  color: #F3F1FF;
+  background: rgba(236, 253, 245, 0.16);
+  border: 1px solid rgba(236, 253, 245, 0.28);
+  color: #FDF2F8;
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -132,7 +132,7 @@
 
 .acad-hero-sub {
   font-size: 0.92rem;
-  color: rgba(243, 241, 255, 0.9);
+  color: rgba(236, 253, 245, 0.9);
   max-width: 580px;
   line-height: 1.5;
 }
@@ -166,9 +166,9 @@
   width: 100%;
   height: 8px;
   border-radius: 999px;
-  background: #F3F1FF;
+  background: #FDF2F8;
   overflow: hidden;
-  border: 1px solid rgba(85, 70, 216, 0.12);
+  border: 1px solid rgba(194, 24, 91, 0.12);
 }
 
 .acad-gold-fill {

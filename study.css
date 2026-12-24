@@ -1,6 +1,6 @@
 /* ==========================================================================
    STUDY.CSS — Stage 3 RISE Study Hub (Scoped via .study-page)
-   Palette: Purple (#5546D8), Lavender (#F3F1FF), Warm Cream (#FFF8EC),
+   Palette: Fuchsia Pink (#C2185B), Light Emerald (#ECFDF5), Blush (#FDF2F8), Warm Cream (#FFF8EC),
    White (#FFFFFF), Golden Yellow (#F5C542), Coral/Peach (#F28B78 / #FFE1D9)
    ========================================================================== */
 
@@ -8,15 +8,15 @@
   background:
     radial-gradient(circle at 88% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
     radial-gradient(circle at 10% 92%, rgba(242, 139, 120, 0.16) 0%, transparent 42%),
-    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #5546D8 100%);
-  border: 1px solid rgba(243, 241, 255, 0.25);
+    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #C2185B 100%);
+  border: 1px solid rgba(236, 253, 245, 0.25);
   box-shadow: 0 18px 40px rgba(36, 28, 104, 0.18);
 }
 
 .study-page .hero-eyebrow {
-  background: rgba(243, 241, 255, 0.16);
-  border-color: rgba(243, 241, 255, 0.3);
-  color: #F3F1FF;
+  background: rgba(236, 253, 245, 0.16);
+  border-color: rgba(236, 253, 245, 0.3);
+  color: #FDF2F8;
 }
 
 .study-page .hero-name {
@@ -24,8 +24,8 @@
 }
 
 .study-page .hero-badge {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
   font-weight: 800;
 }
 
@@ -40,21 +40,21 @@
 
 .study-page .hero-btn-primary:hover {
   background: #FFFFFF;
-  color: #5546D8;
+  color: #C2185B;
 }
 
 .study-page .hero-progress-card {
   background: #FFFFFF;
-  border-color: rgba(85, 70, 216, 0.16);
+  border-color: rgba(194, 24, 91, 0.16);
 }
 
 .study-page .circle-pct,
 .study-page .hp-stat-val {
-  color: #5546D8;
+  color: #C2185B;
 }
 
 .study-page .progress-bar {
-  background: #F3F1FF;
+  background: #FDF2F8;
   height: 9px;
 }
 
@@ -91,16 +91,16 @@
 /* Stats Grid — Academic Accent Tones */
 .study-page .stat-card {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.12);
+  border: 1px solid rgba(194, 24, 91, 0.12);
 }
 
 .study-page .stat-card:hover {
-  border-color: #5546D8;
+  border-color: #C2185B;
 }
 
 .study-page .stat-card.stat-coral .stat-icon {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 
 .study-page .stat-card.stat-teal .stat-icon {
@@ -114,8 +114,8 @@
 }
 
 .study-page .stat-card.stat-mint .stat-icon {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 
 /* Filter & Search Controls Bar */
@@ -127,7 +127,7 @@
   gap: 12px;
   padding: 12px 16px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 16px;
   margin-bottom: 18px;
   box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
@@ -142,7 +142,7 @@
 .study-filter-pill {
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(85, 70, 216, 0.16);
+  border: 1px solid rgba(194, 24, 91, 0.16);
   background: #FFF8EC;
   color: #594333;
   font-size: 0.78rem;
@@ -152,14 +152,14 @@
 }
 
 .study-filter-pill:hover {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 
 .study-filter-pill.active {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  border-color: #5546D8;
+  border-color: #C2185B;
 }
 
 .study-search-input {
@@ -167,7 +167,7 @@
   flex: 0 1 300px;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(85, 70, 216, 0.2);
+  border: 1px solid rgba(194, 24, 91, 0.2);
   background: #FFF8EC;
   color: #191715;
   font-size: 0.83rem;
@@ -176,9 +176,9 @@
 }
 
 .study-search-input:focus {
-  border-color: #5546D8;
+  border-color: #C2185B;
   background: #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(85, 70, 216, 0.12);
+  box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.12);
 }
 
 /* Large Recognizable Subject Cards */
@@ -189,7 +189,7 @@
 
 .study-page .subject-card {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 20px;
   padding: 22px;
   gap: 14px;
@@ -197,8 +197,8 @@
 }
 
 .study-page .subject-card:hover {
-  border-color: #5546D8;
-  box-shadow: 0 14px 32px rgba(85, 70, 216, 0.12);
+  border-color: #C2185B;
+  box-shadow: 0 14px 32px rgba(194, 24, 91, 0.12);
   transform: translateY(-3px);
 }
 
@@ -212,8 +212,8 @@
   width: 58px;
   height: 58px;
   border-radius: 16px;
-  background: #F3F1FF;
-  border: 1px solid rgba(85, 70, 216, 0.16);
+  background: #FDF2F8;
+  border: 1px solid rgba(194, 24, 91, 0.16);
   padding: 6px;
   display: flex;
   align-items: center;
@@ -243,8 +243,8 @@
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
   font-size: 0.68rem;
   font-weight: 800;
 }
@@ -288,7 +288,7 @@
 
 .study-page .mini-progress {
   height: 9px;
-  background: #F3F1FF;
+  background: #FDF2F8;
 }
 
 .study-page .mini-fill {
@@ -303,7 +303,7 @@
 
 /* Progressive Disclosure — Expandable Unit Preview */
 .study-unit-accordion {
-  border-top: 1px dashed rgba(85, 70, 216, 0.16);
+  border-top: 1px dashed rgba(194, 24, 91, 0.16);
   padding-top: 10px;
 }
 
@@ -315,7 +315,7 @@
   cursor: pointer;
   font-size: 0.79rem;
   font-weight: 700;
-  color: #5546D8;
+  color: #C2185B;
   padding: 5px 8px;
   border-radius: 10px;
   background: #FFF8EC;
@@ -327,7 +327,7 @@
 }
 
 .study-unit-accordion summary:hover {
-  background: #F3F1FF;
+  background: #FDF2F8;
 }
 
 .study-unit-accordion[open] summary .study-acc-chev {
@@ -361,8 +361,8 @@
 }
 
 .study-unit-row:hover {
-  border-color: #5546D8;
-  background: #F3F1FF;
+  border-color: #C2185B;
+  background: #FDF2F8;
 }
 
 .study-unit-row-title {
@@ -375,7 +375,7 @@
 .study-unit-row-ratio {
   font-size: 0.7rem;
   font-weight: 800;
-  color: #5546D8;
+  color: #C2185B;
   flex-shrink: 0;
 }
 
@@ -388,9 +388,9 @@
 .study-page .subject-card .study-open-btn {
   flex: 1;
   margin-top: 0;
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  border: 1px solid #5546D8;
+  border: 1px solid #C2185B;
   border-radius: 12px;
   padding: 10px 14px;
   font-size: 0.83rem;
@@ -407,7 +407,7 @@
   text-align: center;
   padding: 36px 20px;
   background: #FFFFFF;
-  border: 1px dashed rgba(85, 70, 216, 0.25);
+  border: 1px dashed rgba(194, 24, 91, 0.25);
   border-radius: 18px;
   color: #594333;
   font-size: 0.9rem;

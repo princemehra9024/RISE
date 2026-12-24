@@ -1,7 +1,7 @@
 /* ==========================================================================
    WELLNESS.CSS — Stage 5 Calming My Wellness Workspace
-   Palette: Soft Lavender (#F3F1FF), Light Peach (#FFE1D9), Warm Cream (#FFF8EC),
-   White (#FFFFFF), Purple Accents (#5546D8), Golden Yellow (#F5C542)
+   Palette: Soft Lavender (#FDF2F8), Light Peach (#FFE1D9), Warm Cream (#FFF8EC),
+   White (#FFFFFF), Purple Accents (#C2185B), Golden Yellow (#F5C542)
    ========================================================================== */
 
 .well-scope-main {
@@ -22,9 +22,9 @@
   background:
     radial-gradient(circle at 88% 20%, rgba(255, 225, 217, 0.72) 0%, transparent 48%),
     radial-gradient(circle at 12% 90%, rgba(245, 197, 66, 0.18) 0%, transparent 44%),
-    linear-gradient(126deg, #FFFFFF 0%, #F3F1FF 58%, #FFE1D9 100%);
-  border: 1px solid rgba(85, 70, 216, 0.16);
-  box-shadow: 0 12px 30px rgba(85, 70, 216, 0.08);
+    linear-gradient(126deg, #FFFFFF 0%, #FDF2F8 58%, #FFE1D9 100%);
+  border: 1px solid rgba(194, 24, 91, 0.16);
+  box-shadow: 0 12px 30px rgba(194, 24, 91, 0.08);
 }
 
 .well-hero-eyebrow {
@@ -32,8 +32,8 @@
   padding: 5px 12px;
   border-radius: 999px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.2);
-  color: #5546D8;
+  border: 1px solid rgba(194, 24, 91, 0.2);
+  color: #C2185B;
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -51,7 +51,7 @@
 }
 
 .well-hero-title span {
-  color: #5546D8;
+  color: #C2185B;
 }
 
 .well-hero-sub {
@@ -74,7 +74,7 @@
 /* Privacy Callout */
 .well-privacy-banner {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.15);
+  border: 1px solid rgba(194, 24, 91, 0.15);
   border-left: 4px solid #F5C542;
   border-radius: 14px;
   padding: 12px 16px;
@@ -91,15 +91,15 @@
 .well-privacy-link {
   padding: 6px 13px;
   border-radius: 999px;
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
   font-size: 0.77rem;
   font-weight: 800;
   text-decoration: none;
 }
 
 .well-privacy-link:hover {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
 }
 
@@ -110,7 +110,7 @@
   gap: 7px;
   padding: 7px;
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
   margin-bottom: 20px;
@@ -133,18 +133,18 @@
 }
 
 .well-tab svg {
-  color: #5546D8;
+  color: #C2185B;
 }
 
 .well-tab:hover {
-  background: #F3F1FF;
-  color: #5546D8;
+  background: #FDF2F8;
+  color: #C2185B;
 }
 
 .well-tab.active {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(85, 70, 216, 0.2);
+  box-shadow: 0 6px 16px rgba(194, 24, 91, 0.2);
 }
 
 .well-tab.active svg {
@@ -161,7 +161,7 @@
 
 .well-stat-card {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 20px;
   padding: 18px;
   box-shadow: 0 6px 20px rgba(25, 23, 21, 0.04);
@@ -203,7 +203,7 @@
   background: none;
   border: none;
   padding: 0;
-  color: #5546D8;
+  color: #C2185B;
   font-size: 0.74rem;
   font-weight: 800;
   cursor: pointer;
@@ -236,8 +236,8 @@
 
 /* Gentle Quick Check-in Strip inside Overview */
 .well-overview-actions {
-  background: linear-gradient(120deg, #F3F1FF 0%, #FFE1D9 100%);
-  border: 1px solid rgba(85, 70, 216, 0.16);
+  background: linear-gradient(120deg, #FDF2F8 0%, #FFE1D9 100%);
+  border: 1px solid rgba(194, 24, 91, 0.16);
   border-radius: 18px;
   padding: 18px 22px;
   display: flex;
@@ -269,7 +269,7 @@
 
 .well-card {
   background: #FFFFFF;
-  border: 1px solid rgba(85, 70, 216, 0.14);
+  border: 1px solid rgba(194, 24, 91, 0.14);
   border-radius: 22px;
   padding: 24px;
   box-shadow: 0 8px 24px rgba(25, 23, 21, 0.05);
@@ -296,7 +296,7 @@
   width: 50px;
   height: 50px;
   border-radius: 15px;
-  background: #F3F1FF;
+  background: #FDF2F8;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -340,13 +340,13 @@
 .well-bar-track {
   height: 9px;
   border-radius: 999px;
-  background: #F3F1FF;
+  background: #FDF2F8;
   overflow: hidden;
 }
 
 .well-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #5546D8 0%, #F5C542 100%);
+  background: linear-gradient(90deg, #C2185B 0%, #F5C542 100%);
   border-radius: 999px;
   transition: width 0.35s ease;
 }
@@ -360,7 +360,7 @@
 .well-chip-btn {
   padding: 9px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(85, 70, 216, 0.2);
+  border: 1px solid rgba(194, 24, 91, 0.2);
   background: #FFFFFF;
   color: #191715;
   font-size: 0.81rem;
@@ -370,22 +370,22 @@
 }
 
 .well-chip-btn:hover {
-  background: #F3F1FF;
-  border-color: #5546D8;
-  color: #5546D8;
+  background: #FDF2F8;
+  border-color: #C2185B;
+  color: #C2185B;
 }
 
 .well-chip-btn.active {
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
-  border-color: #5546D8;
+  border-color: #C2185B;
 }
 
 .well-btn-primary {
   padding: 10px 18px;
   border-radius: 12px;
   border: none;
-  background: #5546D8;
+  background: #C2185B;
   color: #FFFFFF;
   font-family: var(--font-display);
   font-size: 0.84rem;
@@ -411,7 +411,7 @@
   width: 100%;
   padding: 10px 12px;
   border-radius: 11px;
-  border: 1px solid rgba(85, 70, 216, 0.18);
+  border: 1px solid rgba(194, 24, 91, 0.18);
   background: #FFF8EC;
   color: #191715;
   font-size: 0.84rem;
@@ -422,7 +422,7 @@
 .well-input:focus,
 .well-select:focus,
 .well-textarea:focus {
-  border-color: #5546D8;
+  border-color: #C2185B;
   background: #FFFFFF;
 }
 
@@ -451,7 +451,7 @@
   padding: 10px 14px;
   border-radius: 12px;
   background: #FFF8EC;
-  border: 1px solid rgba(85, 70, 216, 0.12);
+  border: 1px solid rgba(194, 24, 91, 0.12);
   font-size: 0.82rem;
   color: #191715;
 }
