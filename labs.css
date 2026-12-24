@@ -582,7 +582,7 @@ body.labs-dark .luf-status {
 
 .fmt-guide-card.fmt-web { border-top: 4px solid #0284c7; }
 .fmt-guide-card.fmt-code { border-top: 4px solid #059669; }
-.fmt-guide-card.fmt-report { border-top: 4px solid #7c3aed; }
+.fmt-guide-card.fmt-report { border-top: 4px solid #BE185D; }
 
 .fmt-guide-top {
   display: flex;
@@ -610,7 +610,7 @@ body.labs-dark .luf-status {
 
 .fmt-icon-web { background: #e0f2fe; }
 .fmt-icon-code { background: #d1fae5; }
-.fmt-icon-report { background: #ede9fe; }
+.fmt-icon-report { background: #FDF2F8; }
 
 .fmt-pill {
   display: inline-flex;
@@ -626,7 +626,7 @@ body.labs-dark .luf-status {
 
 .fmt-pill-web { background: #e0f2fe; color: #0369a1; }
 .fmt-pill-code { background: #d1fae5; color: #065f46; }
-.fmt-pill-report { background: #ede9fe; color: #6d28d9; }
+.fmt-pill-report { background: #FDF2F8; color: #9D174D; }
 
 .fmt-count-tag {
   padding: 2px 9px;
@@ -781,7 +781,7 @@ body.labs-dark .luf-status {
 
 .lab-format-section.sec-web .lfs-header { border-left: 5px solid #0284c7; }
 .lab-format-section.sec-code .lfs-header { border-left: 5px solid #059669; }
-.lab-format-section.sec-report .lfs-header { border-left: 5px solid #7c3aed; }
+.lab-format-section.sec-report .lfs-header { border-left: 5px solid #BE185D; }
 
 .lfs-title-row {
   display: flex;
@@ -840,7 +840,7 @@ body.labs-dark .luf-status {
 
 .lab-card.fmt-card-web { border-top: 4px solid #0284c7; }
 .lab-card.fmt-card-code { border-top: 4px solid #059669; }
-.lab-card.fmt-card-report { border-top: 4px solid #7c3aed; }
+.lab-card.fmt-card-report { border-top: 4px solid #BE185D; }
 
 .lab-card-badges {
   display: flex;

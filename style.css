@@ -149,7 +149,7 @@ h1, h2, h3, h4 {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.15em;
-    color: #4F46E5; /* Vibrant Indigo */
+    color: #C2185B; /* Soft Berry Accent */
     margin-bottom: 12px;
     text-transform: uppercase;
 }
@@ -209,8 +209,8 @@ h1, h2, h3, h4 {
 
 .input-wrapper input:focus, .input-wrapper select:focus {
     background: #FFFFFF;
-    border-color: #4F46E5;
-    box-shadow: 0 0 0 4px rgba(79,70,229,0.1);
+    border-color: #C2185B;
+    box-shadow: 0 0 0 4px rgba(194, 24, 91,0.1);
 }
 
 .save-profile-btn {
@@ -269,7 +269,7 @@ h1, h2, h3, h4 {
     font-weight: 900;
     letter-spacing: 0.4em;
     text-transform: uppercase;
-    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 40%, #A855F7 70%, #6366F1 100%);
+    background: linear-gradient(135deg, #2B211E 0%, #5A1738 60%, #C2185B 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -277,7 +277,7 @@ h1, h2, h3, h4 {
     animation: riseShimmer 3s linear infinite;
     margin-bottom: 6px;
     position: relative;
-    filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.45));
+    filter: drop-shadow(0 0 8px rgba(194, 24, 91, 0.45));
 }
 
 @keyframes riseShimmer {
@@ -399,7 +399,7 @@ h1, h2, h3, h4 {
 .card-header span {
     font-size: 32px;
     font-weight: 800;
-    color: #4F46E5; /* Indigo */
+    color: #C2185B; /* Soft Berry Accent */
 }
 
 .progress-bar {
@@ -412,7 +412,7 @@ h1, h2, h3, h4 {
 
 .progress-fill {
     height: 100%;
-    background: #4F46E5;
+    background: #C2185B;
     border-radius: 20px;
     transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
 }
@@ -510,7 +510,7 @@ h1, h2, h3, h4 {
 
 .subject-progress-fill {
     height: 100%;
-    background: #4F46E5;
+    background: #C2185B;
     border-radius: 10px;
     transition: width 0.4s;
 }
@@ -603,7 +603,7 @@ h1, h2, h3, h4 {
     height: 22px;
     margin-right: 16px;
     cursor: pointer;
-    accent-color: #4F46E5;
+    accent-color: #C2185B;
 }
 
 .topic-item span {
@@ -728,8 +728,8 @@ h1, h2, h3, h4 {
     text-transform: uppercase;
 }
 
-.pf-tag-blue { background: #EEF2FF; color: #4F46E5; }
-.pf-tag-purple { background: #F5F3FF; color: #7C3AED; }
+.pf-tag-blue { background: #FDF2F8; color: #C2185B; }
+.pf-tag-purple { background: #FCE7F3; color: #9C1148; }
 .pf-tag-dark { background: #F3F4F6; color: #374151; }
 
 .pf-college-row {
@@ -780,7 +780,7 @@ h1, h2, h3, h4 {
     line-height: 1;
 }
 
-.pf-stat-primary { color: #4F46E5; }
+.pf-stat-primary { color: #C2185B; }
 .pf-stat-green { color: #059669; }
 .pf-stat-orange { color: #D97706; }
 .pf-stat-red { color: #DC2626; }
@@ -802,7 +802,7 @@ h1, h2, h3, h4 {
 
 .pf-progress-fill {
     height: 100%;
-    background: #4F46E5;
+    background: #C2185B;
     border-radius: 10px;
     transition: width 0.4s ease;
 }
@@ -882,8 +882,8 @@ h1, h2, h3, h4 {
 }
 
 .pf-leaderboard-me {
-    background: #EEF2FF !important;
-    border-left: 4px solid #4F46E5;
+    background: #FDF2F8 !important;
+    border-left: 4px solid #C2185B;
 }
 
 .pf-leaderboard-me td {
@@ -932,7 +932,7 @@ h1, h2, h3, h4 {
 
 .pf-lb-progress-fill {
     height: 100%;
-    background: #4F46E5;
+    background: #C2185B;
     border-radius: 10px;
     transition: width 0.3s;
 }
@@ -991,7 +991,7 @@ h1, h2, h3, h4 {
 .pf-report-pct {
     font-size: 24px;
     font-weight: 800;
-    color: #4F46E5;
+    color: #C2185B;
 }
 
 .pf-report-bar {
@@ -1005,7 +1005,7 @@ h1, h2, h3, h4 {
 
 .pf-report-fill {
     height: 100%;
-    background: #4F46E5;
+    background: #C2185B;
     border-radius: 10px;
     transition: width 0.4s;
 }
