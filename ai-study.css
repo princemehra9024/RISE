@@ -1,6 +1,6 @@
 /* ==========================================================================
    AI-STUDY.CSS — Stage 7 Astra AI Study Companion
-   Palette: Fuchsia Pink (#C2185B), Light Emerald (#ECFDF5), Blush (#FDF2F8), Peach (#FFE1D9 / #F28B78),
+   Palette: Velvet Berry (#5A1738), Fuchsia Rose (#C2185B), Soft Blush (#FDF2F8), Peach (#FFE1D9 / #F28B78),
    Gold (#F5C542), Warm Cream (#FFF8EC), Crisp White (#FFFFFF), Charcoal (#191715)
    ========================================================================== */
 
@@ -598,7 +598,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #0F4C3A;
+  background: #5A1738;
   color: #F5C542;
   padding: 7px 12px;
   border-radius: 12px 12px 0 0;

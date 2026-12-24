@@ -458,7 +458,7 @@ button, input, select, textarea { font-family: var(--font-body); }
 .sb-nav-item.active {
   background: linear-gradient(90deg, #C2185B 0%, rgba(194, 24, 91, 0.78) 100%);
   color: #FDF2F8;
-  border-color: rgba(236, 253, 245, 0.28);
+  border-color: rgba(253, 242, 248, 0.28);
   font-weight: 700;
   box-shadow: 0 4px 14px rgba(194, 24, 91, 0.34);
 }

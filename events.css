@@ -1,6 +1,6 @@
 /* ==========================================================================
    EVENTS.CSS — Stage 6 Campus Events, Quizzes & Celebrations
-   Palette: Fuchsia Pink (#C2185B), Light Emerald (#ECFDF5), Blush (#FDF2F8), Peach (#FFE1D9),
+   Palette: Velvet Berry (#5A1738), Fuchsia Rose (#C2185B), Soft Blush (#FDF2F8), Peach (#FFE1D9),
    Coral (#F28B78), Gold (#F5C542), Warm Cream (#FFF8EC), Charcoal (#191715)
    ========================================================================== */
 
@@ -64,7 +64,7 @@
   background:
     radial-gradient(circle at 86% 24%, rgba(245, 197, 66, 0.22) 0%, transparent 48%),
     radial-gradient(circle at 14% 86%, rgba(255, 225, 217, 0.14) 0%, transparent 42%),
-    linear-gradient(118deg, #191715 0%, #0F4C3A 52%, #C2185B 100%);
+    linear-gradient(118deg, #191715 0%, #5A1738 52%, #C2185B 100%);
   color: #FFFFFF;
   border-radius: var(--radius-xl);
   padding: 32px 36px;
@@ -74,7 +74,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   border: 1px solid rgba(245, 197, 66, 0.28);
-  box-shadow: 0 18px 40px rgba(15, 76, 58, 0.2);
+  box-shadow: 0 18px 40px rgba(90, 23, 56, 0.2);
 }
 
 .events-hero-content {
@@ -108,7 +108,7 @@
 }
 .events-subtitle {
   font-size: 0.94rem;
-  color: rgba(236, 253, 245, 0.88);
+  color: rgba(253, 242, 248, 0.88);
   line-height: 1.55;
   margin-bottom: 16px;
 }
@@ -246,7 +246,7 @@
 }
 
 .event-card.default-rise {
-  background: linear-gradient(148deg, #191715 0%, #0F4C3A 58%, #C2185B 100%);
+  background: linear-gradient(148deg, #191715 0%, #5A1738 58%, #C2185B 100%);
   color: #FFFFFF;
   border-color: rgba(245, 197, 66, 0.32);
 }
@@ -255,7 +255,7 @@
 }
 .event-card.default-rise .ec-desc,
 .event-card.default-rise .ec-org-name {
-  color: rgba(236, 253, 245, 0.84);
+  color: rgba(253, 242, 248, 0.84);
 }
 .event-card.default-rise .ec-date-row {
   background: rgba(255, 255, 255, 0.1);
@@ -1167,7 +1167,7 @@
   align-items: center;
   gap: 12px;
   text-align: left;
-  background: linear-gradient(135deg, #ECFDF5 0%, #E7F9B3 100%);
+  background: linear-gradient(135deg, #FDF2F8 0%, #E7F9B3 100%);
   border: 1.5px solid #10B981;
   border-radius: 16px;
   padding: 12px 14px;

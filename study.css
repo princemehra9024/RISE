@@ -1,6 +1,6 @@
 /* ==========================================================================
    STUDY.CSS — Stage 3 RISE Study Hub (Scoped via .study-page)
-   Palette: Fuchsia Pink (#C2185B), Light Emerald (#ECFDF5), Blush (#FDF2F8), Warm Cream (#FFF8EC),
+   Palette: Velvet Berry (#5A1738), Fuchsia Rose (#C2185B), Soft Blush (#FDF2F8), Warm Cream (#FFF8EC),
    White (#FFFFFF), Golden Yellow (#F5C542), Coral/Peach (#F28B78 / #FFE1D9)
    ========================================================================== */
 
@@ -9,13 +9,13 @@
     radial-gradient(circle at 88% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
     radial-gradient(circle at 10% 92%, rgba(242, 139, 120, 0.16) 0%, transparent 42%),
     linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #C2185B 100%);
-  border: 1px solid rgba(236, 253, 245, 0.25);
+  border: 1px solid rgba(253, 242, 248, 0.25);
   box-shadow: 0 18px 40px rgba(36, 28, 104, 0.18);
 }
 
 .study-page .hero-eyebrow {
-  background: rgba(236, 253, 245, 0.16);
-  border-color: rgba(236, 253, 245, 0.3);
+  background: rgba(253, 242, 248, 0.16);
+  border-color: rgba(253, 242, 248, 0.3);
   color: #FDF2F8;
 }
 

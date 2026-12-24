@@ -1,6 +1,6 @@
 /* ==========================================================================
    WORK.CSS — Stage 4 RISE Projects & Classic Task Board
-   Palette: Fuchsia Pink (#C2185B), Light Emerald (#ECFDF5), Blush (#FDF2F8), Golden Yellow (#F5C542),
+   Palette: Velvet Berry (#5A1738), Fuchsia Rose (#C2185B), Soft Blush (#FDF2F8), Golden Yellow (#F5C542),
    Warm Cream (#FFF8EC), Dark Charcoal (#191715)
    ========================================================================== */
 
@@ -22,7 +22,7 @@
     radial-gradient(circle at 88% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
     linear-gradient(122deg, #191715 0%, #2B245C 52%, #C2185B 100%);
   color: #FFFFFF;
-  border: 1px solid rgba(236, 253, 245, 0.2);
+  border: 1px solid rgba(253, 242, 248, 0.2);
   box-shadow: 0 18px 40px rgba(25, 23, 21, 0.16);
 }
 
@@ -30,8 +30,8 @@
   display: inline-flex;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(236, 253, 245, 0.14);
-  border: 1px solid rgba(236, 253, 245, 0.26);
+  background: rgba(253, 242, 248, 0.14);
+  border: 1px solid rgba(253, 242, 248, 0.26);
   color: #FDF2F8;
   font-size: 0.72rem;
   font-weight: 800;
@@ -55,7 +55,7 @@
 
 .work-hero-sub {
   font-size: 0.91rem;
-  color: rgba(236, 253, 245, 0.9);
+  color: rgba(253, 242, 248, 0.9);
   max-width: 560px;
   line-height: 1.5;
 }
@@ -358,7 +358,7 @@
   border-radius: 999px;
   border: none;
   background: transparent;
-  color: rgba(236, 253, 245, 0.88);
+  color: rgba(253, 242, 248, 0.88);
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
