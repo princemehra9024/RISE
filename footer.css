@@ -1,18 +1,33 @@
 /* ==========================================================================
-   FOOTER.CSS — RISE Platform Official Emerald & Champagne Footer
+   FOOTER.CSS — RISE Platform Espresso & Coral Footer (Reference Redesign)
+   Matches the warm dark espresso sidebar & PW Skills reference layout
    ========================================================================== */
 
 .rise-footer {
-  background:
-    radial-gradient(circle, rgba(198, 243, 107, 0.04) 1px, transparent 1px),
-    linear-gradient(165deg, var(--secondary) 0%, var(--primary) 60%, #093931 100%);
-  background-size: 26px 26px, 100% 100%;
-  color: var(--surface);
+  background-color: #1D1415;
+  background-image:
+    radial-gradient(ellipse 90% 60% at 15% 105%, rgba(88, 52, 46, 0.42) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 55% at 85% 95%, rgba(68, 42, 48, 0.38) 0%, transparent 65%),
+    linear-gradient(180deg, #1E1516 0%, #241819 52%, #1B1213 100%);
+  color: #F4EEEC;
   padding: 0;
   margin-top: 0;
   position: relative;
   overflow: hidden;
-  border-top: 1px solid rgba(198, 243, 107, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Subtle organic wave layers (pure CSS/SVG data URI, matching reference) */
+.rise-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'%3E%3Cpath d='M0,250 C240,180 480,320 720,240 C960,160 1200,290 1440,220 L1440,420 L0,420 Z' fill='%23332222' fill-opacity='0.34'/%3E%3Cpath d='M0,310 C280,250 560,360 880,295 C1120,245 1290,330 1440,290 L1440,420 L0,420 Z' fill='%232C1D1E' fill-opacity='0.48'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: bottom center;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .dash-footer {
@@ -33,42 +48,45 @@ body.sidebar-collapsed .dash-footer {
   }
 }
 
-/* Ambient glow blobs */
+/* Soft ambient glows (muted warm plum/terracotta) */
 .rf-blob {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  filter: blur(85px);
-  opacity: 0.45;
+  filter: blur(95px);
+  opacity: 0.32;
+  z-index: 0;
 }
 .rf-blob-1 {
-  width: 460px;
-  height: 460px;
-  top: -140px;
-  right: -100px;
-  background: radial-gradient(circle, rgba(198, 243, 107, 0.16) 0%, transparent 70%);
+  width: 440px;
+  height: 440px;
+  top: -160px;
+  right: -110px;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.22) 0%, transparent 70%);
 }
 .rf-blob-2 {
-  width: 380px;
-  height: 380px;
-  bottom: -100px;
-  left: -80px;
-  background: radial-gradient(circle, rgba(245, 221, 170, 0.14) 0%, transparent 70%);
+  width: 420px;
+  height: 420px;
+  bottom: -140px;
+  left: -90px;
+  background: radial-gradient(circle, rgba(224, 122, 95, 0.24) 0%, transparent 70%);
 }
 .rf-blob-3 {
   width: 280px;
   height: 280px;
-  top: 40%;
-  left: 38%;
-  background: radial-gradient(circle, rgba(198, 243, 107, 0.08) 0%, transparent 70%);
+  top: 42%;
+  left: 40%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
 }
 
 /* Top Acronym Strip — R I S E */
 .rf-acronym-strip {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  padding: 30px 32px 0;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 40px 0;
   position: relative;
   z-index: 2;
   flex-wrap: wrap;
@@ -77,26 +95,29 @@ body.sidebar-collapsed .dash-footer {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 0 26px;
-  border-right: 1px solid rgba(245, 221, 170, 0.16);
+  padding: 0 24px;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+.rf-acronym-item:first-child {
+  padding-left: 0;
 }
 .rf-acronym-item:last-child {
   border-right: none;
 }
 .rf-acr-letter {
-  font-family: var(--font-editorial);
-  font-size: 1.7rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
   line-height: 1;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #B59DF0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 .rf-acr-word {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(244, 238, 236, 0.62);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -105,19 +126,19 @@ body.sidebar-collapsed .dash-footer {
   max-width: 1120px;
   margin: 22px auto 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(198, 243, 107, 0.22) 30%, rgba(245, 221, 170, 0.22) 70%, transparent 100%);
+  background: rgba(255, 255, 255, 0.1);
   position: relative;
   z-index: 2;
 }
 
-/* Inner Grid */
+/* Inner Grid — airy reference layout */
 .rise-footer-inner {
   display: grid;
-  grid-template-columns: 2.1fr 1fr 1fr 1.8fr;
-  gap: 40px;
-  max-width: 1120px;
+  grid-template-columns: 1.9fr 1fr 1fr 1.6fr;
+  gap: 44px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 44px 32px 36px;
+  padding: 44px 40px 42px;
   position: relative;
   z-index: 2;
 }
@@ -126,18 +147,22 @@ body.sidebar-collapsed .dash-footer {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+}
+.rf-logo .rise-brand-badge {
+  background: #2A1F20;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 .rf-logo-rise {
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 800;
-  color: var(--surface);
-  letter-spacing: 0.05em;
+  color: #FFFFFF;
+  letter-spacing: 0.06em;
   line-height: 1;
 }
 .rf-logo-star {
-  color: var(--brand-gold);
+  color: #E07A5F;
   font-size: 1rem;
 }
 .rf-tagline {
@@ -146,88 +171,95 @@ body.sidebar-collapsed .dash-footer {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--brand-gold);
+  color: #B59DF0;
   margin-bottom: 10px;
 }
 .rf-sub-desc {
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.66);
+  font-size: 0.87rem;
+  line-height: 1.65;
+  color: rgba(244, 238, 236, 0.74);
   max-width: 340px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 .rf-powered {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px;
+  padding: 6px 13px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(198, 243, 107, 0.2);
-  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 14px;
 }
 .rf-powered-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: #E07A5F;
 }
 .rf-powered-label {
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(244, 238, 236, 0.65);
 }
 .rf-powered-name {
   font-size: 0.76rem;
   font-weight: 700;
-  color: var(--gold);
+  color: #FFFFFF;
 }
 .rf-copyright {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.42);
+  font-size: 0.76rem;
+  color: rgba(244, 238, 236, 0.5);
 }
 
+/* Link Columns with Signature Coral Underline */
 .rf-links-col {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 .rf-col-heading {
   font-family: var(--font-display);
-  font-size: 0.76rem;
+  font-size: 0.96rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--accent);
-  margin-bottom: 4px;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 2px solid #E07A5F;
 }
 .rf-links-col a {
   text-decoration: none;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(244, 238, 236, 0.8);
   font-size: 0.86rem;
   font-weight: 500;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 .rf-links-col a:hover {
-  color: var(--accent);
+  color: #FFFFFF;
   transform: translateX(3px);
 }
 
+/* Credits Column */
 .rf-made-label {
   display: block;
-  font-size: 0.72rem;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--gold);
-  margin-bottom: 6px;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid #E07A5F;
 }
 .rf-made-love {
   font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(244, 238, 236, 0.7);
   margin-bottom: 14px;
 }
 .rf-made-love strong {
-  color: var(--accent);
+  color: #B59DF0;
 }
 
 .rf-credits-grid {
@@ -239,20 +271,20 @@ body.sidebar-collapsed .dash-footer {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  transition: background 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 }
 .rf-credit-item:hover {
-  background: rgba(198, 243, 107, 0.09);
-  border-color: rgba(198, 243, 107, 0.25);
-  transform: translateX(4px);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(224, 122, 95, 0.45);
+  transform: translateX(3px);
 }
 .rf-credit-item.is-founder {
-  background: linear-gradient(135deg, rgba(198, 243, 107, 0.12), rgba(245, 221, 170, 0.08));
-  border-color: rgba(245, 221, 170, 0.28);
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.12), rgba(224, 122, 95, 0.08));
+  border-color: rgba(181, 157, 240, 0.28);
 }
 .rf-credit-av {
   width: 36px;
@@ -262,36 +294,36 @@ body.sidebar-collapsed .dash-footer {
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 0.95rem;
-  color: var(--primary) !important;
-  background: linear-gradient(135deg, var(--accent), var(--gold)) !important;
+  font-size: 0.92rem;
+  color: #1D1415 !important;
+  background: linear-gradient(135deg, #E8E1FA 0%, #B59DF0 55%, #E07A5F 100%) !important;
   flex-shrink: 0;
 }
 .rf-credit-name {
   display: block;
   font-size: 0.88rem;
   font-weight: 700;
-  color: var(--surface);
+  color: #FFFFFF;
 }
 .rf-credit-role {
   display: block;
-  font-size: 0.72rem;
-  color: rgba(245, 221, 170, 0.72);
+  font-size: 0.73rem;
+  color: rgba(244, 238, 236, 0.66);
 }
 
-/* Bottom Bar */
+/* Bottom Bar with Clean Full-Width Hairline Divider */
 .rf-bottom-bar {
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 20px 32px 28px;
+  padding: 22px 40px 30px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 20px;
   position: relative;
   z-index: 2;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.32);
 }
 .rf-bottom-left {
   display: flex;
@@ -300,51 +332,51 @@ body.sidebar-collapsed .dash-footer {
   flex-wrap: wrap;
 }
 .rf-bottom-copy {
-  font-size: 0.76rem;
-  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.78rem;
+  color: rgba(244, 238, 236, 0.68);
 }
 .rf-bottom-pills {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .rf-bottom-pill {
   font-size: 0.68rem;
   font-weight: 600;
-  color: var(--gold);
-  background: rgba(245, 221, 170, 0.08);
-  border: 1px solid rgba(245, 221, 170, 0.2);
+  color: rgba(244, 238, 236, 0.88);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-pill);
-  padding: 3px 10px;
+  padding: 3px 11px;
 }
 
-/* Executive Plans Badge */
+/* Executive Plans Badge (blended into espresso theme) */
 .ep-card {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: 26rem;
+  width: 24rem;
   max-width: 100%;
-  min-height: 13.5rem;
-  padding: 1.5rem;
-  border-radius: 16px;
-  background: rgba(16, 27, 36, 0.92);
-  border: 1px solid rgba(245, 221, 170, 0.16);
+  min-height: 12.2rem;
+  padding: 1.35rem 1.45rem;
+  border-radius: 14px;
+  background: rgba(28, 20, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   text-decoration: none;
-  color: var(--surface);
+  color: #FFFFFF;
   overflow: hidden;
-  transition: transform 0.35s var(--transition-smooth), box-shadow 0.35s ease;
+  transition: transform 0.3s var(--transition-smooth), box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .ep-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
-  border-color: rgba(198, 243, 107, 0.35);
+  transform: translateY(-3px);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42);
+  border-color: rgba(224, 122, 95, 0.45);
 }
 .ep-noise {
   position: absolute;
   inset: 0;
-  opacity: 0.03;
+  opacity: 0.025;
   pointer-events: none;
 }
 .ep-logo {
@@ -357,14 +389,14 @@ body.sidebar-collapsed .dash-footer {
 .ep-logo-mark {
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: 2rem;
+  font-size: 1.85rem;
   line-height: 0.9;
-  color: var(--gold);
+  color: #E07A5F;
 }
 .ep-logo-text {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.22em;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.9);
   margin-top: 4px;
 }
 .ep-ornament {
@@ -372,50 +404,50 @@ body.sidebar-collapsed .dash-footer {
   align-items: center;
   gap: 8px;
   margin-top: 4px;
-  opacity: 0.6;
+  opacity: 0.65;
 }
 .ep-line-l, .ep-line-r {
   width: 28px;
   height: 1px;
-  background: rgba(245, 221, 170, 0.6);
+  background: rgba(224, 122, 95, 0.55);
 }
 .ep-diamond {
   width: 5px;
   height: 5px;
   transform: rotate(45deg);
-  border: 1px solid var(--gold);
+  border: 1px solid #B59DF0;
 }
 .ep-content {
   text-align: center;
-  margin: 12px 0;
+  margin: 10px 0;
   position: relative;
   z-index: 2;
 }
 .ep-content h3 {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   letter-spacing: 0.12em;
-  font-weight: 500;
-  color: var(--surface);
+  font-weight: 600;
+  color: #FFFFFF;
   margin-bottom: 4px;
 }
 .ep-accent {
-  color: var(--accent);
+  color: #B59DF0;
 }
 .ep-sub {
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(244, 238, 236, 0.68);
 }
 .ep-divider {
   width: 40px;
   height: 1px;
-  background: rgba(198, 243, 107, 0.4);
-  margin: 10px auto;
+  background: rgba(224, 122, 95, 0.55);
+  margin: 9px auto;
 }
 .ep-desc {
   font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.52);
+  color: rgba(244, 238, 236, 0.6);
 }
 .ep-bottom {
   display: flex;
@@ -425,43 +457,54 @@ body.sidebar-collapsed .dash-footer {
   position: relative;
   z-index: 2;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 .ep-explore, .ep-domain {
   font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 0.08em;
+  color: rgba(244, 238, 236, 0.76);
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 .ep-card:hover .ep-explore,
 .ep-card:hover .ep-domain {
-  color: var(--accent);
+  color: #FFFFFF;
 }
 .ep-shine {
   display: none;
 }
 
 @media (max-width: 960px) {
+  .rf-acronym-strip {
+    padding: 32px 24px 0;
+  }
   .rise-footer-inner {
     grid-template-columns: 1fr 1fr;
-    gap: 28px;
-    padding: 36px 24px 28px;
+    gap: 32px;
+    padding: 36px 24px 30px;
   }
   .rf-brand-col {
     grid-column: 1 / -1;
   }
+  .rf-bottom-bar {
+    padding: 20px 24px 28px;
+  }
 }
 
 @media (max-width: 580px) {
-  .rise-footer-inner {
-    grid-template-columns: 1fr;
-    padding: 30px 20px 24px;
+  .rf-acronym-strip {
+    justify-content: center;
+    padding: 26px 18px 0;
   }
   .rf-acronym-item {
     border-right: none;
-    padding: 6px 14px;
+    padding: 6px 12px;
+  }
+  .rise-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 28px 20px 24px;
   }
   .rf-bottom-bar {
     flex-direction: column;
