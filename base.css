@@ -180,7 +180,7 @@ button, input, select, textarea { font-family: var(--font-body); }
 /* Stage 1 Charcoal & Dark Coffee Brown Sidebar */
 .sidebar {
   width: var(--sidebar-width);
-  background: linear-gradient(180deg, #191715 0%, #241D18 62%, #594333 100%);
+  background: linear-gradient(180deg, #191715 0%, #231C18 65%, #2D231E 100%);
   color: #FFF8EC;
   display: flex;
   flex-direction: column;
