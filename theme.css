@@ -545,7 +545,7 @@ h1, h2, h3, h4, h5, h6,
    NEVER use lime text on white or cream — always dark #062D27 text!
    ========================================================================== */
 .rise-card,
-.pf-bento-card,
+.pf-bento-card:not(.pf-identity-card):not(#pfContribSection),
 .pf-stat-card,
 .ana-card,
 .well-card,
@@ -563,6 +563,77 @@ h1, h2, h3, h4, h5, h6,
   border-radius: var(--radius-lg) !important;
   box-shadow: var(--shadow-subtle) !important;
   color: var(--text) !important;
+}
+
+/* Dark Emerald Profile Identity Card & Contribution Stars Card */
+.pf-bento-card.pf-identity-card,
+.pf-bento-card#pfContribSection {
+  background: linear-gradient(155deg, #062D27 0%, #0B453C 58%, #101B24 100%) !important;
+  border: 1px solid rgba(198, 243, 107, 0.28) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-emerald) !important;
+  color: #FFFFFF !important;
+}
+.pf-identity-card h2,
+.pf-identity-card .pf-value,
+#pfContribSection h3,
+#pfContribSection #pfTotalUploads {
+  color: #FFFFFF !important;
+}
+.pf-identity-card .pf-email,
+#pfContribSection p {
+  color: rgba(236, 253, 245, 0.84) !important;
+}
+.pf-identity-card .pf-label {
+  color: var(--champagne) !important;
+}
+.pf-identity-card .pf-tag-blue {
+  background: var(--accent) !important;
+  color: var(--primary-dark) !important;
+  font-weight: 800 !important;
+}
+.pf-identity-card .pf-tag-purple {
+  background: rgba(245, 221, 170, 0.2) !important;
+  color: var(--champagne) !important;
+  border: 1px solid rgba(245, 221, 170, 0.4) !important;
+}
+.pf-identity-card .pf-tag-dark,
+.pf-identity-card .pf-header-badge-chip {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+}
+.pf-identity-card .edit-profile-btn {
+  background: var(--accent) !important;
+  color: var(--primary-dark) !important;
+  border: 1px solid var(--accent) !important;
+  font-weight: 800 !important;
+}
+.pf-identity-card .edit-profile-btn:hover {
+  background: #D3F787 !important;
+}
+.pf-identity-card .pf-sem-btn {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
+.pf-identity-card .pf-signout-btn {
+  background: rgba(16, 27, 36, 0.35) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+.pf-identity-card .pf-signout-btn:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+}
+#pfContribSection .pf-upload-pill {
+  background: var(--accent) !important;
+  color: var(--primary-dark) !important;
+  border-color: var(--accent) !important;
+}
+#pfContribSection .pf-contrib-card {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(198, 243, 107, 0.22) !important;
 }
 
 /* Key numbers on WHITE cards use crisp deep emerald (#062D27) for readability */
