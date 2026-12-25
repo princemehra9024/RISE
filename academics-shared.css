@@ -1,31 +1,31 @@
 /* ==========================================================================
    ACADEMICS-SHARED.CSS — Stage 3 Unified RISE Academics Theme Tokens & Shell
    Palette:
-   - Primary Academic Accents: Purple (#C2185B) & Soft Lavender (#FDF2F8)
-   - Content Backgrounds: Warm Cream (#FFF8EC) & Crisp White (#FFFFFF)
-   - Progress Indicators: Golden Yellow (#F5C542)
-   - Urgency / Highlight Accents: Peach (#FFE1D9) & Coral (#F28B78)
+   - Primary Academic Accents: Purple (#0F766E) & Soft Lavender (#F3FBF7)
+   - Content Backgrounds: Warm Cream (#F3FBF7) & Crisp White (#FFFFFF)
+   - Progress Indicators: Golden Yellow (#F5DDAA)
+   - Urgency / Highlight Accents: Peach (#D1FAE5) & Coral (#10B981)
    - Preserves Charcoal/Brown Stage 1 Sidebar & Bottom Nav cleanly
    ========================================================================== */
 
 .acad-scope-main {
-  --bg-main: #FFF8EC;
-  --background: #FFF8EC;
-  --acad-purple: #C2185B;
+  --bg-main: #F3FBF7;
+  --background: #F3FBF7;
+  --acad-purple: #0F766E;
   --acad-purple-dark: #372BA3;
   --acad-purple-deep: #241C68;
-  --acad-lavender: #FDF2F8;
-  --acad-lavender-border: rgba(194, 24, 91, 0.22);
-  --acad-cream: #FFF8EC;
+  --acad-lavender: #F3FBF7;
+  --acad-lavender-border: rgba(15, 118, 110, 0.22);
+  --acad-cream: #F3FBF7;
   --acad-white: #FFFFFF;
-  --acad-gold: #F5C542;
+  --acad-gold: #F5DDAA;
   --acad-gold-ink: #7A5400;
-  --acad-peach: #FFE1D9;
-  --acad-coral: #F28B78;
+  --acad-peach: #D1FAE5;
+  --acad-coral: #10B981;
   --acad-coral-ink: #9D3422;
   --acad-ink: #191715;
   --acad-brown: #594333;
-  background: #FFF8EC;
+  background: #F3FBF7;
 }
 
 /* Academic Section Subnav Ribbon (links all 5 Academics modules) */
@@ -37,7 +37,7 @@
   padding: 8px;
   margin-bottom: 20px;
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
 }
@@ -60,24 +60,24 @@
 .acad-subnav-link svg {
   width: 16px;
   height: 16px;
-  color: #C2185B;
+  color: #0F766E;
   flex-shrink: 0;
 }
 
 .acad-subnav-link:hover {
-  background: #FDF2F8;
-  color: #C2185B;
-  border-color: rgba(194, 24, 91, 0.2);
+  background: #F3FBF7;
+  color: #0F766E;
+  border-color: rgba(15, 118, 110, 0.2);
 }
 
 .acad-subnav-link.is-active {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(194, 24, 91, 0.24);
+  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.24);
 }
 
 .acad-subnav-link.is-active svg {
-  color: #F5C542;
+  color: #F5DDAA;
 }
 
 /* Shared Purple-Lavender Academic Hero Banner */
@@ -92,11 +92,11 @@
   gap: 24px;
   align-items: center;
   background:
-    radial-gradient(circle at 90% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 90% 18%, rgba(245, 221, 170, 0.22) 0%, transparent 45%),
     radial-gradient(circle at 12% 95%, rgba(242, 139, 120, 0.18) 0%, transparent 42%),
-    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #C2185B 100%);
+    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #0F766E 100%);
   color: #FFFFFF;
-  border: 1px solid rgba(253, 242, 248, 0.24);
+  border: 1px solid rgba(209, 250, 229, 0.24);
   box-shadow: 0 18px 40px rgba(36, 28, 104, 0.18);
 }
 
@@ -106,9 +106,9 @@
   gap: 7px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(253, 242, 248, 0.16);
-  border: 1px solid rgba(253, 242, 248, 0.28);
-  color: #FDF2F8;
+  background: rgba(209, 250, 229, 0.16);
+  border: 1px solid rgba(209, 250, 229, 0.28);
+  color: #F3FBF7;
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -127,12 +127,12 @@
 
 .acad-hero-title .hero-name,
 .acad-hero-title span {
-  color: #F5C542;
+  color: #F5DDAA;
 }
 
 .acad-hero-sub {
   font-size: 0.92rem;
-  color: rgba(253, 242, 248, 0.9);
+  color: rgba(209, 250, 229, 0.9);
   max-width: 580px;
   line-height: 1.5;
 }
@@ -148,7 +148,7 @@
   height: 96px;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(245, 197, 66, 0.34);
+  border: 1px solid rgba(245, 221, 170, 0.34);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -166,17 +166,17 @@
   width: 100%;
   height: 8px;
   border-radius: 999px;
-  background: #FDF2F8;
+  background: #F3FBF7;
   overflow: hidden;
-  border: 1px solid rgba(194, 24, 91, 0.12);
+  border: 1px solid rgba(15, 118, 110, 0.12);
 }
 
 .acad-gold-fill {
   height: 100%;
   width: 0%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #F5C542 0%, #F7D469 100%);
-  box-shadow: 0 0 8px rgba(245, 197, 66, 0.35);
+  background: linear-gradient(90deg, #F5DDAA 0%, #F7D469 100%);
+  box-shadow: 0 0 8px rgba(245, 221, 170, 0.35);
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

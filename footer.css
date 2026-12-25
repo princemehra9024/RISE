@@ -6,8 +6,8 @@
 .rise-footer {
   background-color: #191715;
   background-image:
-    radial-gradient(ellipse 90% 60% at 15% 105%, rgba(194, 24, 91, 0.14) 0%, transparent 65%),
-    radial-gradient(ellipse 80% 55% at 85% 95%, rgba(90, 23, 56, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 90% 60% at 15% 105%, rgba(15, 118, 110, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 55% at 85% 95%, rgba(6, 78, 59, 0.22) 0%, transparent 65%),
     linear-gradient(180deg, #191715 0%, #231C18 52%, #231C18 100%);
   color: #F4EEEC;
   padding: 0;
@@ -62,21 +62,21 @@ body.sidebar-collapsed .dash-footer {
   height: 440px;
   top: -160px;
   right: -110px;
-  background: radial-gradient(circle, rgba(244, 114, 182, 0.22) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, transparent 70%);
 }
 .rf-blob-2 {
   width: 420px;
   height: 420px;
   bottom: -140px;
   left: -90px;
-  background: radial-gradient(circle, rgba(194, 24, 91, 0.24) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(15, 118, 110, 0.24) 0%, transparent 70%);
 }
 .rf-blob-3 {
   width: 280px;
   height: 280px;
   top: 42%;
   left: 40%;
-  background: radial-gradient(circle, rgba(194, 24, 91, 0.1) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(15, 118, 110, 0.1) 0%, transparent 70%);
 }
 
 /* Top Acronym Strip — R I S E */
@@ -109,7 +109,7 @@ body.sidebar-collapsed .dash-footer {
   font-size: 1.55rem;
   font-weight: 800;
   line-height: 1;
-  background: linear-gradient(135deg, #FFFFFF 0%, #F472B6 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #10B981 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -162,7 +162,7 @@ body.sidebar-collapsed .dash-footer {
   line-height: 1;
 }
 .rf-logo-star {
-  color: #C2185B;
+  color: #0F766E;
   font-size: 1rem;
 }
 .rf-tagline {
@@ -171,7 +171,7 @@ body.sidebar-collapsed .dash-footer {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #F472B6;
+  color: #10B981;
   margin-bottom: 10px;
 }
 .rf-sub-desc {
@@ -195,7 +195,7 @@ body.sidebar-collapsed .dash-footer {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #C2185B;
+  background: #0F766E;
 }
 .rf-powered-label {
   font-size: 0.72rem;
@@ -226,7 +226,7 @@ body.sidebar-collapsed .dash-footer {
   color: #FFFFFF;
   padding-bottom: 10px;
   margin-bottom: 6px;
-  border-bottom: 2px solid #C2185B;
+  border-bottom: 2px solid #0F766E;
 }
 .rf-links-col a {
   text-decoration: none;
@@ -251,7 +251,7 @@ body.sidebar-collapsed .dash-footer {
   color: #FFFFFF;
   padding-bottom: 10px;
   margin-bottom: 12px;
-  border-bottom: 2px solid #C2185B;
+  border-bottom: 2px solid #0F766E;
 }
 .rf-made-love {
   font-size: 0.84rem;
@@ -259,7 +259,7 @@ body.sidebar-collapsed .dash-footer {
   margin-bottom: 14px;
 }
 .rf-made-love strong {
-  color: #F472B6;
+  color: #10B981;
 }
 
 .rf-credits-grid {
@@ -279,12 +279,12 @@ body.sidebar-collapsed .dash-footer {
 }
 .rf-credit-item:hover {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(194, 24, 91, 0.45);
+  border-color: rgba(15, 118, 110, 0.45);
   transform: translateX(3px);
 }
 .rf-credit-item.is-founder {
-  background: linear-gradient(135deg, rgba(244, 114, 182, 0.12), rgba(194, 24, 91, 0.08));
-  border-color: rgba(244, 114, 182, 0.28);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(15, 118, 110, 0.08));
+  border-color: rgba(16, 185, 129, 0.28);
 }
 .rf-credit-av {
   width: 36px;
@@ -296,7 +296,7 @@ body.sidebar-collapsed .dash-footer {
   font-weight: 800;
   font-size: 0.92rem;
   color: #191715 !important;
-  background: linear-gradient(135deg, #FCE7F3 0%, #F472B6 55%, #C2185B 100%) !important;
+  background: linear-gradient(135deg, #D1FAE5 0%, #10B981 55%, #0F766E 100%) !important;
   flex-shrink: 0;
 }
 .rf-credit-name {
@@ -371,7 +371,7 @@ body.sidebar-collapsed .dash-footer {
 .ep-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42);
-  border-color: rgba(194, 24, 91, 0.45);
+  border-color: rgba(15, 118, 110, 0.45);
 }
 .ep-noise {
   position: absolute;
@@ -391,7 +391,7 @@ body.sidebar-collapsed .dash-footer {
   font-style: italic;
   font-size: 1.85rem;
   line-height: 0.9;
-  color: #C2185B;
+  color: #0F766E;
 }
 .ep-logo-text {
   font-size: 0.7rem;
@@ -409,13 +409,13 @@ body.sidebar-collapsed .dash-footer {
 .ep-line-l, .ep-line-r {
   width: 28px;
   height: 1px;
-  background: rgba(194, 24, 91, 0.55);
+  background: rgba(15, 118, 110, 0.55);
 }
 .ep-diamond {
   width: 5px;
   height: 5px;
   transform: rotate(45deg);
-  border: 1px solid #F472B6;
+  border: 1px solid #10B981;
 }
 .ep-content {
   text-align: center;
@@ -431,7 +431,7 @@ body.sidebar-collapsed .dash-footer {
   margin-bottom: 4px;
 }
 .ep-accent {
-  color: #F472B6;
+  color: #10B981;
 }
 .ep-sub {
   font-size: 0.64rem;
@@ -442,7 +442,7 @@ body.sidebar-collapsed .dash-footer {
 .ep-divider {
   width: 40px;
   height: 1px;
-  background: rgba(194, 24, 91, 0.55);
+  background: rgba(15, 118, 110, 0.55);
   margin: 9px auto;
 }
 .ep-desc {

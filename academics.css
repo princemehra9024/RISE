@@ -1,7 +1,7 @@
 /* ==========================================================================
    ACADEMICS.CSS — Stage 3 Assignments Manager & Exam Preparation Workspace
-   Purple (#C2185B) & Soft Lavender (#FDF2F8), Warm Cream (#FFF8EC) & White,
-   Golden Yellow (#F5C542) progress indicators, Peach/Coral (#FFE1D9 / #F28B78)
+   Purple (#0F766E) & Soft Lavender (#F3FBF7), Warm Cream (#F3FBF7) & White,
+   Golden Yellow (#F5DDAA) progress indicators, Peach/Coral (#D1FAE5 / #10B981)
    ========================================================================== */
 
 /* Hero Readiness Summary Card */
@@ -11,7 +11,7 @@
   color: #191715;
   border-radius: 18px;
   padding: 15px 18px;
-  border: 1px solid rgba(253, 242, 248, 0.35);
+  border: 1px solid rgba(209, 250, 229, 0.35);
   box-shadow: 0 10px 26px rgba(25, 23, 21, 0.14);
 }
 
@@ -35,7 +35,7 @@
   font-family: var(--font-display);
   font-size: 1.15rem;
   font-weight: 800;
-  color: #C2185B;
+  color: #0F766E;
 }
 
 .acad-summary-stats {
@@ -44,7 +44,7 @@
   gap: 10px;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgba(194, 24, 91, 0.12);
+  border-top: 1px solid rgba(15, 118, 110, 0.12);
 }
 
 .acad-stat-cell strong {
@@ -69,7 +69,7 @@
   gap: 8px;
   padding: 6px;
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
   margin-bottom: 20px;
@@ -92,18 +92,18 @@
 }
 
 .acad-tab:hover {
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 .acad-tab.active {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
-  box-shadow: 0 6px 16px rgba(194, 24, 91, 0.24);
+  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.24);
 }
 
 .acad-tab.active svg {
-  color: #F5C542;
+  color: #F5DDAA;
 }
 
 /* Exam Sub-Tabs */
@@ -112,8 +112,8 @@
   flex-wrap: wrap;
   gap: 6px;
   padding: 5px;
-  background: #FDF2F8;
-  border: 1px solid rgba(194, 24, 91, 0.18);
+  background: #F3FBF7;
+  border: 1px solid rgba(15, 118, 110, 0.18);
   border-radius: 999px;
   margin-bottom: 18px;
 }
@@ -131,7 +131,7 @@
 }
 
 .acad-subtab.active {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
 }
 
@@ -144,7 +144,7 @@
 
 .acad-card {
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 20px;
   padding: 22px;
   box-shadow: 0 6px 20px rgba(25, 23, 21, 0.05);
@@ -185,8 +185,8 @@
   width: 100%;
   padding: 10px 13px;
   border-radius: 11px;
-  border: 1px solid rgba(194, 24, 91, 0.18);
-  background: #FFF8EC;
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  background: #F3FBF7;
   color: #191715;
   font-size: 0.86rem;
   font-family: inherit;
@@ -197,7 +197,7 @@
 .acad-input:focus,
 .acad-select:focus,
 .acad-textarea:focus {
-  border-color: #C2185B;
+  border-color: #0F766E;
   background: #FFFFFF;
 }
 
@@ -211,7 +211,7 @@
   padding: 11px 18px;
   border-radius: 12px;
   border: none;
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
   font-family: var(--font-display);
   font-size: 0.88rem;
@@ -241,17 +241,17 @@
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 800;
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 .acad-stat-chip.is-warn {
-  background: #FFE1D9;
+  background: #D1FAE5;
   color: #9D3422;
 }
 
 .acad-stat-chip.is-gold {
-  background: rgba(245, 197, 66, 0.28);
+  background: rgba(245, 221, 170, 0.28);
   color: #7A5400;
 }
 
@@ -272,8 +272,8 @@
 .acad-pill {
   padding: 7px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(194, 24, 91, 0.16);
-  background: #FFF8EC;
+  border: 1px solid rgba(15, 118, 110, 0.16);
+  background: #F3FBF7;
   color: #594333;
   font-size: 0.77rem;
   font-weight: 700;
@@ -282,14 +282,14 @@
 }
 
 .acad-pill:hover {
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 .acad-pill.active {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
-  border-color: #C2185B;
+  border-color: #0F766E;
 }
 
 .acad-toolbar-controls {
@@ -325,7 +325,7 @@
   font-family: var(--font-display);
   font-size: 0.84rem;
   font-weight: 800;
-  color: #C2185B;
+  color: #0F766E;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-top: 4px;
@@ -339,10 +339,10 @@
 
 .acad-done-drawer,
 .acad-subject-group {
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 16px;
   padding: 12px 14px;
-  background: #FDF2F8;
+  background: #F3FBF7;
   margin-top: 6px;
 }
 
@@ -356,7 +356,7 @@
   font-family: var(--font-display);
   font-size: 0.86rem;
   font-weight: 800;
-  color: #C2185B;
+  color: #0F766E;
 }
 
 .acad-done-drawer > summary::-webkit-details-marker,
@@ -372,8 +372,8 @@
 }
 
 .acad-item {
-  border: 1px solid rgba(194, 24, 91, 0.15);
-  background: #FFF8EC;
+  border: 1px solid rgba(15, 118, 110, 0.15);
+  background: #F3FBF7;
   border-radius: 16px;
   padding: 16px;
   display: flex;
@@ -383,18 +383,18 @@
 }
 
 .acad-item:hover {
-  border-color: #C2185B;
+  border-color: #0F766E;
 }
 
 .acad-item.is-overdue {
-  border-left: 4px solid #F28B78;
+  border-left: 4px solid #10B981;
   background: #FFF5F2;
 }
 
 .acad-item.is-completed {
   background: #FFFFFF;
   border-style: dashed;
-  border-color: rgba(194, 24, 91, 0.24);
+  border-color: rgba(15, 118, 110, 0.24);
   opacity: 0.86;
 }
 
@@ -437,12 +437,12 @@
   font-weight: 800;
 }
 
-.acad-badge--high { background: #FFE1D9; color: #9D3422; }
-.acad-badge--medium { background: rgba(245, 197, 66, 0.28); color: #7A5400; }
-.acad-badge--low { background: #FDF2F8; color: #C2185B; }
-.acad-badge--purple { background: #FDF2F8; color: #C2185B; }
+.acad-badge--high { background: #D1FAE5; color: #9D3422; }
+.acad-badge--medium { background: rgba(245, 221, 170, 0.28); color: #7A5400; }
+.acad-badge--low { background: #F3FBF7; color: #0F766E; }
+.acad-badge--purple { background: #F3FBF7; color: #0F766E; }
 .acad-badge--status { background: #FFFFFF; border: 1px solid rgba(89, 67, 51, 0.18); color: #594333; }
-.acad-badge--done { background: #C2185B; color: #FFFFFF; }
+.acad-badge--done { background: #0F766E; color: #FFFFFF; }
 
 .acad-item-actions {
   display: flex;
@@ -450,14 +450,14 @@
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid rgba(194, 24, 91, 0.1);
+  border-top: 1px solid rgba(15, 118, 110, 0.1);
   padding-top: 10px;
 }
 
 .acad-btn-sm {
   padding: 6px 12px;
   border-radius: 9px;
-  border: 1px solid rgba(194, 24, 91, 0.2);
+  border: 1px solid rgba(15, 118, 110, 0.2);
   background: #FFFFFF;
   color: #191715;
   font-size: 0.76rem;
@@ -466,36 +466,36 @@
 }
 
 .acad-btn-sm:hover {
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 .acad-btn-toggle-done {
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid #C2185B;
-  background: #FDF2F8;
-  color: #C2185B;
+  border: 1px solid #0F766E;
+  background: #F3FBF7;
+  color: #0F766E;
   font-size: 0.74rem;
   font-weight: 800;
   cursor: pointer;
 }
 
 .acad-btn-toggle-done:hover {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
 }
 
 .acad-progress-track {
   height: 8px;
-  background: #FDF2F8;
+  background: #F3FBF7;
   border-radius: 999px;
   overflow: hidden;
 }
 
 .acad-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #F5C542 0%, #F7D469 100%);
+  background: linear-gradient(90deg, #F5DDAA 0%, #F7D469 100%);
   border-radius: 999px;
   transition: width 0.35s ease;
 }
@@ -503,7 +503,7 @@
 /* Expandable Exam Revision Checklist */
 .acad-exam-checklist {
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 12px;
   padding: 10px 12px;
 }
@@ -516,7 +516,7 @@
   justify-content: space-between;
   font-size: 0.77rem;
   font-weight: 800;
-  color: #C2185B;
+  color: #0F766E;
 }
 
 .acad-exam-checklist > summary::-webkit-details-marker {
@@ -536,7 +536,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 7px 10px;
-  background: #FFF8EC;
+  background: #F3FBF7;
   border: 1px solid rgba(89, 67, 51, 0.12);
   border-radius: 9px;
   font-size: 0.81rem;
@@ -558,16 +558,16 @@
 .acad-ai-chip {
   font-size: 0.7rem;
   font-weight: 800;
-  color: #C2185B;
+  color: #0F766E;
   text-decoration: none;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #FDF2F8;
+  background: #F3FBF7;
   flex-shrink: 0;
 }
 
 .acad-ai-chip:hover {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
 }
 
@@ -579,8 +579,8 @@
 }
 
 .acad-ready-card {
-  background: #FFF8EC;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  background: #F3FBF7;
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 16px;
   padding: 16px;
   display: flex;
@@ -598,7 +598,7 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #FDF2F8;
+  background: #F3FBF7;
   padding: 5px;
   flex-shrink: 0;
 }
@@ -650,8 +650,8 @@
   gap: 10px;
   padding: 18px;
   border-radius: 18px;
-  background: #FFF8EC;
-  border: 1px solid rgba(194, 24, 91, 0.15);
+  background: #F3FBF7;
+  border: 1px solid rgba(15, 118, 110, 0.15);
   text-decoration: none;
   color: inherit;
   transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
@@ -659,7 +659,7 @@
 
 .acad-tool-card:hover {
   transform: translateY(-2px);
-  border-color: #C2185B;
+  border-color: #0F766E;
   background: #FFFFFF;
 }
 
@@ -667,8 +667,8 @@
   width: 46px;
   height: 46px;
   border-radius: 13px;
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -696,15 +696,15 @@
   margin-top: auto;
   font-size: 0.77rem;
   font-weight: 800;
-  color: #C2185B;
+  color: #0F766E;
 }
 
 .acad-empty {
   text-align: center;
   padding: 34px 20px;
-  border: 1px dashed rgba(194, 24, 91, 0.25);
+  border: 1px dashed rgba(15, 118, 110, 0.25);
   border-radius: 18px;
-  background: #FFF8EC;
+  background: #F3FBF7;
   color: #594333;
   font-size: 0.88rem;
 }

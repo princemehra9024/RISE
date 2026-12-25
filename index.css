@@ -14,10 +14,10 @@
   align-items: center;
   color: var(--surface);
   background:
-    radial-gradient(circle at 88% 20%, rgba(255, 201, 40, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 88% 20%, rgba(245, 221, 170, 0.14) 0%, transparent 45%),
     linear-gradient(112deg, rgba(6, 45, 39, 0.94) 0%, rgba(11, 56, 48, 0.84) 55%, rgba(16, 27, 36, 0.86) 100%),
     url('assets/campus-building.webp') center/cover no-repeat;
-  border: 1px solid rgba(255, 201, 40, 0.24);
+  border: 1px solid rgba(245, 221, 170, 0.24);
   box-shadow: var(--shadow-emerald);
   animation: fadeUp 0.35s var(--transition-smooth);
 }
@@ -57,8 +57,8 @@
   gap: 6px;
   padding: 5px 12px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 201, 40, 0.15);
-  border: 1px solid rgba(255, 201, 40, 0.32);
+  background: rgba(245, 221, 170, 0.15);
+  border: 1px solid rgba(245, 221, 170, 0.32);
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--brand-gold);

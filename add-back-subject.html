@@ -8,7 +8,7 @@
     <meta name="description" content="Add a back subject to your current semester syllabus.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="base.css">
     <link rel="stylesheet" href="footer.css">
     <style>
@@ -84,6 +84,7 @@
         .up-spinner { width: 40px; height: 40px; border: 3px solid rgba(85, 70, 216, 0.14); border-top-color: #5546D8; border-right-color: #F5C542; border-radius: 50%; animation: spin 0.8s linear infinite; }
         @keyframes spin { to{transform:rotate(360deg)} }
     </style>
+    <link rel="stylesheet" href="theme.css">
 </head>
 <body>
 
@@ -332,5 +333,6 @@ function setLoading(on) {
 function showErr(m) { upError.textContent = m; upError.classList.add("show"); }
 function hideErr() { upError.classList.remove("show"); }
 </script>
+    <script src="hero-images.js" defer></script>
 </body>
 </html>

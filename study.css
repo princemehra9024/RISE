@@ -1,65 +1,65 @@
 /* ==========================================================================
    STUDY.CSS — Stage 3 RISE Study Hub (Scoped via .study-page)
-   Palette: Velvet Berry (#5A1738), Fuchsia Rose (#C2185B), Soft Blush (#FDF2F8), Warm Cream (#FFF8EC),
-   White (#FFFFFF), Golden Yellow (#F5C542), Coral/Peach (#F28B78 / #FFE1D9)
+   Palette: Velvet Berry (#064E3B), Fuchsia Rose (#0F766E), Soft Blush (#F3FBF7), Warm Cream (#F3FBF7),
+   White (#FFFFFF), Golden Yellow (#F5DDAA), Coral/Peach (#10B981 / #D1FAE5)
    ========================================================================== */
 
 .study-page .dash-hero {
   background:
-    radial-gradient(circle at 88% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(245, 221, 170, 0.22) 0%, transparent 45%),
     radial-gradient(circle at 10% 92%, rgba(242, 139, 120, 0.16) 0%, transparent 42%),
-    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #C2185B 100%);
-  border: 1px solid rgba(253, 242, 248, 0.25);
+    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #0F766E 100%);
+  border: 1px solid rgba(209, 250, 229, 0.25);
   box-shadow: 0 18px 40px rgba(36, 28, 104, 0.18);
 }
 
 .study-page .hero-eyebrow {
-  background: rgba(253, 242, 248, 0.16);
-  border-color: rgba(253, 242, 248, 0.3);
-  color: #FDF2F8;
+  background: rgba(209, 250, 229, 0.16);
+  border-color: rgba(209, 250, 229, 0.3);
+  color: #F3FBF7;
 }
 
 .study-page .hero-name {
-  color: #F5C542;
+  color: #F5DDAA;
 }
 
 .study-page .hero-badge {
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
   font-weight: 800;
 }
 
 .study-page .hero-script {
-  color: #F5C542;
+  color: #F5DDAA;
 }
 
 .study-page .hero-btn-primary {
-  background: #F5C542;
+  background: #F5DDAA;
   color: #191715;
 }
 
 .study-page .hero-btn-primary:hover {
   background: #FFFFFF;
-  color: #C2185B;
+  color: #0F766E;
 }
 
 .study-page .hero-progress-card {
   background: #FFFFFF;
-  border-color: rgba(194, 24, 91, 0.16);
+  border-color: rgba(15, 118, 110, 0.16);
 }
 
 .study-page .circle-pct,
 .study-page .hp-stat-val {
-  color: #C2185B;
+  color: #0F766E;
 }
 
 .study-page .progress-bar {
-  background: #FDF2F8;
+  background: #F3FBF7;
   height: 9px;
 }
 
 .study-page .progress-fill {
-  background: linear-gradient(90deg, #F5C542 0%, #F7D469 100%);
+  background: linear-gradient(90deg, #F5DDAA 0%, #F7D469 100%);
 }
 
 /* Hero Top Illustration Badge */
@@ -75,7 +75,7 @@
   height: 62px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(245, 197, 66, 0.38);
+  border: 1px solid rgba(245, 221, 170, 0.38);
   padding: 6px;
   flex-shrink: 0;
   display: flex;
@@ -91,31 +91,31 @@
 /* Stats Grid — Academic Accent Tones */
 .study-page .stat-card {
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.12);
+  border: 1px solid rgba(15, 118, 110, 0.12);
 }
 
 .study-page .stat-card:hover {
-  border-color: #C2185B;
+  border-color: #0F766E;
 }
 
 .study-page .stat-card.stat-coral .stat-icon {
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 .study-page .stat-card.stat-teal .stat-icon {
-  background: #FFE1D9;
+  background: #D1FAE5;
   color: #A83724;
 }
 
 .study-page .stat-card.stat-yellow .stat-icon {
-  background: rgba(245, 197, 66, 0.22);
+  background: rgba(245, 221, 170, 0.22);
   color: #7A5400;
 }
 
 .study-page .stat-card.stat-mint .stat-icon {
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 /* Filter & Search Controls Bar */
@@ -127,7 +127,7 @@
   gap: 12px;
   padding: 12px 16px;
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 16px;
   margin-bottom: 18px;
   box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
@@ -142,8 +142,8 @@
 .study-filter-pill {
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(194, 24, 91, 0.16);
-  background: #FFF8EC;
+  border: 1px solid rgba(15, 118, 110, 0.16);
+  background: #F3FBF7;
   color: #594333;
   font-size: 0.78rem;
   font-weight: 700;
@@ -152,14 +152,14 @@
 }
 
 .study-filter-pill:hover {
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 .study-filter-pill.active {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
-  border-color: #C2185B;
+  border-color: #0F766E;
 }
 
 .study-search-input {
@@ -167,8 +167,8 @@
   flex: 0 1 300px;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(194, 24, 91, 0.2);
-  background: #FFF8EC;
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  background: #F3FBF7;
   color: #191715;
   font-size: 0.83rem;
   font-family: inherit;
@@ -176,9 +176,9 @@
 }
 
 .study-search-input:focus {
-  border-color: #C2185B;
+  border-color: #0F766E;
   background: #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.12);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
 }
 
 /* Large Recognizable Subject Cards */
@@ -189,7 +189,7 @@
 
 .study-page .subject-card {
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 20px;
   padding: 22px;
   gap: 14px;
@@ -197,8 +197,8 @@
 }
 
 .study-page .subject-card:hover {
-  border-color: #C2185B;
-  box-shadow: 0 14px 32px rgba(194, 24, 91, 0.12);
+  border-color: #0F766E;
+  box-shadow: 0 14px 32px rgba(15, 118, 110, 0.12);
   transform: translateY(-3px);
 }
 
@@ -212,8 +212,8 @@
   width: 58px;
   height: 58px;
   border-radius: 16px;
-  background: #FDF2F8;
-  border: 1px solid rgba(194, 24, 91, 0.16);
+  background: #F3FBF7;
+  border: 1px solid rgba(15, 118, 110, 0.16);
   padding: 6px;
   display: flex;
   align-items: center;
@@ -243,8 +243,8 @@
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
   font-size: 0.68rem;
   font-weight: 800;
 }
@@ -254,14 +254,14 @@
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  background: #FFE1D9;
+  background: #D1FAE5;
   color: #9D3422;
   font-size: 0.68rem;
   font-weight: 800;
 }
 
 .study-pending-chip.is-done {
-  background: rgba(245, 197, 66, 0.25);
+  background: rgba(245, 221, 170, 0.25);
   color: #7A5400;
 }
 
@@ -288,11 +288,11 @@
 
 .study-page .mini-progress {
   height: 9px;
-  background: #FDF2F8;
+  background: #F3FBF7;
 }
 
 .study-page .mini-fill {
-  background: linear-gradient(90deg, #F5C542 0%, #F7D469 100%);
+  background: linear-gradient(90deg, #F5DDAA 0%, #F7D469 100%);
 }
 
 .study-page .subject-card p {
@@ -303,7 +303,7 @@
 
 /* Progressive Disclosure — Expandable Unit Preview */
 .study-unit-accordion {
-  border-top: 1px dashed rgba(194, 24, 91, 0.16);
+  border-top: 1px dashed rgba(15, 118, 110, 0.16);
   padding-top: 10px;
 }
 
@@ -315,10 +315,10 @@
   cursor: pointer;
   font-size: 0.79rem;
   font-weight: 700;
-  color: #C2185B;
+  color: #0F766E;
   padding: 5px 8px;
   border-radius: 10px;
-  background: #FFF8EC;
+  background: #F3FBF7;
   transition: background 0.16s ease;
 }
 
@@ -327,7 +327,7 @@
 }
 
 .study-unit-accordion summary:hover {
-  background: #FDF2F8;
+  background: #F3FBF7;
 }
 
 .study-unit-accordion[open] summary .study-acc-chev {
@@ -352,7 +352,7 @@
   gap: 8px;
   padding: 7px 10px;
   border-radius: 10px;
-  background: #FFF8EC;
+  background: #F3FBF7;
   border: 1px solid rgba(89, 67, 51, 0.1);
   text-decoration: none;
   color: #191715;
@@ -361,8 +361,8 @@
 }
 
 .study-unit-row:hover {
-  border-color: #C2185B;
-  background: #FDF2F8;
+  border-color: #0F766E;
+  background: #F3FBF7;
 }
 
 .study-unit-row-title {
@@ -375,7 +375,7 @@
 .study-unit-row-ratio {
   font-size: 0.7rem;
   font-weight: 800;
-  color: #C2185B;
+  color: #0F766E;
   flex-shrink: 0;
 }
 
@@ -388,9 +388,9 @@
 .study-page .subject-card .study-open-btn {
   flex: 1;
   margin-top: 0;
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
-  border: 1px solid #C2185B;
+  border: 1px solid #0F766E;
   border-radius: 12px;
   padding: 10px 14px;
   font-size: 0.83rem;
@@ -407,7 +407,7 @@
   text-align: center;
   padding: 36px 20px;
   background: #FFFFFF;
-  border: 1px dashed rgba(194, 24, 91, 0.25);
+  border: 1px dashed rgba(15, 118, 110, 0.25);
   border-radius: 18px;
   color: #594333;
   font-size: 0.9rem;

@@ -149,7 +149,7 @@ h1, h2, h3, h4 {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.15em;
-    color: #C2185B; /* Soft Berry Accent */
+    color: #0F766E; /* Soft Berry Accent */
     margin-bottom: 12px;
     text-transform: uppercase;
 }
@@ -209,8 +209,8 @@ h1, h2, h3, h4 {
 
 .input-wrapper input:focus, .input-wrapper select:focus {
     background: #FFFFFF;
-    border-color: #C2185B;
-    box-shadow: 0 0 0 4px rgba(194, 24, 91,0.1);
+    border-color: #0F766E;
+    box-shadow: 0 0 0 4px rgba(15, 118, 110,0.1);
 }
 
 .save-profile-btn {
@@ -269,7 +269,7 @@ h1, h2, h3, h4 {
     font-weight: 900;
     letter-spacing: 0.4em;
     text-transform: uppercase;
-    background: linear-gradient(135deg, #2B211E 0%, #5A1738 60%, #C2185B 100%);
+    background: linear-gradient(135deg, #2B211E 0%, #064E3B 60%, #0F766E 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -277,7 +277,7 @@ h1, h2, h3, h4 {
     animation: riseShimmer 3s linear infinite;
     margin-bottom: 6px;
     position: relative;
-    filter: drop-shadow(0 0 8px rgba(194, 24, 91, 0.45));
+    filter: drop-shadow(0 0 8px rgba(15, 118, 110, 0.45));
 }
 
 @keyframes riseShimmer {
@@ -399,7 +399,7 @@ h1, h2, h3, h4 {
 .card-header span {
     font-size: 32px;
     font-weight: 800;
-    color: #C2185B; /* Soft Berry Accent */
+    color: #0F766E; /* Soft Berry Accent */
 }
 
 .progress-bar {
@@ -412,7 +412,7 @@ h1, h2, h3, h4 {
 
 .progress-fill {
     height: 100%;
-    background: #C2185B;
+    background: #0F766E;
     border-radius: 20px;
     transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
 }
@@ -510,7 +510,7 @@ h1, h2, h3, h4 {
 
 .subject-progress-fill {
     height: 100%;
-    background: #C2185B;
+    background: #0F766E;
     border-radius: 10px;
     transition: width 0.4s;
 }
@@ -603,7 +603,7 @@ h1, h2, h3, h4 {
     height: 22px;
     margin-right: 16px;
     cursor: pointer;
-    accent-color: #C2185B;
+    accent-color: #0F766E;
 }
 
 .topic-item span {
@@ -728,8 +728,8 @@ h1, h2, h3, h4 {
     text-transform: uppercase;
 }
 
-.pf-tag-blue { background: #FDF2F8; color: #C2185B; }
-.pf-tag-purple { background: #FCE7F3; color: #9C1148; }
+.pf-tag-blue { background: #F3FBF7; color: #0F766E; }
+.pf-tag-purple { background: #D1FAE5; color: #064E3B; }
 .pf-tag-dark { background: #F3F4F6; color: #374151; }
 
 .pf-college-row {
@@ -780,9 +780,9 @@ h1, h2, h3, h4 {
     line-height: 1;
 }
 
-.pf-stat-primary { color: #C2185B; }
+.pf-stat-primary { color: #0F766E; }
 .pf-stat-green { color: #059669; }
-.pf-stat-orange { color: #D97706; }
+.pf-stat-orange { color: #064E3B; }
 .pf-stat-red { color: #DC2626; }
 
 .pf-stat-sub {
@@ -802,7 +802,7 @@ h1, h2, h3, h4 {
 
 .pf-progress-fill {
     height: 100%;
-    background: #C2185B;
+    background: #0F766E;
     border-radius: 10px;
     transition: width 0.4s ease;
 }
@@ -882,8 +882,8 @@ h1, h2, h3, h4 {
 }
 
 .pf-leaderboard-me {
-    background: #FDF2F8 !important;
-    border-left: 4px solid #C2185B;
+    background: #F3FBF7 !important;
+    border-left: 4px solid #0F766E;
 }
 
 .pf-leaderboard-me td {
@@ -932,7 +932,7 @@ h1, h2, h3, h4 {
 
 .pf-lb-progress-fill {
     height: 100%;
-    background: #C2185B;
+    background: #0F766E;
     border-radius: 10px;
     transition: width 0.3s;
 }
@@ -991,7 +991,7 @@ h1, h2, h3, h4 {
 .pf-report-pct {
     font-size: 24px;
     font-weight: 800;
-    color: #C2185B;
+    color: #0F766E;
 }
 
 .pf-report-bar {
@@ -1005,7 +1005,7 @@ h1, h2, h3, h4 {
 
 .pf-report-fill {
     height: 100%;
-    background: #C2185B;
+    background: #0F766E;
     border-radius: 10px;
     transition: width 0.4s;
 }

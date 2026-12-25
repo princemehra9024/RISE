@@ -1,13 +1,13 @@
 /* ==========================================================================
    WORK.CSS — Stage 4 RISE Projects & Classic Task Board
-   Palette: Velvet Berry (#5A1738), Fuchsia Rose (#C2185B), Soft Blush (#FDF2F8), Golden Yellow (#F5C542),
-   Warm Cream (#FFF8EC), Dark Charcoal (#191715)
+   Palette: Velvet Berry (#064E3B), Fuchsia Rose (#0F766E), Soft Blush (#F3FBF7), Golden Yellow (#F5DDAA),
+   Warm Cream (#F3FBF7), Dark Charcoal (#191715)
    ========================================================================== */
 
 .work-scope-main {
-  --bg-main: #FFF8EC;
-  --background: #FFF8EC;
-  background: #FFF8EC;
+  --bg-main: #F3FBF7;
+  --background: #F3FBF7;
+  background: #F3FBF7;
 }
 
 .work-hero {
@@ -19,10 +19,10 @@
   gap: 24px;
   align-items: center;
   background:
-    radial-gradient(circle at 88% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
-    linear-gradient(122deg, #191715 0%, #2B245C 52%, #C2185B 100%);
+    radial-gradient(circle at 88% 18%, rgba(245, 221, 170, 0.22) 0%, transparent 45%),
+    linear-gradient(122deg, #191715 0%, #2B245C 52%, #0F766E 100%);
   color: #FFFFFF;
-  border: 1px solid rgba(253, 242, 248, 0.2);
+  border: 1px solid rgba(209, 250, 229, 0.2);
   box-shadow: 0 18px 40px rgba(25, 23, 21, 0.16);
 }
 
@@ -30,9 +30,9 @@
   display: inline-flex;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(253, 242, 248, 0.14);
-  border: 1px solid rgba(253, 242, 248, 0.26);
-  color: #FDF2F8;
+  background: rgba(209, 250, 229, 0.14);
+  border: 1px solid rgba(209, 250, 229, 0.26);
+  color: #F3FBF7;
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -50,12 +50,12 @@
 }
 
 .work-hero-title span {
-  color: #F5C542;
+  color: #F5DDAA;
 }
 
 .work-hero-sub {
   font-size: 0.91rem;
-  color: rgba(253, 242, 248, 0.9);
+  color: rgba(209, 250, 229, 0.9);
   max-width: 560px;
   line-height: 1.5;
 }
@@ -77,7 +77,7 @@
   gap: 7px;
   padding: 7px;
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.16);
+  border: 1px solid rgba(15, 118, 110, 0.16);
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(25, 23, 21, 0.04);
   margin-bottom: 14px;
@@ -95,12 +95,12 @@
 }
 
 .work-nav-pill:hover {
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 .work-nav-pill.is-active {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
 }
 
@@ -110,8 +110,8 @@
   flex-wrap: wrap;
   gap: 6px;
   padding: 5px;
-  background: #FDF2F8;
-  border: 1px solid rgba(194, 24, 91, 0.18);
+  background: #F3FBF7;
+  border: 1px solid rgba(15, 118, 110, 0.18);
   border-radius: 999px;
   margin-bottom: 18px;
 }
@@ -128,7 +128,7 @@
 }
 
 .work-subtab.active {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
 }
 
@@ -142,7 +142,7 @@
 
 .work-card {
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 20px;
   padding: 22px;
   box-shadow: 0 6px 20px rgba(25, 23, 21, 0.05);
@@ -180,8 +180,8 @@
   width: 100%;
   padding: 10px 12px;
   border-radius: 11px;
-  border: 1px solid rgba(194, 24, 91, 0.18);
-  background: #FFF8EC;
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  background: #F3FBF7;
   color: #191715;
   font-size: 0.85rem;
   font-family: inherit;
@@ -189,7 +189,7 @@
 }
 
 .work-input:focus {
-  border-color: #C2185B;
+  border-color: #0F766E;
   background: #FFFFFF;
 }
 
@@ -203,7 +203,7 @@
   padding: 10px 18px;
   border-radius: 12px;
   border: none;
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
   font-family: var(--font-display);
   font-size: 0.85rem;
@@ -214,8 +214,8 @@
 .work-btn-sm {
   padding: 6px 11px;
   border-radius: 9px;
-  border: 1px solid rgba(194, 24, 91, 0.2);
-  background: #FFF8EC;
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  background: #F3FBF7;
   color: #191715;
   font-size: 0.75rem;
   font-weight: 700;
@@ -223,8 +223,8 @@
 }
 
 .work-btn-sm:hover {
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 .work-status-pills {
@@ -236,8 +236,8 @@
 .work-filter-pill {
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(194, 24, 91, 0.18);
-  background: #FFF8EC;
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  background: #F3FBF7;
   color: #191715;
   font-size: 0.75rem;
   font-weight: 700;
@@ -245,9 +245,9 @@
 }
 
 .work-filter-pill.active {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
-  border-color: #C2185B;
+  border-color: #0F766E;
 }
 
 .work-projects-grid {
@@ -257,8 +257,8 @@
 }
 
 .work-proj-card {
-  background: #FFF8EC;
-  border: 1px solid rgba(194, 24, 91, 0.16);
+  background: #F3FBF7;
+  border: 1px solid rgba(15, 118, 110, 0.16);
   border-radius: 18px;
   padding: 18px;
   display: flex;
@@ -267,7 +267,7 @@
 }
 
 .work-proj-card:hover {
-  border-color: #C2185B;
+  border-color: #0F766E;
   background: #FFFFFF;
 }
 
@@ -276,12 +276,12 @@
   border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 800;
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 .work-pill--gold {
-  background: rgba(245, 197, 66, 0.28);
+  background: rgba(245, 221, 170, 0.28);
   color: #7A5400;
 }
 
@@ -289,13 +289,13 @@
   width: 100%;
   height: 8px;
   border-radius: 999px;
-  background: #FDF2F8;
+  background: #F3FBF7;
   overflow: hidden;
 }
 
 .work-gold-fill {
   height: 100%;
-  background: linear-gradient(90deg, #F5C542 0%, #F7D469 100%);
+  background: linear-gradient(90deg, #F5DDAA 0%, #F7D469 100%);
   border-radius: 999px;
 }
 
@@ -303,9 +303,9 @@
   grid-column: 1 / -1;
   text-align: center;
   padding: 28px 18px;
-  border: 1px dashed rgba(194, 24, 91, 0.28);
+  border: 1px dashed rgba(15, 118, 110, 0.28);
   border-radius: 15px;
-  background: #FFF8EC;
+  background: #F3FBF7;
   color: #594333;
   font-size: 0.85rem;
 }
@@ -318,11 +318,11 @@
 }
 
 .pomodoro-card {
-  background: linear-gradient(125deg, #191715 0%, #2B245C 58%, #C2185B 100%);
+  background: linear-gradient(125deg, #191715 0%, #2B245C 58%, #0F766E 100%);
   color: #FFFFFF;
   border-radius: 22px;
   padding: 26px 30px;
-  border: 1px solid rgba(245, 197, 66, 0.28);
+  border: 1px solid rgba(245, 221, 170, 0.28);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -358,14 +358,14 @@
   border-radius: 999px;
   border: none;
   background: transparent;
-  color: rgba(253, 242, 248, 0.88);
+  color: rgba(209, 250, 229, 0.88);
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .pomo-mode-btn.active {
-  background: #F5C542;
+  background: #F5DDAA;
   color: #191715;
 }
 
@@ -373,7 +373,7 @@
   font-family: var(--font-display);
   font-size: clamp(2.3rem, 4.5vw, 3.2rem);
   font-weight: 800;
-  color: #F5C542;
+  color: #F5DDAA;
 }
 
 .pomodoro-controls {
@@ -396,9 +396,9 @@
 }
 
 .pomo-control-btn.primary {
-  background: #F5C542;
+  background: #F5DDAA;
   color: #191715;
-  border-color: #F5C542;
+  border-color: #F5DDAA;
 }
 
 .limit-banner {
@@ -407,15 +407,15 @@
   gap: 10px;
   padding: 14px 18px;
   border-radius: 14px;
-  background: rgba(245, 197, 66, 0.22);
-  border: 1px solid #F5C542;
+  background: rgba(245, 221, 170, 0.22);
+  border: 1px solid #F5DDAA;
   color: #191715;
   font-size: 0.86rem;
 }
 
 .task-input-card {
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 18px;
   padding: 18px;
 }
@@ -439,8 +439,8 @@
 .task-priority-select {
   padding: 11px 14px;
   border-radius: 11px;
-  border: 1px solid rgba(194, 24, 91, 0.18);
-  background: #FFF8EC;
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  background: #F3FBF7;
   font-size: 0.86rem;
   color: #191715;
   outline: none;
@@ -458,7 +458,7 @@
   padding: 11px 20px;
   border-radius: 999px;
   border: none;
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
   font-size: 0.86rem;
   font-weight: 700;
@@ -473,7 +473,7 @@
 
 .task-list-column {
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 20px;
   padding: 20px;
 }
@@ -484,7 +484,7 @@
   justify-content: space-between;
   padding-bottom: 12px;
   margin-bottom: 14px;
-  border-bottom: 1px solid rgba(194, 24, 91, 0.12);
+  border-bottom: 1px solid rgba(15, 118, 110, 0.12);
 }
 
 .column-header h3 {
@@ -496,8 +496,8 @@
 .task-count {
   padding: 3px 10px;
   border-radius: 999px;
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
   font-size: 0.76rem;
   font-weight: 800;
 }
@@ -515,14 +515,14 @@
   gap: 12px;
   padding: 12px 14px;
   border-radius: 13px;
-  background: #FFF8EC;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  background: #F3FBF7;
+  border: 1px solid rgba(15, 118, 110, 0.14);
 }
 
 .task-checkbox {
   width: 18px;
   height: 18px;
-  accent-color: #C2185B;
+  accent-color: #0F766E;
   cursor: pointer;
 }
 
@@ -562,23 +562,23 @@
   border-radius: 999px;
 }
 
-.prio-high { background: #191715; color: #F5C542; }
-.prio-medium { background: rgba(245, 197, 66, 0.28); color: #7A5400; }
-.prio-low { background: #FDF2F8; color: #C2185B; }
+.prio-high { background: #191715; color: #F5DDAA; }
+.prio-medium { background: rgba(245, 221, 170, 0.28); color: #7A5400; }
+.prio-low { background: #F3FBF7; color: #0F766E; }
 
 .delete-btn {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 1px solid rgba(194, 24, 91, 0.2);
+  border: 1px solid rgba(15, 118, 110, 0.2);
   background: #FFFFFF;
-  color: #C2185B;
+  color: #0F766E;
   font-size: 1rem;
   cursor: pointer;
 }
 
 .delete-btn:hover {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
 }
 

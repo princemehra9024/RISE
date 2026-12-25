@@ -1,7 +1,7 @@
 /* ==========================================================================
    OLD-PAPERS.CSS — Stage 3 RISE Old Question Papers Archive
-   Palette: Purple (#C2185B) & Soft Lavender (#FDF2F8), Warm Cream (#FFF8EC),
-   White (#FFFFFF), Golden Yellow (#F5C542), Peach/Coral (#FFE1D9 / #F28B78)
+   Palette: Purple (#0F766E) & Soft Lavender (#F3FBF7), Warm Cream (#F3FBF7),
+   White (#FFFFFF), Golden Yellow (#F5DDAA), Peach/Coral (#D1FAE5 / #10B981)
    ========================================================================== */
 
 .op-loading {
@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #C2185B;
+  color: #0F766E;
   font-weight: 700;
 }
 
@@ -18,8 +18,8 @@
   height: 42px;
   border-radius: 50%;
   border: 3px solid #DDD8FB;
-  border-top-color: #C2185B;
-  border-right-color: #F5C542;
+  border-top-color: #0F766E;
+  border-right-color: #F5DDAA;
   animation: spin 0.8s linear infinite;
 }
 
@@ -34,9 +34,9 @@
 /* Academic Purple-Lavender Hero Banner */
 .op-hero-banner {
   background:
-    radial-gradient(circle at 88% 18%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(245, 221, 170, 0.22) 0%, transparent 45%),
     radial-gradient(circle at 12% 94%, rgba(242, 139, 120, 0.16) 0%, transparent 42%),
-    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #C2185B 100%);
+    linear-gradient(122deg, #241C68 0%, #3E31AC 54%, #0F766E 100%);
   color: #FFFFFF;
   border-radius: 22px;
   padding: 32px 36px;
@@ -45,7 +45,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  border: 1px solid rgba(253, 242, 248, 0.24);
+  border: 1px solid rgba(209, 250, 229, 0.24);
   box-shadow: 0 18px 40px rgba(36, 28, 104, 0.18);
   position: relative;
   overflow: hidden;
@@ -63,9 +63,9 @@
   gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(253, 242, 248, 0.16);
-  border: 1px solid rgba(253, 242, 248, 0.3);
-  color: #FDF2F8;
+  background: rgba(209, 250, 229, 0.16);
+  border: 1px solid rgba(209, 250, 229, 0.3);
+  color: #F3FBF7;
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -83,7 +83,7 @@
 
 .op-hero-subtitle {
   font-size: 0.92rem;
-  color: rgba(253, 242, 248, 0.9);
+  color: rgba(209, 250, 229, 0.9);
   margin-bottom: 14px;
   line-height: 1.5;
 }
@@ -101,7 +101,7 @@
   gap: 8px;
   padding: 9px 17px;
   border-radius: 999px;
-  background: #F5C542;
+  background: #F5DDAA;
   color: #191715;
   text-decoration: none;
   font-size: 0.82rem;
@@ -112,7 +112,7 @@
 .op-upload-nav-btn:hover {
   transform: translateY(-2px);
   background: #FFFFFF;
-  color: #C2185B;
+  color: #0F766E;
 }
 
 .op-upload-nav-btn svg {
@@ -124,7 +124,7 @@
   padding: 6px 13px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(253, 242, 248, 0.3);
+  border: 1px solid rgba(209, 250, 229, 0.3);
   color: #FFFFFF;
   font-size: 0.74rem;
   font-weight: 800;
@@ -144,7 +144,7 @@
   height: 102px;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(245, 197, 66, 0.38);
+  border: 1px solid rgba(245, 221, 170, 0.38);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,7 +164,7 @@
 
 .op-stat-pill {
   background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(253, 242, 248, 0.24);
+  border: 1px solid rgba(209, 250, 229, 0.24);
   padding: 14px 18px;
   border-radius: 16px;
   text-align: center;
@@ -175,13 +175,13 @@
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 800;
-  color: #F5C542;
+  color: #F5DDAA;
   line-height: 1.1;
 }
 
 .op-stat-label {
   font-size: 0.72rem;
-  color: #FDF2F8;
+  color: #F3FBF7;
   margin-top: 4px;
   font-weight: 600;
 }
@@ -189,7 +189,7 @@
 /* Filter Bar */
 .op-filter-bar {
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 18px;
   padding: 14px 18px;
   margin-bottom: 20px;
@@ -208,7 +208,7 @@
   font-family: var(--font-display);
   font-size: 0.86rem;
   font-weight: 800;
-  color: #C2185B;
+  color: #0F766E;
 }
 
 .op-filter-controls {
@@ -229,7 +229,7 @@
 .op-select-icon {
   position: absolute;
   left: 12px;
-  color: #C2185B;
+  color: #0F766E;
   pointer-events: none;
   display: flex;
 }
@@ -248,8 +248,8 @@
   -webkit-appearance: none;
   padding: 9px 32px 9px 34px;
   border-radius: 999px;
-  border: 1px solid rgba(194, 24, 91, 0.18);
-  background: #FFF8EC;
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  background: #F3FBF7;
   color: #191715;
   font-size: 0.81rem;
   font-weight: 600;
@@ -266,7 +266,7 @@
 
 .op-select:focus,
 .op-search-input:focus {
-  border-color: #C2185B;
+  border-color: #0F766E;
   background: #FFFFFF;
 }
 
@@ -290,10 +290,10 @@
 .op-section-count {
   font-size: 0.78rem;
   font-weight: 800;
-  color: #C2185B;
+  color: #0F766E;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #FDF2F8;
+  background: #F3FBF7;
 }
 
 /* Semester Grid */
@@ -305,7 +305,7 @@
 
 .op-sem-card {
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 20px;
   padding: 20px;
   box-shadow: 0 6px 20px rgba(25, 23, 21, 0.05);
@@ -316,25 +316,25 @@
 
 .op-sem-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 14px 32px rgba(194, 24, 91, 0.12);
-  border-color: #C2185B;
+  box-shadow: 0 14px 32px rgba(15, 118, 110, 0.12);
+  border-color: #0F766E;
 }
 
 .op-sem-card.active-sem {
-  border-color: #C2185B;
-  box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.2);
+  border-color: #0F766E;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
 }
 
 .op-sem-card.is-user-sem {
-  border-color: #F5C542;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFF8EC 100%);
+  border-color: #F5DDAA;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F3FBF7 100%);
 }
 
 .op-my-sem-tag {
   display: inline-flex;
   padding: 3px 9px;
   border-radius: 999px;
-  background: #F5C542;
+  background: #F5DDAA;
   color: #191715;
   font-size: 0.66rem;
   font-weight: 800;
@@ -361,7 +361,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #C2185B;
+  color: #0F766E;
 }
 
 .op-sem-title {
@@ -384,15 +384,15 @@
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #FFF8EC;
+  background: #F3FBF7;
   color: #594333;
   font-size: 0.72rem;
   font-weight: 700;
 }
 
 .op-sem-meta-chip.is-year {
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
 }
 
 .op-sem-meta-chip svg {
@@ -407,15 +407,15 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .op-sem-card:hover .op-sem-arrow {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
 }
 
@@ -441,7 +441,7 @@
   flex-wrap: wrap;
   margin-bottom: 16px;
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 18px;
   padding: 16px 20px;
 }
@@ -459,16 +459,16 @@
   gap: 7px;
   padding: 8px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(194, 24, 91, 0.22);
-  background: #FDF2F8;
-  color: #C2185B;
+  border: 1px solid rgba(15, 118, 110, 0.22);
+  background: #F3FBF7;
+  color: #0F766E;
   font-size: 0.81rem;
   font-weight: 800;
   cursor: pointer;
 }
 
 .op-detail-back:hover {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
 }
 
@@ -487,16 +487,16 @@
 .op-expand-toggle-btn {
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(194, 24, 91, 0.2);
-  background: #FFF8EC;
-  color: #C2185B;
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  background: #F3FBF7;
+  color: #0F766E;
   font-size: 0.77rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .op-expand-toggle-btn:hover {
-  background: #FDF2F8;
+  background: #F3FBF7;
 }
 
 .op-subject-tabs {
@@ -512,7 +512,7 @@
   gap: 6px;
   padding: 8px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(194, 24, 91, 0.16);
+  border: 1px solid rgba(15, 118, 110, 0.16);
   background: #FFFFFF;
   color: #191715;
   font-size: 0.81rem;
@@ -522,20 +522,20 @@
 }
 
 .op-tab:hover {
-  border-color: #C2185B;
-  background: #FDF2F8;
+  border-color: #0F766E;
+  background: #F3FBF7;
 }
 
 .op-tab.active {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
-  border-color: #C2185B;
+  border-color: #0F766E;
 }
 
 /* Subject Accordion + Year Groups */
 .op-subject-accordion {
   background: #FFFFFF;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 18px;
   padding: 16px 20px;
   margin-bottom: 14px;
@@ -566,7 +566,7 @@
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: #FDF2F8;
+  background: #F3FBF7;
   padding: 4px;
   display: flex;
   align-items: center;
@@ -597,14 +597,14 @@
   font-weight: 800;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(245, 197, 66, 0.25);
+  background: rgba(245, 221, 170, 0.25);
   color: #7A5400;
 }
 
 .op-sub-acc-body {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid rgba(194, 24, 91, 0.1);
+  border-top: 1px solid rgba(15, 118, 110, 0.1);
 }
 
 .op-year-group {
@@ -621,8 +621,8 @@
   gap: 7px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
   font-size: 0.74rem;
   font-weight: 800;
   margin-bottom: 10px;
@@ -635,8 +635,8 @@
 }
 
 .op-paper-card {
-  background: #FFF8EC;
-  border: 1px solid rgba(194, 24, 91, 0.14);
+  background: #F3FBF7;
+  border: 1px solid rgba(15, 118, 110, 0.14);
   border-radius: 16px;
   padding: 16px 18px;
   display: flex;
@@ -647,8 +647,8 @@
 
 .op-paper-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(194, 24, 91, 0.1);
-  border-color: #C2185B;
+  box-shadow: 0 10px 24px rgba(15, 118, 110, 0.1);
+  border-color: #0F766E;
   background: #FFFFFF;
 }
 
@@ -656,8 +656,8 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -684,7 +684,7 @@
 .op-paper-year-badge {
   padding: 2px 9px;
   border-radius: 999px;
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
   font-size: 0.69rem;
   font-weight: 800;
@@ -706,7 +706,7 @@
   gap: 4px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(245, 197, 66, 0.28);
+  background: rgba(245, 221, 170, 0.28);
   color: #7A5400;
   font-size: 0.66rem;
   font-weight: 800;
@@ -748,14 +748,14 @@
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid rgba(194, 24, 91, 0.2);
+  border: 1px solid rgba(15, 118, 110, 0.2);
   transition: all 0.16s ease;
 }
 
 .op-btn-view {
-  background: #C2185B;
+  background: #0F766E;
   color: #FFFFFF;
-  border-color: #C2185B;
+  border-color: #0F766E;
 }
 
 .op-btn-view:hover {
@@ -764,13 +764,13 @@
 
 .op-btn-download {
   background: #FFFFFF;
-  color: #C2185B;
+  color: #0F766E;
 }
 
 .op-btn-download:hover {
-  background: #F5C542;
+  background: #F5DDAA;
   color: #191715;
-  border-color: #F5C542;
+  border-color: #F5DDAA;
 }
 
 .op-btn-view svg,
@@ -782,7 +782,7 @@
 /* Upload CTA Banner */
 .op-upload-cta {
   margin-top: 22px;
-  background: linear-gradient(122deg, #241C68 0%, #C2185B 100%);
+  background: linear-gradient(122deg, #241C68 0%, #0F766E 100%);
   color: #FFFFFF;
   border-radius: 20px;
   padding: 26px 30px;
@@ -799,7 +799,7 @@
   gap: 6px;
   font-size: 0.7rem;
   font-weight: 800;
-  color: #F5C542;
+  color: #F5DDAA;
   letter-spacing: 0.08em;
   margin-bottom: 5px;
 }
@@ -812,7 +812,7 @@
 
 .op-upload-cta p {
   font-size: 0.86rem;
-  color: rgba(253, 242, 248, 0.88);
+  color: rgba(209, 250, 229, 0.88);
 }
 
 .op-upload-btn {
@@ -821,7 +821,7 @@
   gap: 8px;
   padding: 11px 20px;
   border-radius: 999px;
-  background: #F5C542;
+  background: #F5DDAA;
   color: #191715;
   font-weight: 800;
   font-size: 0.84rem;
@@ -836,7 +836,7 @@
   text-align: center;
   padding: 36px 20px;
   background: #FFFFFF;
-  border: 1px dashed rgba(194, 24, 91, 0.25);
+  border: 1px dashed rgba(15, 118, 110, 0.25);
   border-radius: 18px;
   color: #594333;
 }
@@ -846,8 +846,8 @@
   height: 44px;
   margin: 0 auto 10px;
   border-radius: 50%;
-  background: #FDF2F8;
-  color: #C2185B;
+  background: #F3FBF7;
+  color: #0F766E;
   display: flex;
   align-items: center;
   justify-content: center;

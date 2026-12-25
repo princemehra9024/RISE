@@ -334,7 +334,7 @@
   color: var(--surface);
   box-shadow: 0 4px 12px rgba(6, 45, 39, 0.18);
 }
-.tt-view-tab.active svg { color: #FFC928; }
+.tt-view-tab.active svg { color: #F5DDAA; }
 
 .tt-day-pills {
   display: flex;
@@ -359,7 +359,7 @@
 }
 .tt-day-pill.active {
   background: var(--deep-green);
-  color: #FFE58A;
+  color: #FBF1D9;
   border-color: var(--deep-green);
 }
 

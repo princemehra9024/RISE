@@ -29,9 +29,9 @@ body.sv-dark {
   --text-secondary: #9eb3aa;
   --border-subtle: rgba(198, 243, 107, 0.16);
   --border: rgba(198, 243, 107, 0.16);
-  --border-strong: rgba(255, 201, 40, 0.34);
+  --border-strong: rgba(245, 221, 170, 0.34);
   --accent-soft: rgba(198, 243, 107, 0.14);
-  --gold-soft: rgba(255, 201, 40, 0.16);
+  --gold-soft: rgba(245, 221, 170, 0.16);
 }
 
 body.sv-dark h1,
@@ -68,9 +68,9 @@ body.sv-dark .sv-card-act {
 
 body.sv-dark .sv-filter-chip.active,
 body.sv-dark .sv-sem-pill.active {
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
-  border-color: #ffc928;
+  border-color: #F5DDAA;
 }
 
 /* Hero Section */
@@ -101,18 +101,18 @@ body.sv-dark .sv-sem-pill.active {
   padding: 11px 22px;
   border-radius: var(--radius-pill);
   border: none;
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
   font-weight: 800;
   font-size: 0.9rem;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(255, 201, 40, 0.26);
+  box-shadow: 0 8px 20px rgba(245, 221, 170, 0.26);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sv-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(255, 201, 40, 0.36);
+  box-shadow: 0 12px 26px rgba(245, 221, 170, 0.36);
 }
 
 .sv-btn-ghost {
@@ -156,12 +156,12 @@ body.sv-dark .sv-sem-pill.active {
 }
 
 .sv-stat-card.sv-stat-gold {
-  background: rgba(255, 201, 40, 0.16);
-  border-color: rgba(255, 201, 40, 0.45);
+  background: rgba(245, 221, 170, 0.16);
+  border-color: rgba(245, 221, 170, 0.45);
 }
 
 .sv-stat-card.sv-stat-gold strong {
-  color: #ffc928;
+  color: #F5DDAA;
 }
 
 .sv-stat-card span {
@@ -188,10 +188,10 @@ body.sv-dark .sv-sem-pill.active {
 }
 
 .lca-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; }
-.lca-left code { background: rgba(245, 158, 11, 0.16); padding: 1px 6px; border-radius: 6px; font-size: 0.75rem; }
+.lca-left code { background: rgba(15, 118, 110, 0.16); padding: 1px 6px; border-radius: 6px; font-size: 0.75rem; }
 .lca-actions { display: flex; align-items: center; gap: 8px; }
 .lca-btn { padding: 6px 12px; border-radius: var(--radius-pill); border: none; background: #92400e; color: #fef3c7; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
-.lca-link { padding: 5px 11px; border-radius: var(--radius-pill); border: 1px solid #d97706; background: #ffffff; color: #92400e; text-decoration: none; font-size: 0.75rem; font-weight: 800; }
+.lca-link { padding: 5px 11px; border-radius: var(--radius-pill); border: 1px solid #064E3B; background: #ffffff; color: #92400e; text-decoration: none; font-size: 0.75rem; font-weight: 800; }
 .lca-close { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(146, 64, 14, 0.25); background: transparent; color: #92400e; font-size: 1rem; cursor: pointer; }
 
 /* Quick Search & Filter Toolbar */
@@ -268,7 +268,7 @@ body.sv-dark .sv-sem-pill.active {
   box-shadow: var(--shadow-subtle);
 }
 
-.sv-row-rise { border-top: 5px solid #ffc928; }
+.sv-row-rise { border-top: 5px solid #F5DDAA; }
 .sv-row-tech { border-top: 5px solid #0284c7; }
 .sv-row-sem  { border-top: 5px solid #059669; }
 
@@ -365,7 +365,7 @@ body.sv-dark .sv-sem-pill.active {
 
 .sv-scroll-arrow:hover {
   background: #062d27;
-  color: #ffc928;
+  color: #F5DDAA;
   transform: scale(1.06);
 }
 
@@ -395,7 +395,7 @@ body.sv-dark .sv-sem-pill.active {
   padding: 6px 13px;
   border-radius: var(--radius-pill);
   border: none;
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
   font-size: 0.76rem;
   font-weight: 800;
@@ -506,8 +506,8 @@ body.sv-dark .sv-sem-pill.active {
   height: 46px;
   border-radius: 50%;
   background: rgba(6, 45, 39, 0.86);
-  border: 2px solid #ffc928;
-  color: #ffc928;
+  border: 2px solid #F5DDAA;
+  color: #F5DDAA;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -541,7 +541,7 @@ body.sv-dark .sv-sem-pill.active {
   top: 10px;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
   font-size: 0.67rem;
   font-weight: 800;
@@ -625,7 +625,7 @@ body.sv-dark .sv-sem-pill.active {
 
 .sv-card-act.is-active {
   background: #062d27;
-  color: #ffc928;
+  color: #F5DDAA;
   border-color: #062d27;
 }
 
@@ -930,14 +930,14 @@ body.sv-dark .sv-sem-pill.active {
 
 .sv-act-btn.is-active {
   background: #062d27;
-  color: #ffc928;
+  color: #F5DDAA;
   border-color: #062d27;
 }
 
 .sv-act-btn.is-watch-ext {
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
-  border-color: #ffc928;
+  border-color: #F5DDAA;
   font-weight: 800;
 }
 
@@ -1005,7 +1005,7 @@ body.sv-dark .sv-sem-pill.active {
 
 .sv-track-tab.active {
   background: #062d27;
-  color: #ffc928;
+  color: #F5DDAA;
   border-color: #062d27;
   box-shadow: 0 6px 16px rgba(6, 45, 39, 0.18);
 }
@@ -1019,7 +1019,7 @@ body.sv-dark .sv-sem-pill.active {
   padding: 18px;
   border-radius: 24px;
   background: linear-gradient(135deg, #052621 0%, #0b3a32 62%, #11242b 100%);
-  border: 1px solid rgba(255, 201, 40, 0.28);
+  border: 1px solid rgba(245, 221, 170, 0.28);
   color: #ffffff;
   box-shadow: 0 18px 42px rgba(6, 45, 39, 0.22);
 }
@@ -1063,9 +1063,9 @@ body.sv-dark .sv-sem-pill.active {
 }
 
 .sv-mini-stage-btn.is-active {
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
-  border-color: #ffc928;
+  border-color: #F5DDAA;
 }
 
 .sv-spotlight-player {
@@ -1075,7 +1075,7 @@ body.sv-dark .sv-sem-pill.active {
   border-radius: 18px;
   overflow: hidden;
   background: #031512;
-  border: 1px solid rgba(255, 201, 40, 0.25);
+  border: 1px solid rgba(245, 221, 170, 0.25);
   cursor: pointer;
 }
 
@@ -1114,7 +1114,7 @@ body.sv-dark .sv-sem-pill.active {
   padding: 9px 18px;
   border-radius: var(--radius-pill);
   border: none;
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
   font-size: 0.81rem;
   font-weight: 800;
@@ -1154,7 +1154,7 @@ body.sv-dark .sv-sem-pill.active {
   font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #ffc928;
+  color: #F5DDAA;
 }
 
 .sv-queue-head h3 {
@@ -1201,8 +1201,8 @@ body.sv-dark .sv-sem-pill.active {
 }
 
 .sv-queue-item.is-active {
-  background: rgba(255, 201, 40, 0.16);
-  border-color: rgba(255, 201, 40, 0.55);
+  background: rgba(245, 221, 170, 0.16);
+  border-color: rgba(245, 221, 170, 0.55);
 }
 
 .sv-queue-thumb {
@@ -1245,17 +1245,17 @@ body.sv-dark .sv-sem-pill.active {
 
 /* Shareable Playlists Section & Stacked Deck Cards */
 .sv-section-playlists {
-  border-top: 5px solid #ffc928;
-  background: linear-gradient(180deg, rgba(255, 201, 40, 0.07) 0%, var(--surface) 45%);
+  border-top: 5px solid #F5DDAA;
+  background: linear-gradient(180deg, rgba(245, 221, 170, 0.07) 0%, var(--surface) 45%);
 }
 
 .sv-badge-pl {
   background: #062d27;
-  color: #ffc928;
+  color: #F5DDAA;
 }
 
 .sv-row-add-btn.is-gold {
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
 }
 
@@ -1288,7 +1288,7 @@ body.sv-dark .sv-sem-pill.active {
 
 .sv-playlist-card::before {
   top: -7px;
-  background: rgba(255, 201, 40, 0.35);
+  background: rgba(245, 221, 170, 0.35);
   z-index: 0;
 }
 
@@ -1316,8 +1316,8 @@ body.sv-dark .sv-sem-pill.active {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: rgba(6, 45, 39, 0.92);
-  color: #ffc928;
-  border: 1px solid rgba(255, 201, 40, 0.45);
+  color: #F5DDAA;
+  border: 1px solid rgba(245, 221, 170, 0.45);
   font-size: 0.7rem;
   font-weight: 800;
 }
@@ -1325,7 +1325,7 @@ body.sv-dark .sv-sem-pill.active {
 /* Emerald Deck Variation for Track 1 + Topic Pills + Grid Mode */
 .sv-deck-emerald {
   background: linear-gradient(145deg, #062d27 0%, #0b3c33 100%);
-  border-color: rgba(255, 201, 40, 0.32);
+  border-color: rgba(245, 221, 170, 0.32);
   color: #ecfdf5;
 }
 
@@ -1339,8 +1339,8 @@ body.sv-dark .sv-sem-pill.active {
 
 .sv-deck-emerald .sv-row-count {
   background: rgba(255, 255, 255, 0.12);
-  color: #ffc928;
-  border-color: rgba(255, 201, 40, 0.32);
+  color: #F5DDAA;
+  border-color: rgba(245, 221, 170, 0.32);
 }
 
 .sv-topic-pills-strip {
@@ -1553,7 +1553,7 @@ body.sv-dark .sv-sem-pill.active {
 
 .sv-pl-ep-item.is-current {
   border-color: #062d27;
-  background: rgba(255, 201, 40, 0.16);
+  background: rgba(245, 221, 170, 0.16);
 }
 
 .sv-pl-ep-num {
@@ -1561,7 +1561,7 @@ body.sv-dark .sv-sem-pill.active {
   height: 22px;
   border-radius: 50%;
   background: #062d27;
-  color: #ffc928;
+  color: #F5DDAA;
   font-size: 0.7rem;
   font-weight: 800;
   display: inline-flex;
@@ -1606,9 +1606,9 @@ body.sv-dark .sv-track-tab {
 }
 
 body.sv-dark .sv-track-tab.active {
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
-  border-color: #ffc928;
+  border-color: #F5DDAA;
 }
 
 body.sv-dark .sv-pl-pick-item strong,
@@ -1648,9 +1648,9 @@ body.sv-dark .sv-pl-now-bar strong {
 }
 
 .sv-queue-tab.active {
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
-  border-color: #ffc928;
+  border-color: #F5DDAA;
 }
 
 .sv-queue-subbar {
@@ -1660,8 +1660,8 @@ body.sv-dark .sv-pl-now-bar strong {
   gap: 8px;
   padding: 6px 8px;
   border-radius: 10px;
-  background: rgba(255, 201, 40, 0.14);
-  border: 1px solid rgba(255, 201, 40, 0.35);
+  background: rgba(245, 221, 170, 0.14);
+  border: 1px solid rgba(245, 221, 170, 0.35);
 }
 
 .sv-queue-back-btn,
@@ -1680,7 +1680,7 @@ body.sv-dark .sv-pl-now-bar strong {
 }
 
 .sv-queue-open-theater-btn {
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
 }
 
@@ -1710,9 +1710,9 @@ body.sv-dark .sv-pl-now-bar strong {
 }
 
 .sv-queue-like-pill.is-active {
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
-  border-color: #ffc928;
+  border-color: #F5DDAA;
 }
 
 .sv-queue-rank-badge {
@@ -1721,7 +1721,7 @@ body.sv-dark .sv-pl-now-bar strong {
   top: 4px;
   padding: 1px 6px;
   border-radius: 6px;
-  background: #ffc928;
+  background: #F5DDAA;
   color: #062d27;
   font-size: 0.62rem;
   font-weight: 900;
@@ -1737,7 +1737,7 @@ body.sv-dark .sv-pl-now-bar strong {
   bottom: 10px;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, #ffc928, #f59e0b);
+  background: linear-gradient(135deg, #F5DDAA, #0F766E);
   color: #062d27;
   font-size: 0.66rem;
   font-weight: 900;
@@ -1760,7 +1760,7 @@ body.sv-dark .sv-sort-select {
   border-radius: 14px;
   background: #062d27;
   color: #c6f36b;
-  border: 1px solid rgba(255, 201, 40, 0.35);
+  border: 1px solid rgba(245, 221, 170, 0.35);
   font-size: 0.86rem;
   font-weight: 700;
   box-shadow: 0 14px 30px rgba(6, 45, 39, 0.28);
