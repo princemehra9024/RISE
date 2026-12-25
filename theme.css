@@ -434,9 +434,15 @@ h1, h2, h3, h4, h5, h6,
   pointer-events: none;
 }
 
+/* Hide duplicate Community Feed / Semester Chat tab bar (kept in DOM for JS) */
+.community-main-tabs {
+  display: none !important;
+}
+
 /* Crisp readable hero text */
 .rise-hero-host h1,
 .rise-hero-host h2,
+.rise-hero-host h3,
 .rise-hero-host .hero-title,
 .rise-hero-host .pw-hero-title,
 .rise-hero-host .acad-hero-title,
@@ -444,7 +450,9 @@ h1, h2, h3, h4, h5, h6,
 .rise-hero-host .prod-hero-title,
 .rise-hero-host .pf-hero-title,
 .rise-hero-host .well-hero-title,
-.rise-hero-host .work-hero-title {
+.rise-hero-host .work-hero-title,
+.rise-hero-host .feed-hero-copy h2,
+.rise-hero-host .feed-hero-copy h3 {
   color: #FFFFFF !important;
 }
 
