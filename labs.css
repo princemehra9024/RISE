@@ -1953,15 +1953,125 @@ body.labs-dark .lab-compiler-notice {
   font-weight: 800;
 }
 
+.lab-simple-modal {
+  max-width: 780px !important;
+  width: 95vw;
+  height: auto !important;
+  max-height: 90vh;
+}
+
+.lab-advanced-details {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--background);
+  padding: 10px 14px;
+  margin-top: 6px;
+}
+
+.lab-advanced-details summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-advanced-body {
+  padding-top: 14px;
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
 .lab-preview-iframe {
   width: 100%;
-  height: 240px;
+  height: 260px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: #ffffff;
 }
 
-.lab-preview-iframe.expanded { height: 400px; }
+.lab-preview-iframe.is-runner-tall { height: 480px; }
+.lab-preview-iframe.expanded { height: 640px; }
+
+.lab-workspace-grid.is-focus-runner {
+  grid-template-columns: 1fr;
+}
+
+.lab-workspace-grid.is-focus-runner .lab-ws-left {
+  display: none;
+}
+
+/* Auto-Detected Marks Telemetry Card inside Workspace */
+.lab-detected-marks-card {
+  background: linear-gradient(155deg, rgba(6, 78, 59, 0.06), rgba(198, 243, 107, 0.14)) !important;
+  border-color: rgba(5, 150, 105, 0.35) !important;
+}
+
+.lab-detected-marks-card.is-detected {
+  background: linear-gradient(155deg, #ecfdf5, #f0fdf4) !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.12);
+}
+
+body.labs-dark .lab-detected-marks-card.is-detected {
+  background: linear-gradient(155deg, rgba(6, 78, 59, 0.55), rgba(16, 185, 129, 0.18)) !important;
+}
+
+.lab-detected-badge {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.69rem;
+  font-weight: 800;
+  background: rgba(6, 45, 39, 0.1);
+  color: var(--text-primary);
+}
+
+.lab-detected-marks-card.is-detected .lab-detected-badge {
+  background: #062d27;
+  color: #c6f36b;
+}
+
+.ldm-score-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.ldm-score-row strong {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #064e3b;
+}
+
+body.labs-dark .ldm-score-row strong {
+  color: #c6f36b;
+}
+
+.ldm-score-row span {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #059669;
+}
+
+.ldm-meta {
+  margin: 7px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.lab-ws-mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 
 .lab-run-console {
   font-family: 'JetBrains Mono', monospace;

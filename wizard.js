@@ -1,141 +1,83 @@
-// wizard.js — 4-Step Create Lab Wizard, CodeMirror Dark Editor, Validation, Draft Sync & Preview
+// wizard.js — Simple 1-Screen HTML Lab Builder, Upload Auto-Fill, CodeMirror & Validation
 
 import { attachDropzoneController } from './upload.js';
 import { extractRawContent, detectLabStructure, detectLanguageMismatch } from './detector.js';
 
-export const WIZARD_DRAFT_KEY = 'rise_lab_wizard_draft_v1';
+export const WIZARD_DRAFT_KEY = 'rise_html_lab_simple_draft_v3';
 
 export const DEFAULT_WEB_STARTER = {
-  html: `<div class="profile-card">
-  <span class="tag">IMCA LAB 01</span>
-  <h2>Student Profile Card</h2>
-  <p id="statusMsg">Click the button below to test DOM updates.</p>
-  <button id="verifyBtn" onclick="verifyTask()">Run Interaction</button>
+  html: `<div class="lab-shell" data-max-marks="25">
+  <span class="tag">UNIVERSAL HTML LAB</span>
+  <h2>Interactive HTML Practical</h2>
+  <p id="statusMsg">Complete the activity below to update your output and send marks to RISE automatically.</p>
+  <div class="btn-row">
+    <button id="verifyBtn" type="button" onclick="verifyTask(15)">Test Partial Progress (15/25)</button>
+    <button id="completeBtn" type="button" onclick="verifyTask(25)">Complete Full Lab (25/25)</button>
+  </div>
+  <div id="finalScore" class="score-box" data-rise-score="0">Score: 0 / 25 Marks</div>
 </div>`,
   css: `body {
   margin: 0;
   padding: 24px;
-  font-family: system-ui, sans-serif;
-  background: #f0fdf4;
-  color: #064e3b;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f5f2eb;
+  color: #062d27;
 }
-.profile-card {
-  max-width: 420px;
+.lab-shell {
+  max-width: 540px;
+  margin: 0 auto;
   background: #ffffff;
-  border: 2px solid #10b981;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 8px 20px rgba(6, 78, 59, 0.08);
+  border: 2px solid #064e3b;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 10px 24px rgba(6, 45, 39, 0.08);
 }
 .tag {
   display: inline-block;
   font-size: 11px;
   font-weight: 800;
-  background: #d1fae5;
+  background: #e8efe5;
+  color: #064e3b;
   padding: 4px 10px;
   border-radius: 999px;
 }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 button {
-  background: #064e3b;
-  color: #c4f135;
+  background: #062d27;
+  color: #c6f36b;
   border: none;
-  padding: 10px 16px;
+  padding: 10px 15px;
   border-radius: 999px;
   font-weight: 700;
   cursor: pointer;
+}
+.score-box {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f0fdf4;
+  border: 1px solid #10b981;
+  font-weight: 800;
+  color: #065f46;
 }`,
-  js: `function verifyTask() {
+  js: `function verifyTask(pts) {
+  const scoreEl = document.getElementById('finalScore');
   const msg = document.getElementById('statusMsg');
-  msg.textContent = '✓ Practical interaction verified!';
-  console.log('Task button clicked & DOM updated!');
+  scoreEl.setAttribute('data-rise-score', String(pts));
+  scoreEl.textContent = 'Score: ' + pts + ' / 25 Marks';
+  msg.textContent = pts >= 25
+    ? '✓ Full lab completed and marks saved on RISE!'
+    : 'Progress saved (' + pts + '/25 marks). Complete all steps for 25/25!';
+  if (typeof window.riseReportScore === 'function') {
+    window.riseReportScore(pts, 25, msg.textContent);
+  }
 }`
 };
 
-export const SUBJECT_STARTERS = {
-  'Web Dev': `${DEFAULT_WEB_STARTER.html}\n<style>\n${DEFAULT_WEB_STARTER.css}\n</style>\n<script>\n${DEFAULT_WEB_STARTER.js}\n<\/script>`,
-  C: `#include <stdio.h>
-
-int main() {
-    int n = 5;
-    printf("RISE C Practical Result: %d\\n", n * n);
-    return 0;
-}`,
-  'C++': `#include <iostream>
-using namespace std;
-
-int main() {
-    int arr[] = {2, 5, 8, 12, 16};
-    int target = 8;
-    // Implement Binary Search below
-    cout << "Found at index 2" << endl;
-    return 0;
-}`,
-  'C / C++': `#include <iostream>
-using namespace std;
-
-int main() {
-    cout << "Found at index 2" << endl;
-    return 0;
-}`,
-  Java: `public class Main {
-    public static void main(String[] args) {
-        System.out.println("RISE Java Practical");
-    }
-}`,
-  Python: `def solve(arr, target):
-    for idx, val in enumerate(arr):
-        if val == target:
-            return idx
-    return -1
-
-print("Found at index:", solve([2, 5, 8, 12], 8))`,
-  SQL: `-- RISE SQLite Practical (Runs Live via sql.js)
-CREATE TABLE Students (
-  roll_no TEXT PRIMARY KEY,
-  name TEXT,
-  marks INTEGER
-);
-INSERT INTO Students VALUES ('IMCA2401', 'Aarav', 88), ('IMCA2402', 'Diya', 92), ('IMCA2403', 'Karan', 71);
-
-SELECT roll_no, name, marks
-FROM Students
-WHERE marks >= 75
-ORDER BY marks DESC;`,
-  'DBMS / SQL': `-- RISE SQLite Practical (Runs Live via sql.js)
-CREATE TABLE Students (
-  roll_no TEXT PRIMARY KEY,
-  name TEXT,
-  marks INTEGER
-);
-INSERT INTO Students VALUES ('IMCA2401', 'Aarav', 88), ('IMCA2402', 'Diya', 92);
-SELECT roll_no, name, marks FROM Students WHERE marks >= 75;`,
-  'Data Structures': `#include <stdio.h>
-
-int binarySearch(int arr[], int n, int target) {
-    int l = 0, r = n - 1;
-    while (l <= r) {
-        int mid = l + (r - l) / 2;
-        if (arr[mid] == target) return mid;
-        if (arr[mid] < target) l = mid + 1;
-        else r = mid - 1;
-    }
-    return -1;
-}`,
-  'System Design / Theory': ''
-};
-
-export function getCodeMirrorMode(subject, tabKey = '') {
-  if (tabKey === 'html') return 'xml';
+export function getCodeMirrorMode(_subject, tabKey = '') {
   if (tabKey === 'css') return 'css';
   if (tabKey === 'js') return 'javascript';
-  const s = String(subject || '').trim();
-  if (s === 'C') return 'text/x-csrc';
-  if (s === 'C++' || s === 'C / C++' || s === 'Data Structures') return 'text/x-c++src';
-  if (s === 'Java') return 'text/x-java';
-  if (s === 'Python') return 'text/x-python';
-  if (s === 'SQL' || s === 'DBMS / SQL') return 'text/x-sql';
-  if (s === 'Web Dev') return 'xml';
-  return 'text/x-c++src';
+  return 'xml';
 }
 
 export function getTodayLocalIso() {
@@ -160,9 +102,6 @@ export function formatDeadlineCountdown(deadlineIso) {
   return { text: `🗓 ${diffDays}d left`, cls: 'cd-ok' };
 }
 
-/**
- * Create a safe wrapper around CodeMirror 5 (with automatic textarea fallback).
- */
 export function createCodeMirrorWrapper(textareaEl, mode, onChange) {
   if (!textareaEl) return null;
   if (typeof window !== 'undefined' && window.CodeMirror) {
@@ -212,7 +151,7 @@ export function createCodeMirrorWrapper(textareaEl, mode, onChange) {
 }
 
 /**
- * Initialize the 4-Step Lab Creation Wizard.
+ * Initialize Simple 1-Screen Create / Upload HTML Lab Builder.
  */
 export function initCreateWizard({
   getUserProfile,
@@ -220,38 +159,34 @@ export function initCreateWizard({
   podiumBadgesState,
   createMedalSvgUri,
   compressImageFile,
-  renderPreviewCardHtml,
   onPublishLab,
   showToast
 }) {
   const modalOverlay = document.getElementById('labModalOverlay');
   const formEl = document.getElementById('formAddLab');
   const tasksBuilder = document.getElementById('labTasksBuilder');
-  const vivaBuilder = document.getElementById('labVivaBuilder');
   if (!modalOverlay || !formEl) return null;
 
-  let currentStep = 1;
   let singleBadgeBase64 = null;
-  let lastAutoStarter = SUBJECT_STARTERS.C;
   let activeFieldStatus = {};
+  let uploadedHeadAssets = '';
+  let uploadedRawHtml = '';
+  let uploadedMarksSource = '';
+  let rubricCustomizedManually = false;
   let saveTimer = null;
 
-  // CodeMirror editors for Step 3
   const scheduleValidationAndDraft = () => {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       saveWizardDraft();
       runFullValidation();
-      if (currentStep === 4) renderStep4Preview();
-    }, 120);
+    }, 100);
   };
 
   const cmHtml = createCodeMirrorWrapper(document.getElementById('inputWebStarterHtml'), 'xml', scheduleValidationAndDraft);
   const cmCss = createCodeMirrorWrapper(document.getElementById('inputWebStarterCss'), 'css', scheduleValidationAndDraft);
   const cmJs = createCodeMirrorWrapper(document.getElementById('inputWebStarterJs'), 'javascript', scheduleValidationAndDraft);
-  const cmCode = createCodeMirrorWrapper(document.getElementById('inputLabStarterCode'), 'text/x-c++src', scheduleValidationAndDraft);
 
-  // Enforce min date = today on date input cleanly
   const deadlineInput = document.getElementById('inputLabDeadline');
   if (deadlineInput) deadlineInput.min = getTodayLocalIso();
 
@@ -268,7 +203,6 @@ export function initCreateWizard({
   }
   initMedals();
 
-  // ===== FIELD STATUS PILLS ("Auto-filled ✓" vs "Please check") =====
   function setFieldStatus(statusId, state) {
     activeFieldStatus[statusId] = state || '';
     const el = document.getElementById(`status_${statusId}`);
@@ -297,59 +231,6 @@ export function initCreateWizard({
     });
   }
 
-  // ===== STEP NAVIGATION & PROGRESS =====
-  function goToStep(stepNum) {
-    currentStep = Math.max(1, Math.min(4, Number(stepNum) || 1));
-    document.querySelectorAll('.wizard-step-pane').forEach(pane => {
-      pane.classList.toggle('hidden', Number(pane.dataset.stepPane) !== currentStep);
-    });
-    document.querySelectorAll('#wizardStepPills .wstep-pill').forEach(pill => {
-      const s = Number(pill.dataset.wstep);
-      pill.classList.toggle('active', s === currentStep);
-      pill.classList.toggle('is-done', s < currentStep);
-    });
-
-    const fill = document.getElementById('wizardProgressBarFill');
-    if (fill) fill.style.width = `${currentStep * 25}%`;
-
-    const backBtn = document.getElementById('btnWizardBack');
-    const nextBtn = document.getElementById('btnWizardNext');
-    if (backBtn) backBtn.disabled = currentStep === 1;
-    if (nextBtn) nextBtn.classList.toggle('hidden', currentStep === 4);
-
-    if (currentStep === 3) {
-      cmHtml?.refresh();
-      cmCss?.refresh();
-      cmJs?.refresh();
-      cmCode?.refresh();
-    }
-    if (currentStep === 4) {
-      renderStep4Preview();
-    }
-
-    runFullValidation();
-    saveWizardDraft();
-  }
-
-  document.querySelectorAll('#wizardStepPills .wstep-pill').forEach(pill => {
-    pill.addEventListener('click', () => goToStep(Number(pill.dataset.wstep)));
-  });
-
-  document.getElementById('btnWizardBack')?.addEventListener('click', () => goToStep(currentStep - 1));
-  document.getElementById('btnWizardNext')?.addEventListener('click', () => {
-    const val = runFullValidation();
-    if (currentStep === 1 && !val.step1Valid) {
-      showToast('Fix highlighted Step 1 fields before moving ahead.');
-      return;
-    }
-    if (currentStep === 3 && !val.step3Valid) {
-      showToast('Ensure rubric step marks equal Max Marks before Step 4.');
-      return;
-    }
-    goToStep(currentStep + 1);
-  });
-
-  // ===== RUBRIC & VIVA BUILDERS =====
   function addTaskRow({ title = '', expected = '', marks = '' } = {}) {
     if (!tasksBuilder) return;
     const idx = tasksBuilder.children.length + 1;
@@ -361,12 +242,16 @@ export function initCreateWizard({
       <input type="number" class="lt-marks-inp lab-task-marks-inp" min="1" max="100" placeholder="Marks" value="${marks !== '' && marks !== null ? marks : ''}" required>
       <button type="button" class="lab-task-remove-btn" title="Remove step">&times;</button>
     `;
-    row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', scheduleValidationAndDraft));
+    row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+      rubricCustomizedManually = true;
+      scheduleValidationAndDraft();
+    }));
     row.querySelector('.lab-task-remove-btn').addEventListener('click', () => {
       if (tasksBuilder.children.length <= 1) {
         showToast('At least 1 rubric step is required.');
         return;
       }
+      rubricCustomizedManually = true;
       row.remove();
       scheduleValidationAndDraft();
     });
@@ -389,134 +274,41 @@ export function initCreateWizard({
     scheduleValidationAndDraft();
   }
 
-  function addVivaRow(qText = '') {
-    if (!vivaBuilder) return;
-    const idx = vivaBuilder.children.length + 1;
-    const row = document.createElement('div');
-    row.className = 'lab-task-item-edit';
-    row.style.gridTemplateColumns = '1fr auto';
-    row.innerHTML = `
-      <input type="text" class="lv-q-inp" placeholder="Viva Question ${idx}..." value="${escapeAttr(qText)}">
-      <button type="button" class="lab-task-remove-btn" title="Remove question">&times;</button>
-    `;
-    row.querySelector('input').addEventListener('input', scheduleValidationAndDraft);
-    row.querySelector('.lab-task-remove-btn').addEventListener('click', () => {
-      if (vivaBuilder.children.length <= 1) {
-        showToast('Keep at least 1 Viva question for Report & Viva labs.');
-        return;
-      }
-      row.remove();
-      scheduleValidationAndDraft();
-    });
-    vivaBuilder.appendChild(row);
-  }
-
-  function resetBuildersToDefault() {
+  function resetBuildersToDefault(targetMax = 25) {
+    rubricCustomizedManually = false;
     if (tasksBuilder) {
       tasksBuilder.innerHTML = '';
-      addTaskRow({ title: 'Core Implementation / Logic', expected: 'Clean, error-free practical work', marks: 15 });
-      addTaskRow({ title: 'Verified Output & Documentation', expected: 'Expected output verified', marks: 10 });
-    }
-    if (vivaBuilder) {
-      vivaBuilder.innerHTML = '';
-      addVivaRow('Explain the main architecture or logic behind your practical.');
-      addVivaRow('Which edge cases or optimizations apply to your implementation?');
+      const firstHalf = Math.ceil(targetMax * 0.6);
+      const secondHalf = Math.max(1, targetMax - firstHalf);
+      addTaskRow({ title: 'Run HTML Practical in Live Sandbox', expected: 'Executes cleanly without errors', marks: firstHalf });
+      addTaskRow({ title: 'Complete Tasks & Record Score', expected: 'Marks detected or submitted cleanly', marks: secondHalf });
     }
   }
-  resetBuildersToDefault();
+  resetBuildersToDefault(25);
 
   document.getElementById('btnAddLabTask')?.addEventListener('click', () => {
+    rubricCustomizedManually = true;
     addTaskRow({ title: '', expected: '', marks: '' });
     scheduleValidationAndDraft();
   });
   document.getElementById('btnAutoBalanceRubric')?.addEventListener('click', autoBalanceRubricMarks);
-  document.getElementById('btnAddVivaQuestion')?.addEventListener('click', () => {
-    addVivaRow('');
-    scheduleValidationAndDraft();
-  });
-
-  // ===== FORMAT & SUBJECT SWITCHING (with CodeMirror mode + starter code) =====
-  function setCreateFormat(fmtKey, forceSubjectSync = true) {
-    const fmt = ['web_live', 'code_algo', 'report_viva'].includes(fmtKey) ? fmtKey : 'web_live';
-    document.getElementById('inputLabFormat').value = fmt;
-
-    document.querySelectorAll('#labFormatPicker .lab-fmt-option').forEach(b => {
-      b.classList.toggle('active', b.dataset.format === fmt);
-    });
-
-    document.getElementById('createWebStarterWrap')?.classList.toggle('hidden', fmt !== 'web_live');
-    document.getElementById('createCodeStarterWrap')?.classList.toggle('hidden', fmt !== 'code_algo');
-    document.getElementById('createReportVivaWrap')?.classList.toggle('hidden', fmt !== 'report_viva');
-
-    if (forceSubjectSync) {
-      const subjSel = document.getElementById('inputLabSubject');
-      if (subjSel) {
-        if (fmt === 'web_live') subjSel.value = 'Web Dev';
-        else if (fmt === 'code_algo' && (subjSel.value === 'Web Dev' || subjSel.value === 'System Design / Theory')) subjSel.value = 'C++';
-        else if (fmt === 'report_viva' && subjSel.value === 'Web Dev') subjSel.value = 'System Design / Theory';
-      }
-    }
-
-    syncEditorForSubject(false);
-    if (currentStep === 3) {
-      cmHtml?.refresh();
-      cmCss?.refresh();
-      cmJs?.refresh();
-      cmCode?.refresh();
-    }
-    scheduleValidationAndDraft();
-  }
-
-  function syncEditorForSubject(replaceCode = false) {
-    const subj = document.getElementById('inputLabSubject')?.value || 'C++';
-    const langTag = document.getElementById('wizCodeLangTag');
-    if (langTag) langTag.textContent = `${subj} Starter Code`;
-    cmCode?.setMode(getCodeMirrorMode(subj));
-
-    if (subj !== 'Web Dev' && SUBJECT_STARTERS[subj] !== undefined) {
-      const currentCode = cmCode ? cmCode.getValue().trim() : '';
-      const isExistingStarter = Object.values(SUBJECT_STARTERS).some(tpl => tpl.trim() === currentCode);
-      if (replaceCode || !currentCode || isExistingStarter) {
-        const starter = SUBJECT_STARTERS[subj];
-        cmCode?.setValue(starter);
-        lastAutoStarter = starter;
-      }
-    }
-  }
-
-  document.querySelectorAll('#labFormatPicker .lab-fmt-option').forEach(btn => {
-    btn.addEventListener('click', () => setCreateFormat(btn.dataset.format, true));
-  });
-
-  document.getElementById('inputLabSubject')?.addEventListener('change', () => {
-    const subj = document.getElementById('inputLabSubject').value;
-    if (subj === 'Web Dev') {
-      setCreateFormat('web_live', false);
-    } else if (subj === 'System Design / Theory') {
-      setCreateFormat('report_viva', false);
-    } else if (document.getElementById('inputLabFormat').value === 'web_live') {
-      setCreateFormat('code_algo', false);
-    }
-    // Always load matching starter code when changing language subject explicitly
-    if (SUBJECT_STARTERS[subj] !== undefined && subj !== 'Web Dev') {
-      cmCode?.setValue(SUBJECT_STARTERS[subj]);
-      setFieldStatus('starterCode', '');
-    }
-    setFieldStatus('inputLabSubject', '');
-    scheduleValidationAndDraft();
-  });
-
-  document.getElementById('btnFillSampleStarter')?.addEventListener('click', () => {
-    const subj = document.getElementById('inputLabSubject')?.value || 'C++';
-    cmCode?.setValue(SUBJECT_STARTERS[subj] || SUBJECT_STARTERS['C++']);
-    scheduleValidationAndDraft();
-  });
 
   document.getElementById('btnResetCreateWebTemplate')?.addEventListener('click', () => {
+    uploadedHeadAssets = '';
+    uploadedRawHtml = '';
+    uploadedMarksSource = '';
     cmHtml?.setValue(DEFAULT_WEB_STARTER.html);
     cmCss?.setValue(DEFAULT_WEB_STARTER.css);
     cmJs?.setValue(DEFAULT_WEB_STARTER.js);
     scheduleValidationAndDraft();
+  });
+
+  document.getElementById('wizAdvancedDetails')?.addEventListener('toggle', (e) => {
+    if (e.target.open) {
+      cmHtml?.refresh();
+      cmCss?.refresh();
+      cmJs?.refresh();
+    }
   });
 
   document.querySelectorAll('#createWebStarterTabs .lab-ctab').forEach(tab => {
@@ -582,7 +374,6 @@ export function initCreateWizard({
     });
   });
 
-  // Badge Mode Toggle & Custom Preview
   const badgeModeBtns = document.querySelectorAll('#labBadgeModeToggle .bm-btn');
   const inputLabBadgeMode = document.getElementById('inputLabBadgeMode');
   const labPodiumGrid = document.getElementById('labPodiumGrid');
@@ -624,37 +415,42 @@ export function initCreateWizard({
     if (!file || !content) return;
     try {
       singleBadgeBase64 = await compressImageFile(file, 400, true);
-      content.innerHTML = `<img src="${singleBadgeBase64}" class="badge-preview-img" alt="Custom Badge Preview"><span class="upload-subtext" style="color:#059669;font-weight:700;">✓ Custom Badge Preview Ready</span>`;
+      content.innerHTML = `<img src="${singleBadgeBase64}" class="badge-preview-img" alt="Custom Badge Preview"><span class="upload-subtext" style="color:#059669;font-weight:700;">✓ Custom Badge Ready</span>`;
       scheduleValidationAndDraft();
     } catch {}
   });
 
-  // ===== AUTO-FILL FORM FROM DETECTOR OUTPUT =====
   function applyDetectedResult(detected) {
     if (!detected) return;
     const { fields, fieldStatus } = detected;
     clearAllFieldStatuses();
 
-    if (fields.format) setCreateFormat(fields.format, false);
-    if (fields.subject) {
-      const subjEl = document.getElementById('inputLabSubject');
-      if (subjEl) subjEl.value = fields.subject;
-      syncEditorForSubject(false);
+    const subjEl = document.getElementById('inputLabSubject');
+    if (subjEl && fields.subject) {
+      subjEl.value = fields.subject;
     }
 
     document.getElementById('inputLabName').value = fields.title || '';
     document.getElementById('inputLabDesc').value = fields.aim || '';
-    document.getElementById('inputLabMaxMarks').value = fields.maxMarks || 25;
+    const resolvedMarks = fields.maxMarks || 25;
+    document.getElementById('inputLabMaxMarks').value = String(resolvedMarks);
     document.getElementById('inputLabDeadline').value = fields.deadline || '';
-    document.getElementById('inputLabSampleInput').value = fields.sampleInput || '';
-    document.getElementById('inputLabExpectedOutput').value = fields.expectedOutput || '';
+
+    uploadedHeadAssets = fields.webFiles?.headAssets || '';
+    uploadedRawHtml = fields.webFiles?.rawHtml || '';
+    uploadedMarksSource = fields.detectedMarksSource || '';
+
+    const srcHintEl = document.getElementById('wizMarksSourceHint');
+    if (srcHintEl) {
+      srcHintEl.textContent = uploadedMarksSource
+        ? `✓ Detected from HTML: ${uploadedMarksSource}`
+        : 'Default 25 Marks (auto-updates if running HTML reports its score)';
+    }
 
     if (fields.webFiles) {
       cmHtml?.setValue(fields.webFiles.html || '');
       cmCss?.setValue(fields.webFiles.css || '');
       cmJs?.setValue(fields.webFiles.js || '');
-    } else if (fields.starterCode) {
-      cmCode?.setValue(fields.starterCode);
     }
 
     if (tasksBuilder) {
@@ -665,17 +461,9 @@ export function initCreateWizard({
           expected: t.expected || '',
           marks: t.marks || ''
         }));
+        autoBalanceRubricMarks();
       } else {
-        addTaskRow({ title: '', expected: '', marks: '' });
-      }
-    }
-
-    if (vivaBuilder) {
-      vivaBuilder.innerHTML = '';
-      if (fields.vivaQuestions && fields.vivaQuestions.length > 0) {
-        fields.vivaQuestions.forEach(q => addVivaRow(q));
-      } else {
-        addVivaRow('');
+        resetBuildersToDefault(resolvedMarks);
       }
     }
 
@@ -684,7 +472,6 @@ export function initCreateWizard({
     saveWizardDraft();
   }
 
-  // Attach Step 1 Dropzone inside Wizard
   const wizDropzoneCtrl = attachDropzoneController({
     zoneEl: document.getElementById('wizUploadDropzone'),
     inputEl: document.getElementById('wizUploadInput'),
@@ -704,28 +491,28 @@ export function initCreateWizard({
         textContent,
         onProgress: setProgress
       });
-      setProgress(94, 'Extracting structured fields...');
+      setProgress(94, 'Extracting HTML & marks...');
       const detected = detectLabStructure({
         fileName: file.name,
         ext,
-        rawText: unpacked.rawText,
-        files: unpacked.files
+        rawText: unpacked.rawText
       });
       applyDetectedResult(detected);
-      showToast(`✓ Auto-filled wizard from ${file.name}! Check amber badges for missing fields.`);
+      showToast(`✓ Loaded "${file.name}" (${detected.fields.maxMarks || 25} Marks)!`);
     },
     onFileCleared: () => {
+      uploadedHeadAssets = '';
+      uploadedRawHtml = '';
+      uploadedMarksSource = '';
       clearAllFieldStatuses();
-      showToast('Uploaded file removed.');
+      showToast('Uploaded HTML file removed.');
     }
   });
 
-  // ===== REAL-TIME VALIDATION + MISMATCH WARNING =====
   function readWizardStatePayload() {
-    const labFormat = document.getElementById('inputLabFormat').value || 'web_live';
     const name = document.getElementById('inputLabName').value.trim();
     const organizer = document.getElementById('inputLabOrganizer').value.trim();
-    const subject = document.getElementById('inputLabSubject').value;
+    const subject = document.getElementById('inputLabSubject').value.trim() || 'Custom HTML Lab';
     const maxMarks = Number(document.getElementById('inputLabMaxMarks').value);
     const deadline = document.getElementById('inputLabDeadline').value;
     const desc = document.getElementById('inputLabDesc').value.trim();
@@ -744,23 +531,17 @@ export function initCreateWizard({
         }))
       : [];
 
-    const vivaQuestions = vivaBuilder
-      ? Array.from(vivaBuilder.querySelectorAll('.lv-q-inp')).map(i => i.value.trim()).filter(Boolean)
-      : [];
-
     const starterWeb = {
       html: cmHtml ? cmHtml.getValue() : '',
       css: cmCss ? cmCss.getValue() : '',
-      js: cmJs ? cmJs.getValue() : ''
+      js: cmJs ? cmJs.getValue() : '',
+      headAssets: uploadedHeadAssets || '',
+      rawHtml: uploadedRawHtml || ''
     };
-    const starterCode = cmCode ? cmCode.getValue() : '';
-    const sampleInput = document.getElementById('inputLabSampleInput')?.value.trim() || '';
-    const expectedOutput = document.getElementById('inputLabExpectedOutput')?.value.trim() || '';
-    const proofNote = document.getElementById('inputLabProofNote')?.value.trim() || '';
     const badgeMode = inputLabBadgeMode?.value || 'podium';
 
     return {
-      labFormat,
+      labFormat: 'web_live',
       name,
       organizer,
       subject,
@@ -771,13 +552,9 @@ export function initCreateWizard({
       accessMode,
       allowedRolls,
       tasks,
-      vivaQuestions,
       starterWeb,
-      starterCode,
-      sampleInput,
-      expectedOutput,
-      proofNote,
-      badgeMode
+      badgeMode,
+      detectedMarksSource: uploadedMarksSource || ''
     };
   }
 
@@ -793,10 +570,10 @@ export function initCreateWizard({
     const todayIso = getTodayLocalIso();
 
     const errName = st.name.length < 3 ? 'Title is required (at least 3 characters).' : '';
-    const errOrg = st.organizer.length < 2 ? 'Creator / Mentor name is required.' : '';
+    const errOrg = st.organizer.length < 2 ? 'Creator name is required.' : '';
     const errMarks = (isNaN(st.maxMarks) || st.maxMarks < 5 || st.maxMarks > 100) ? 'Marks must be between 5 and 100.' : '';
     const errDate = (st.deadline && st.deadline < todayIso) ? `Due date cannot be in the past (before ${todayIso}).` : '';
-    const errDesc = st.desc.length < 10 ? 'Aim / problem instructions must be at least 10 characters.' : '';
+    const errDesc = st.desc.length < 8 ? 'Aim / instructions must be at least 8 characters.' : '';
 
     setFieldError('inputLabName', errName);
     setFieldError('inputLabOrganizer', errOrg);
@@ -804,20 +581,17 @@ export function initCreateWizard({
     setFieldError('inputLabDeadline', errDate);
     setFieldError('inputLabDesc', errDesc);
 
-    const step1Valid = !errName && !errOrg && !errMarks && !errDate && !errDesc;
+    const coreValid = !errName && !errOrg && !errMarks && !errDate && !errDesc;
 
-    // Rubric Validation
     const validTasks = st.tasks.filter(t => t.title.length > 0 && t.marks > 0);
     const totalAllocated = st.tasks.reduce((acc, t) => acc + (Number(t.marks) || 0), 0);
     const targetMax = isNaN(st.maxMarks) ? 0 : st.maxMarks;
 
     let errRubric = '';
     if (st.tasks.some(t => !t.title)) {
-      errRubric = 'Every rubric step must have a title.';
-    } else if (st.tasks.some(t => t.marks <= 0)) {
-      errRubric = 'Every rubric step needs marks greater than 0.';
+      errRubric = 'Every step must have a title.';
     } else if (totalAllocated !== targetMax) {
-      errRubric = `Total rubric step marks (${totalAllocated}) must equal Max Marks (${targetMax}). Click "Equal Split" or adjust step marks.`;
+      errRubric = `Step marks (${totalAllocated}) must equal Max Marks (${targetMax}) — click "Equal Split".`;
     }
 
     const rubricErrEl = document.getElementById('err_rubricMarks');
@@ -829,108 +603,50 @@ export function initCreateWizard({
       sumBadge.className = `rubric-total-pill ${ok ? 'is-match' : 'is-mismatch'}`;
       sumBadge.textContent = ok
         ? `Allocated: ${totalAllocated} / ${targetMax} Marks ✓`
-        : `Allocated: ${totalAllocated} / ${targetMax} Marks (Fix Mismatch)`;
+        : `Allocated: ${totalAllocated} / ${targetMax} Marks`;
     }
 
-    let errViva = '';
-    if (st.labFormat === 'report_viva' && st.vivaQuestions.length === 0) {
-      errViva = 'Add at least 1 Viva checkpoint question.';
-    }
-    const vivaErrEl = document.getElementById('err_vivaQuestions');
-    if (vivaErrEl) vivaErrEl.textContent = errViva;
+    const allValid = coreValid && !errRubric && validTasks.length > 0;
 
-    const step3Valid = !errRubric && !errViva && validTasks.length > 0;
-    const allValid = step1Valid && step3Valid;
-
-    // Language Mismatch Warning (non-blocking warning)
-    const mismatches = detectLanguageMismatch({
-      title: st.name,
-      subject: st.subject,
-      code: st.labFormat === 'code_algo' ? st.starterCode : '',
-      webFiles: st.labFormat === 'web_live' ? st.starterWeb : null
-    });
+    const mismatches = detectLanguageMismatch({ title: st.name });
     const mismatchBanner = document.getElementById('wizardMismatchBanner');
     const mismatchText = document.getElementById('wizardMismatchText');
     if (mismatchBanner && mismatchText) {
       if (mismatches.length > 0) {
-        mismatchText.textContent = `Mismatch Warning: ${mismatches.join(' ')}`;
+        mismatchText.textContent = mismatches.join(' ');
         mismatchBanner.classList.remove('hidden');
       } else {
         mismatchBanner.classList.add('hidden');
       }
     }
 
-    // Step Pills Error Highlights
-    const s1Pill = document.querySelector('#wizardStepPills [data-wstep="1"]');
-    const s3Pill = document.querySelector('#wizardStepPills [data-wstep="3"]');
-    s1Pill?.classList.toggle('has-error', !step1Valid);
-    s3Pill?.classList.toggle('has-error', !step3Valid);
-
     const hintEl = document.getElementById('wizardValidationHint');
     if (hintEl) {
       if (allValid) {
         hintEl.className = 'wizard-validation-hint';
-        hintEl.textContent = `Step ${currentStep} of 4 · Ready to Publish ✓`;
-      } else if (!step1Valid) {
+        hintEl.textContent = 'Ready to Publish & Run ✓';
+      } else if (!coreValid) {
         hintEl.className = 'wizard-validation-hint is-err';
-        hintEl.textContent = `Step ${currentStep} of 4 · Check required fields in Step 1`;
+        hintEl.textContent = 'Fill Title, Aim & Marks above to publish';
       } else {
         hintEl.className = 'wizard-validation-hint is-err';
-        hintEl.textContent = `Step ${currentStep} of 4 · Rubric total must equal Max Marks (${targetMax})`;
+        hintEl.textContent = 'Check Rubric Steps under Advanced';
       }
     }
 
     const pubBtn = document.getElementById('btnPublishLab');
     if (pubBtn) pubBtn.disabled = !allValid;
 
-    return { step1Valid, step3Valid, allValid, state: st };
+    return { coreValid, allValid, state: st };
   }
 
-  // ===== LIVE STEP 4 STUDENT CARD PREVIEW =====
-  function renderStep4Preview() {
-    const host = document.getElementById('wizardCardPreview');
-    const checksHost = document.getElementById('wizardFinalChecks');
-    if (!host) return;
-    const st = readWizardStatePayload();
-    const previewLab = {
-      id: 'preview_draft',
-      labFormat: st.labFormat,
-      name: st.name || 'Untitled Lab Practical',
-      organizer: st.organizer || getUserProfile()?.name || 'Mentor',
-      creatorUid: getActiveUid(),
-      subject: st.subject,
-      maxMarks: st.maxMarks || 25,
-      deadline: st.deadline || '',
-      desc: st.desc || 'Practical description will appear here...',
-      semester: st.semester,
-      accessMode: st.accessMode,
-      allowedRolls: st.allowedRolls,
-      tasks: st.tasks,
-      vivaQuestions: st.vivaQuestions,
-      isPreview: true
-    };
-    host.innerHTML = renderPreviewCardHtml(previewLab);
-
-    if (checksHost) {
-      const val = runFullValidation();
-      const totalMarks = st.tasks.reduce((a, t) => a + (t.marks || 0), 0);
-      checksHost.innerHTML = `
-        <div><strong>1. Format &amp; Subject:</strong> ${st.labFormat === 'web_live' ? 'Live Web Studio' : st.labFormat === 'code_algo' ? 'Code & Test Cases' : 'Report & Viva'} (${st.subject})</div>
-        <div><strong>2. Access Mode:</strong> ${st.accessMode === 'selective' ? `Selective (${st.allowedRolls.length} pre-approved rolls)` : 'Open for all peers'}</div>
-        <div><strong>3. Rubric Balance:</strong> ${val.step3Valid ? `✓ ${st.tasks.length} steps totaling ${totalMarks}/${st.maxMarks} Marks` : `⚠ Mismatch (${totalMarks}/${st.maxMarks} Marks)`}</div>
-      `;
-    }
-  }
-
-  // ===== AUTO-SAVE & RESTORE WIZARD DRAFT =====
   function saveWizardDraft() {
     try {
       const st = readWizardStatePayload();
-      st.currentStep = currentStep;
       st.fieldStatus = activeFieldStatus;
       localStorage.setItem(WIZARD_DRAFT_KEY, JSON.stringify(st));
       const badge = document.getElementById('wizardDraftStateBadge');
-      if (badge) badge.textContent = 'Draft Auto-Saved ✓';
+      if (badge) badge.textContent = 'Auto-Saved ✓';
     } catch {}
   }
 
@@ -940,38 +656,30 @@ export function initCreateWizard({
       if (!raw) return false;
       const d = JSON.parse(raw);
       if (!d || typeof d !== 'object') return false;
-      const hasContent = Boolean((d.name && d.name.trim()) || (d.desc && d.desc.trim()) || (d.sampleInput && d.sampleInput.trim()));
+      const hasContent = Boolean((d.name && d.name.trim()) || (d.desc && d.desc.trim()));
       if (!hasContent) return false;
 
-      if (d.labFormat) setCreateFormat(d.labFormat, false);
       if (d.subject) {
         const subjEl = document.getElementById('inputLabSubject');
         if (subjEl) subjEl.value = d.subject;
-        syncEditorForSubject(false);
       }
       if (d.name !== undefined) document.getElementById('inputLabName').value = d.name;
       if (d.organizer) document.getElementById('inputLabOrganizer').value = d.organizer;
       if (d.maxMarks) document.getElementById('inputLabMaxMarks').value = d.maxMarks;
       if (d.deadline) document.getElementById('inputLabDeadline').value = d.deadline;
       if (d.desc !== undefined) document.getElementById('inputLabDesc').value = d.desc;
-      if (d.sampleInput !== undefined) document.getElementById('inputLabSampleInput').value = d.sampleInput;
-      if (d.expectedOutput !== undefined) document.getElementById('inputLabExpectedOutput').value = d.expectedOutput;
-      if (d.proofNote !== undefined) document.getElementById('inputLabProofNote').value = d.proofNote;
 
       if (d.starterWeb) {
+        uploadedHeadAssets = d.starterWeb.headAssets || '';
+        uploadedRawHtml = d.starterWeb.rawHtml || '';
         cmHtml?.setValue(d.starterWeb.html ?? DEFAULT_WEB_STARTER.html);
         cmCss?.setValue(d.starterWeb.css ?? DEFAULT_WEB_STARTER.css);
         cmJs?.setValue(d.starterWeb.js ?? DEFAULT_WEB_STARTER.js);
       }
-      if (d.starterCode !== undefined) cmCode?.setValue(d.starterCode);
 
       if (Array.isArray(d.tasks) && d.tasks.length > 0 && tasksBuilder) {
         tasksBuilder.innerHTML = '';
         d.tasks.forEach(t => addTaskRow(t));
-      }
-      if (Array.isArray(d.vivaQuestions) && d.vivaQuestions.length > 0 && vivaBuilder) {
-        vivaBuilder.innerHTML = '';
-        d.vivaQuestions.forEach(q => addVivaRow(q));
       }
 
       if (d.semester) {
@@ -1002,24 +710,29 @@ export function initCreateWizard({
       if (d.fieldStatus) {
         Object.entries(d.fieldStatus).forEach(([k, st]) => setFieldStatus(k, st));
       }
-      goToStep(d.currentStep || 1);
       return true;
     } catch {
       return false;
     }
   }
 
-  function resetWizardClean(preselectedFormat = 'web_live') {
+  function resetWizardClean() {
     localStorage.removeItem(WIZARD_DRAFT_KEY);
     clearAllFieldStatuses();
+    uploadedHeadAssets = '';
+    uploadedRawHtml = '';
+    uploadedMarksSource = '';
+    rubricCustomizedManually = false;
     formEl.reset();
     document.getElementById('inputLabOrganizer').value = getUserProfile()?.name || '';
+    document.getElementById('inputLabSubject').value = 'C++';
     document.getElementById('inputLabMaxMarks').value = '25';
+    const srcHintEl = document.getElementById('wizMarksSourceHint');
+    if (srcHintEl) srcHintEl.textContent = 'Auto-detected from HTML file (default 25)';
     cmHtml?.setValue(DEFAULT_WEB_STARTER.html);
     cmCss?.setValue(DEFAULT_WEB_STARTER.css);
     cmJs?.setValue(DEFAULT_WEB_STARTER.js);
-    cmCode?.setValue(SUBJECT_STARTERS.C);
-    resetBuildersToDefault();
+    resetBuildersToDefault(25);
     initMedals();
     singleBadgeBase64 = null;
     if (inputLabAccessMode) inputLabAccessMode.value = 'open';
@@ -1032,46 +745,53 @@ export function initCreateWizard({
     badgeModeBtns.forEach(b => b.classList.toggle('active', b.dataset.bmode === 'podium'));
     labPodiumGrid?.classList.remove('hidden');
     labSingleBadgeBox?.classList.add('hidden');
+    const advEl = document.getElementById('wizAdvancedDetails');
+    if (advEl) advEl.open = false;
     const singleContent = document.getElementById('labSingleBadgeContent');
     if (singleContent) {
-      singleContent.innerHTML = '<span class="upload-icon">🖼️</span><span class="upload-text">Upload Custom Lab Badge</span><span class="upload-subtext">PNG / JPG (auto-compressed with live preview)</span>';
+      singleContent.innerHTML = '<span class="upload-icon">🖼️</span><span class="upload-text">Upload Custom Badge</span><span class="upload-subtext">PNG / JPG</span>';
     }
     wizDropzoneCtrl?.clearState(false);
-    setCreateFormat(preselectedFormat, true);
-    goToStep(1);
   }
 
   document.getElementById('btnDiscardWizardDraft')?.addEventListener('click', () => {
-    if (!confirm('Reset the wizard draft and clear all fields?')) return;
-    resetWizardClean('web_live');
-    showToast('Wizard draft cleared.');
+    if (!confirm('Reset form and clear saved draft?')) return;
+    resetWizardClean();
+    runFullValidation();
+    showToast('Form cleared.');
   });
 
-  // Live Listeners on Regular Inputs
-  ['inputLabName', 'inputLabOrganizer', 'inputLabMaxMarks', 'inputLabDeadline', 'inputLabDesc', 'inputLabAllowedRolls', 'inputLabSampleInput', 'inputLabExpectedOutput', 'inputLabProofNote'].forEach(id => {
+  // Automatically balance rubric steps when user edits Max Marks unless customized
+  document.getElementById('inputLabMaxMarks')?.addEventListener('input', () => {
+    if (!rubricCustomizedManually) {
+      const m = Math.max(5, Math.min(100, Number(document.getElementById('inputLabMaxMarks').value) || 25));
+      resetBuildersToDefault(m);
+    }
+    if (activeFieldStatus.inputLabMaxMarks === 'check') setFieldStatus('inputLabMaxMarks', '');
+    scheduleValidationAndDraft();
+  });
+
+  ['inputLabName', 'inputLabOrganizer', 'inputLabDeadline', 'inputLabDesc', 'inputLabAllowedRolls'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', () => {
       if (activeFieldStatus[id] === 'check') setFieldStatus(id, '');
       scheduleValidationAndDraft();
     });
   });
 
-  // Form Publish Submission
   formEl.addEventListener('submit', async (e) => {
     e.preventDefault();
     const val = runFullValidation();
     if (!val.allValid) {
-      showToast('Please resolve validation errors before publishing.');
-      if (!val.step1Valid) goToStep(1);
-      else goToStep(3);
+      showToast('Please check highlighted fields before publishing.');
       return;
     }
 
     const pubBtn = document.getElementById('btnPublishLab');
-    if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Publishing Lab...'; }
+    if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = 'Launching HTML Lab...'; }
 
     const st = val.state;
     const payload = {
-      labFormat: st.labFormat,
+      labFormat: 'web_live',
       name: st.name,
       organizer: st.organizer,
       creatorUid: getActiveUid(),
@@ -1087,38 +807,28 @@ export function initCreateWizard({
       badgeMode: st.badgeMode,
       podiumBadges: st.badgeMode === 'podium' ? { ...podiumBadgesState } : null,
       badgeImage: st.badgeMode === 'single' ? (singleBadgeBase64 || createMedalSvgUri('finisher')) : null,
+      starterWeb: st.starterWeb,
+      detectedMarksSource: st.detectedMarksSource || '',
       createdAt: new Date().toISOString()
     };
 
-    if (st.labFormat === 'web_live') {
-      payload.starterWeb = st.starterWeb;
-    } else if (st.labFormat === 'code_algo') {
-      payload.sampleInput = st.sampleInput;
-      payload.expectedOutput = st.expectedOutput;
-      payload.starterCode = st.starterCode;
-    } else {
-      payload.proofNote = st.proofNote;
-      payload.vivaQuestions = st.vivaQuestions;
-    }
-
     try {
       await onPublishLab(payload);
-      resetWizardClean('web_live');
+      resetWizardClean();
     } finally {
-      if (pubBtn) { pubBtn.textContent = 'Publish Lab Practical ✦'; runFullValidation(); }
+      if (pubBtn) { pubBtn.textContent = 'Publish & Launch Lab ✦'; runFullValidation(); }
     }
   });
 
-  function openWizard({ preselectedFormat = null, detectedPayload = null, fileSummary = null } = {}) {
+  function openWizard({ detectedPayload = null, fileSummary = null } = {}) {
     if (detectedPayload) {
-      resetWizardClean(detectedPayload.fields?.format || 'web_live');
+      resetWizardClean();
       applyDetectedResult(detectedPayload);
       if (fileSummary) wizDropzoneCtrl?.showFileSummary(fileSummary);
-      goToStep(1);
     } else {
-      const restored = !preselectedFormat && restoreWizardDraftIfAny();
+      const restored = restoreWizardDraftIfAny();
       if (!restored) {
-        resetWizardClean(preselectedFormat || 'web_live');
+        resetWizardClean();
       } else if (!document.getElementById('inputLabOrganizer').value.trim()) {
         document.getElementById('inputLabOrganizer').value = getUserProfile()?.name || '';
       }

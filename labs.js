@@ -1,5 +1,4 @@
-// labs.js — Orchestrator for RISE Online Lab Practicals
-// Connects UI, upload.js, detector.js, wizard.js, CodeMirror, Pyodide (Python), sql.js (SQL), and Firestore.
+// labs.js — HTML-Only Lab Runner, Live Auto-Marks Detector, Wizard & Peer Grading Orchestrator
 
 import { db, auth } from './firebase-config.js';
 import {
@@ -22,8 +21,6 @@ import { attachDropzoneController } from './upload.js';
 import { extractRawContent, detectLabStructure } from './detector.js';
 import {
   DEFAULT_WEB_STARTER,
-  SUBJECT_STARTERS,
-  getCodeMirrorMode,
   formatDeadlineCountdown,
   createCodeMirrorWrapper,
   initCreateWizard
@@ -56,122 +53,137 @@ const LABS_FIRESTORE_RULES_SNIPPET = `    // ── Online Lab Practicals (Creat
       }
     }`;
 
-const FORMAT_META = {
-  web_live: {
-    key: 'web_live',
-    badge: 'FORMAT 1 · LIVE WEB STUDIO',
-    title: '🌐 Live Web Coding Labs (HTML / CSS / JS)',
-    desc: 'Separate index.html, styles.css & script.js CodeMirror tabs rendered in a sandboxed iframe.',
-    pillClass: 'fmt-pill-web',
-    sectionClass: 'sec-web',
-    cardClass: 'fmt-card-web',
-    addLabel: '+ New Web Studio Lab'
-  },
-  code_algo: {
-    key: 'code_algo',
-    badge: 'FORMAT 2 · CODE & TEST CASES',
-    title: '💻 Programming & SQL Algorithm Labs',
-    desc: 'C, C++, Java, Python (Pyodide) & SQL (sql.js) with Sample Input & Expected Output checks.',
-    pillClass: 'fmt-pill-code',
-    sectionClass: 'sec-code',
-    cardClass: 'fmt-card-code',
-    addLabel: '+ New Code & SQL Lab'
-  },
-  report_viva: {
-    key: 'report_viva',
-    badge: 'FORMAT 3 · REPORT & VIVA',
-    title: '📋 Practical File, Diagram & Viva Labs',
-    desc: 'Submit architectural/ER diagrams, written observations, GitHub/PDF links & Viva Q&A.',
-    pillClass: 'fmt-pill-report',
-    sectionClass: 'sec-report',
-    cardClass: 'fmt-card-report',
-    addLabel: '+ New Report & Viva Lab'
+const DEMO_QUIZ_STARTER = {
+  html: `<div class="quiz-box" data-max-marks="20">
+  <div class="quiz-head">
+    <span class="pill">HTML AUTO-MARKS LAB</span>
+    <h2>DOM &amp; Web Foundations Check (20 Marks)</h2>
+    <p>Select answers below and click <strong>Submit &amp; Calculate Marks</strong>. RISE detects your score live.</p>
+  </div>
+
+  <form id="htmlLabQuizForm">
+    <div class="q-item">
+      <strong>1. Which HTML tag defines the main self-contained navigation links? (5 Marks)</strong>
+      <label><input type="radio" name="q1" value="a"> &lt;section&gt;</label>
+      <label><input type="radio" name="q1" value="nav"> &lt;nav&gt;</label>
+      <label><input type="radio" name="q1" value="c"> &lt;aside&gt;</label>
+    </div>
+
+    <div class="q-item">
+      <strong>2. Which method updates visible text without parsing HTML? (5 Marks)</strong>
+      <label><input type="radio" name="q2" value="textContent"> element.textContent</label>
+      <label><input type="radio" name="q2" value="b"> element.innerHTML</label>
+      <label><input type="radio" name="q2" value="c"> document.write</label>
+    </div>
+
+    <div class="q-item">
+      <strong>3. Which attribute isolates an iframe while allowing JS execution? (5 Marks)</strong>
+      <label><input type="radio" name="q3" value="a"> defer</label>
+      <label><input type="radio" name="q3" value="allow-scripts"> sandbox="allow-scripts"</label>
+      <label><input type="radio" name="q3" value="c"> crossorigin</label>
+    </div>
+
+    <div class="q-item">
+      <strong>4. Which CSS value lets a flex/grid container center cleanly? (5 Marks)</strong>
+      <label><input type="radio" name="q4" value="center"> justify-content: center</label>
+      <label><input type="radio" name="q4" value="b"> float: center</label>
+      <label><input type="radio" name="q4" value="c"> align: middle</label>
+    </div>
+
+    <button type="submit" class="run-score-btn">Submit &amp; Calculate Marks ✓</button>
+  </form>
+
+  <div id="finalScore" class="score-result hidden" data-rise-score="0">Your Score: 0 / 20 Marks</div>
+</div>`,
+  css: `body {
+  margin: 0;
+  padding: 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f5f2eb;
+  color: #062d27;
+}
+.quiz-box {
+  max-width: 600px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1.5px solid rgba(6, 45, 39, 0.16);
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 8px 24px rgba(6, 45, 39, 0.08);
+}
+.pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8efe5;
+  color: #064e3b;
+  font-size: 11px;
+  font-weight: 800;
+}
+.quiz-head h2 { margin: 8px 0 6px; font-size: 1.25rem; }
+.quiz-head p { margin: 0 0 14px; font-size: 0.88rem; color: #52665f; }
+.q-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: #f8faf7;
+  border: 1px solid rgba(6, 45, 39, 0.12);
+}
+.q-item label { font-size: 0.86rem; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.run-score-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: none;
+  background: #062d27;
+  color: #c6f36b;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.score-result {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  border: 1.5px solid #10b981;
+  color: #065f46;
+  font-weight: 800;
+  font-size: 1rem;
+  text-align: center;
+}
+.hidden { display: none; }`,
+  js: `document.getElementById('htmlLabQuizForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const ans = { q1: 'nav', q2: 'textContent', q3: 'allow-scripts', q4: 'center' };
+  let marks = 0;
+  Object.keys(ans).forEach((k) => {
+    const picked = document.querySelector('input[name="' + k + '"]:checked');
+    if (picked && picked.value === ans[k]) marks += 5;
+  });
+  const out = document.getElementById('finalScore');
+  out.classList.remove('hidden');
+  out.setAttribute('data-rise-score', String(marks));
+  out.textContent = 'Your Score: ' + marks + ' / 20 Marks';
+  if (typeof window.riseReportScore === 'function') {
+    window.riseReportScore(marks, 20, 'Interactive Quiz Score Calculated');
   }
+});`
 };
 
 const SEED_LABS = [
   {
-    id: 'demo_web_lab_1',
+    id: 'demo_html_marks_quiz',
     labFormat: 'web_live',
-    name: 'Responsive Campus Profile Card Lab',
+    name: 'Universal HTML Lab (Interactive Demo)',
     organizer: 'RISE Lab Mentor',
     creatorUid: 'system_demo',
-    subject: 'Web Dev',
-    desc: 'Build a clean responsive student card using separated HTML, CSS, and JS tabs. Click Run Live Preview to test your layout and JS console.',
-    semester: 'all',
-    maxMarks: 25,
-    deadline: '2026-12-30',
-    accessMode: 'open',
-    allowedRolls: [],
-    approvedUids: [],
-    badgeMode: 'podium',
-    starterWeb: { ...DEFAULT_WEB_STARTER },
-    tasks: [
-      { title: 'Semantic HTML Card Structure', expected: 'Badge, heading, paragraph & button', marks: 8 },
-      { title: 'Responsive Emerald Styling', expected: 'Rounded border, shadow & contrast text', marks: 8 },
-      { title: 'Interactive JS Handler', expected: 'Updates status text & logs console', marks: 9 }
-    ],
-    createdAt: '2026-12-20T10:00:00.000Z',
-    isSeed: true
-  },
-  {
-    id: 'demo_code_lab_1',
-    labFormat: 'code_algo',
-    name: 'Binary Search & Python Execution Lab',
-    organizer: 'Prof. Dept Mentor',
-    creatorUid: 'system_demo',
-    subject: 'Python',
-    desc: 'Selective batch coding practical. Implement Binary Search in Python and execute it live via Pyodide in-browser WebAssembly runtime.',
-    semester: 'all',
-    maxMarks: 30,
-    deadline: '2026-12-31',
-    accessMode: 'selective',
-    allowedRolls: ['IMCA2401', 'IMCA2402'],
-    approvedUids: [],
-    badgeMode: 'podium',
-    sampleInput: 'arr = [2, 5, 8, 12, 16], target = 8',
-    expectedOutput: 'Found at index: 2',
-    starterCode: SUBJECT_STARTERS.Python,
-    tasks: [
-      { title: 'Safe Midpoint Search Logic', expected: 'O(log n) search without off-by-one bugs', marks: 15 },
-      { title: 'Verified Live Pyodide Output', expected: 'Matches expected index 2', marks: 15 }
-    ],
-    createdAt: '2026-12-19T10:00:00.000Z',
-    isSeed: true
-  },
-  {
-    id: 'demo_sql_lab_1',
-    labFormat: 'code_algo',
-    name: 'Student Marks SQLite Query Lab',
-    organizer: 'DBMS Mentor',
-    creatorUid: 'system_demo',
-    subject: 'SQL',
-    desc: 'Create a normalized Students table, insert sample student rows, and query high scorers using SQL executed live with sql.js.',
-    semester: 'all',
-    maxMarks: 25,
-    deadline: '2026-12-31',
-    accessMode: 'open',
-    allowedRolls: [],
-    approvedUids: [],
-    badgeMode: 'podium',
-    sampleInput: 'Students table with 3 rows (Aarav 88, Diya 92, Karan 71)',
-    expectedOutput: 'Diya (92), Aarav (88)',
-    starterCode: SUBJECT_STARTERS.SQL,
-    tasks: [
-      { title: 'Create Table & Seed Records', expected: 'Primary key + marks column created', marks: 10 },
-      { title: 'SELECT WHERE + ORDER BY Query', expected: 'Runs cleanly via sql.js returning ranked rows', marks: 15 }
-    ],
-    createdAt: '2026-12-18T12:00:00.000Z',
-    isSeed: true
-  },
-  {
-    id: 'demo_report_lab_1',
-    labFormat: 'report_viva',
-    name: 'Library DBMS ER Diagram & 3NF Report Lab',
-    organizer: 'DBMS Lab Coordinator',
-    creatorUid: 'system_demo',
-    subject: 'System Design / Theory',
-    desc: 'Design an Entity-Relationship diagram for a Campus Library system, normalize entities to 3NF, attach your diagram/PDF proof, and answer Viva questions.',
+    subject: 'All Types · HTML Lab',
+    desc: 'One universal HTML runner supporting quizzes, coding, simulators & practicals. Run & answer to see marks detected automatically on RISE, or upload any .html file above.',
     semester: 'all',
     maxMarks: 20,
     deadline: '2026-12-31',
@@ -179,16 +191,12 @@ const SEED_LABS = [
     allowedRolls: [],
     approvedUids: [],
     badgeMode: 'podium',
-    proofNote: 'Attach ER Diagram screenshot PNG/JPG or Google Drive PDF link + answer both Viva questions.',
-    vivaQuestions: [
-      'Why do we resolve Many-to-Many relationships using a junction table (e.g., Issued_Books)?',
-      'What transitive dependency must be eliminated to achieve Third Normal Form (3NF)?'
-    ],
+    starterWeb: { ...DEMO_QUIZ_STARTER },
     tasks: [
-      { title: 'Entities & Cardinality Diagram', expected: 'Books, Members, Issues clearly connected', marks: 10 },
-      { title: '1NF → 2NF → 3NF Justification', expected: 'Written neatly in Work Summary', marks: 10 }
+      { title: 'Run HTML Practical in Live Sandbox', expected: 'Interactive lab loads cleanly', marks: 5 },
+      { title: 'Complete & Record Marks on RISE', expected: 'Detected score displayed on Lab card & scoreboard', marks: 15 }
     ],
-    createdAt: '2026-12-17T10:00:00.000Z',
+    createdAt: '2026-12-21T10:00:00.000Z',
     isSeed: true
   }
 ];
@@ -200,18 +208,17 @@ function escapeHtml(value) {
     '>': '&gt;',
     '"': '&quot;',
     "'": '&#39;'
-  })[ch]);
+  }[ch]));
 }
 
 function safeExternalUrl(raw) {
-  const val = String(raw || '').trim();
-  if (!val) return '';
+  const s = String(raw || '').trim();
+  if (!s) return '';
   try {
-    const u = new URL(val);
-    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
-  } catch {
-    return '';
-  }
+    const parsed = new URL(s);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+  } catch {}
+  return '';
 }
 
 function readJsonStore(key, fallback) {
@@ -227,72 +234,48 @@ function writeJsonStore(key, val) {
   try {
     localStorage.setItem(key, JSON.stringify(val));
   } catch (err) {
-    console.warn('Local cache write skipped:', err);
+    console.warn('Storage limit warning:', err);
   }
 }
 
 function getLocalUid() {
-  let id = localStorage.getItem(STORAGE_KEYS.LOCAL_UID);
-  if (!id) {
-    id = 'local_' + Math.random().toString(36).slice(2, 10);
-    localStorage.setItem(STORAGE_KEYS.LOCAL_UID, id);
+  let uid = localStorage.getItem(STORAGE_KEYS.LOCAL_UID);
+  if (!uid) {
+    uid = 'local_student_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem(STORAGE_KEYS.LOCAL_UID, uid);
   }
-  return id;
+  return uid;
 }
 
-function normalizeLabFormat(lab) {
-  if (lab?.labFormat && FORMAT_META[lab.labFormat]) return lab.labFormat;
-  const subj = String(lab?.subject || '');
-  if (subj.startsWith('Web Dev')) return 'web_live';
-  if (subj.startsWith('System Design') || subj === 'Other') return 'report_viva';
-  return 'code_algo';
+function isHtmlCapableLab(lab) {
+  if (!lab || typeof lab !== 'object') return false;
+  if (lab.labFormat === 'web_live') return true;
+  if (lab.starterWeb && (lab.starterWeb.html || lab.starterWeb.rawHtml)) return true;
+  return false;
 }
 
 function createMedalSvgUri(tier) {
-  const configs = {
-    gold: {
-      rim1: '#FFF7CC', rim2: '#F59E0B', rim3: '#92400E',
-      face1: '#FEF3C7', face2: '#F59E0B', face3: '#B45309',
-      ribbonL: '#065F46', ribbonR: '#047857', text: '#78350F', laurel: '#92400E',
-      rank: '1', label: 'GOLD PRIZE', icon: '♛'
-    },
-    silver: {
-      rim1: '#FFFFFF', rim2: '#94A3B8', rim3: '#475569',
-      face1: '#F8FAFC', face2: '#CBD5E1', face3: '#64748B',
-      ribbonL: '#1E293B', ribbonR: '#334155', text: '#1E293B', laurel: '#475569',
-      rank: '2', label: 'SILVER PRIZE', icon: '✦'
-    },
-    bronze: {
-      rim1: '#FFEDD5', rim2: '#D97706', rim3: '#7C2D12',
-      face1: '#FED7AA', face2: '#CD7F32', face3: '#9A3412',
-      ribbonL: '#064E3B', ribbonR: '#14532D', text: '#431407', laurel: '#7C2D12',
-      rank: '3', label: 'BRONZE PRIZE', icon: '★'
-    },
-    finisher: {
-      rim1: '#ECFCCB', rim2: '#84CC16', rim3: '#064E3B',
-      face1: '#D9F99D', face2: '#10B981', face3: '#065F46',
-      ribbonL: '#064E3B', ribbonR: '#047857', text: '#064E3B', laurel: '#064E3B',
-      rank: '★', label: 'LAB MERIT', icon: '✦'
-    }
+  const styles = {
+    gold: { rim: '#D97706', faceA: '#FEF08A', faceB: '#F59E0B', ribA: '#064E3B', ribB: '#10B981', label: '1ST', text: '#78350F' },
+    silver: { rim: '#64748B', faceA: '#F8FAFC', faceB: '#CBD5E1', ribA: '#1E293B', ribB: '#475569', label: '2ND', text: '#334155' },
+    bronze: { rim: '#9A3412', faceA: '#FED7AA', faceB: '#CD7F32', ribA: '#7C2D12', ribB: '#B45309', label: '3RD', text: '#431407' },
+    finisher: { rim: '#059669', faceA: '#ECFDF5', faceB: '#10B981', ribA: '#064E3B', ribB: '#C4F135', label: 'LAB', text: '#064E3B' }
   };
-  const c = configs[tier] || configs.gold;
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">` +
-    `<defs>` +
-    `<linearGradient id="rim_${tier}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c.rim1}"/><stop offset="55%" stop-color="${c.rim2}"/><stop offset="100%" stop-color="${c.rim3}"/></linearGradient>` +
-    `<radialGradient id="face_${tier}" cx="32%" cy="26%" r="76%"><stop offset="0%" stop-color="${c.face1}"/><stop offset="65%" stop-color="${c.face2}"/><stop offset="100%" stop-color="${c.face3}"/></radialGradient>` +
-    `</defs>` +
-    `<path d="M36 0 L54 32 L66 32 L48 0 Z" fill="${c.ribbonL}"/>` +
-    `<path d="M84 0 L66 32 L54 32 L72 0 Z" fill="${c.ribbonR}"/>` +
-    `<rect x="49" y="18" width="22" height="7" rx="3.5" fill="url(#rim_${tier})"/>` +
-    `<circle cx="60" cy="68" r="48" fill="url(#rim_${tier})"/>` +
-    `<circle cx="60" cy="68" r="41" fill="url(#face_${tier})" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.5"/>` +
-    `<circle cx="60" cy="68" r="36" fill="none" stroke="${c.laurel}" stroke-opacity="0.32" stroke-width="1.4" stroke-dasharray="3 3"/>` +
-    `<text x="60" y="49" text-anchor="middle" font-size="13" fill="${c.text}">${c.icon}</text>` +
-    `<text x="60" y="79" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="31" fill="${c.text}">${c.rank}</text>` +
-    `<text x="60" y="93" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="7" letter-spacing="1.2" fill="${c.text}">${c.label}</text>` +
-    `</svg>`;
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  const s = styles[tier] || styles.finisher;
+  const uid = 'm_' + tier;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+    <defs>
+      <linearGradient id="${uid}_r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${s.ribA}"/><stop offset="100%" stop-color="${s.ribB}"/></linearGradient>
+      <linearGradient id="${uid}_f" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${s.faceA}"/><stop offset="100%" stop-color="${s.faceB}"/></linearGradient>
+    </defs>
+    <polygon points="34,6 54,6 64,46 44,46" fill="url(#${uid}_r)"/>
+    <polygon points="66,6 86,6 76,46 56,46" fill="url(#${uid}_r)" opacity="0.92"/>
+    <circle cx="60" cy="70" r="40" fill="${s.rim}"/>
+    <circle cx="60" cy="70" r="34" fill="url(#${uid}_f)"/>
+    <circle cx="60" cy="70" r="27" fill="none" stroke="${s.rim}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.6"/>
+    <text x="60" y="76" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="18" fill="${s.text}">${s.label}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
 }
 
 function compressImageFile(file, maxDim = 640, cropSquare = false) {
@@ -303,20 +286,19 @@ function compressImageFile(file, maxDim = 640, cropSquare = false) {
       img.onload = () => {
         const canvas = document.createElement('canvas');
         if (cropSquare) {
-          const size = Math.min(img.width, img.height, maxDim);
-          canvas.width = size;
-          canvas.height = size;
-          const sx = Math.max(0, (img.width - size) / 2);
-          const sy = Math.max(0, (img.height - size) / 2);
-          canvas.getContext('2d').drawImage(img, sx, sy, Math.min(img.width, img.height), Math.min(img.width, img.height), 0, 0, size, size);
-          resolve(canvas.toDataURL('image/png', 0.9));
+          canvas.width = maxDim;
+          canvas.height = maxDim;
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          canvas.getContext('2d').drawImage(img, sx, sy, minSide, minSide, 0, 0, maxDim, maxDim);
         } else {
           const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
         }
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
       };
       img.onerror = reject;
       img.src = e.target.result;
@@ -326,118 +308,197 @@ function compressImageFile(file, maxDim = 640, cropSquare = false) {
   });
 }
 
-function buildWebSandboxDocument(htmlPart, cssPart, jsPart, enableConsoleHook = false) {
-  const hook = enableConsoleHook
+/**
+ * Build isolated HTML sandbox srcdoc preserving <head> assets + injecting live console & auto-marks bridge.
+ */
+function buildWebSandboxDocument(starterWebOrHtml, cssPart = '', jsPart = '', enableConsoleAndMarksHook = true) {
+  const isObj = starterWebOrHtml && typeof starterWebOrHtml === 'object';
+  const html = isObj ? (starterWebOrHtml.html || '') : (starterWebOrHtml || '');
+  const css = isObj ? (starterWebOrHtml.css || '') : (cssPart || '');
+  const js = isObj ? (starterWebOrHtml.js || '') : (jsPart || '');
+  const headAssets = isObj ? (starterWebOrHtml.headAssets || '') : '';
+  const bodyAttrs = isObj && starterWebOrHtml.bodyAttrs ? ' ' + starterWebOrHtml.bodyAttrs : '';
+
+  const bridgeScript = enableConsoleAndMarksHook
     ? `<script>
         (function(){
-          const oLog = console.log, oErr = console.error;
-          console.log = function(){ parent.postMessage({ type: 'rise-lab-console', level: 'log', text: Array.from(arguments).join(' ') }, '*'); oLog.apply(console, arguments); };
+          try { window.localStorage.setItem('__rise_t','1'); window.localStorage.removeItem('__rise_t'); } catch (_e) {
+            var mem = {};
+            var makeStore = function(){ return { getItem: function(k){ return Object.prototype.hasOwnProperty.call(mem,k) ? mem[k] : null; }, setItem: function(k,v){ mem[String(k)] = String(v); }, removeItem: function(k){ delete mem[k]; }, clear: function(){ mem = {}; }, key: function(i){ return Object.keys(mem)[i] || null; }, get length(){ return Object.keys(mem).length; } }; };
+            try { Object.defineProperty(window, 'localStorage', { value: makeStore() }); } catch(_){}
+            try { Object.defineProperty(window, 'sessionStorage', { value: makeStore() }); } catch(_){}
+          }
+
+          var oLog = console.log, oErr = console.error;
+          function checkTextForScore(txt, srcLabel) {
+            var s = String(txt || '').replace(/\\s+/g, ' ').trim();
+            if (!s) return;
+            var rm = s.match(/(?:score|marks|points|result|grade)\\s*(?:is|=|:)?\\s*(\\d+(?:\\.\\d+)?)\\s*(?:\\/|out\\s+of)\\s*(\\d+(?:\\.\\d+)?)/i)
+              || s.match(/\\b(?:scored|earned|passed|got)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:\\/|out\\s+of)\\s*(\\d+(?:\\.\\d+)?)/i);
+            if (rm) sendScore(Number(rm[1]), Number(rm[2]), srcLabel, s.slice(0, 80));
+          }
+          console.log = function(){ var msg = Array.from(arguments).join(' '); parent.postMessage({ type: 'rise-lab-console', level: 'log', text: msg }, '*'); checkTextForScore(msg, 'console.log'); oLog.apply(console, arguments); };
           console.error = function(){ parent.postMessage({ type: 'rise-lab-console', level: 'error', text: Array.from(arguments).join(' ') }, '*'); oErr.apply(console, arguments); };
+          window.alert = function(msg){ var text = String(msg || ''); parent.postMessage({ type: 'rise-lab-console', level: 'log', text: '[Alert] ' + text }, '*'); checkTextForScore(text, 'HTML alert()'); };
           window.addEventListener('error', function(ev){ parent.postMessage({ type: 'rise-lab-console', level: 'error', text: ev.message }, '*'); });
+
+          var lastSentKey = '';
+          var hasInteracted = false;
+          var baselineSignature = null;
+
+          function sendScore(score, maxMarks, source, detail) {
+            var s = Number(score);
+            if (!Number.isFinite(s) || s < 0) return;
+            var m = Number(maxMarks);
+            var cleanMax = (Number.isFinite(m) && m > 0) ? m : null;
+            var key = s + '/' + (cleanMax || '') + '|' + (source || '');
+            if (key === lastSentKey) return;
+            lastSentKey = key;
+            parent.postMessage({
+              type: 'rise-lab-marks',
+              score: s,
+              maxMarks: cleanMax,
+              source: source || 'html-dom',
+              detail: detail || ''
+            }, '*');
+          }
+
+          window.riseReportScore = function(score, maxMarks, detail) {
+            sendScore(score, maxMarks, 'riseReportScore()', detail || 'Reported via JS API');
+          };
+
+          window.addEventListener('message', function(ev) {
+            var d = ev && ev.data;
+            if (!d || typeof d !== 'object') return;
+            if (d.type === 'rise-lab-score' || d.type === 'quiz-score' || d.type === 'lab-score') {
+              var sc = d.score !== undefined ? d.score : (d.marks !== undefined ? d.marks : d.obtainedMarks);
+              var mx = d.maxMarks !== undefined ? d.maxMarks : (d.totalMarks !== undefined ? d.totalMarks : d.total);
+              if (sc !== undefined) sendScore(sc, mx, 'postMessage', d.detail || 'Reported via postMessage');
+            }
+          });
+
+          function readAttrMarks() {
+            var containerMaxEl = document.querySelector('[data-max-marks], [data-total-marks]');
+            var fallbackMax = containerMaxEl ? Number(containerMaxEl.getAttribute('data-max-marks') || containerMaxEl.getAttribute('data-total-marks')) : null;
+            var nodes = document.querySelectorAll('[data-rise-score], [data-obtained-marks], [data-score], [data-marks]');
+            for (var i = nodes.length - 1; i >= 0; i--) {
+              var el = nodes[i];
+              var rawVal = el.getAttribute('data-rise-score')
+                || el.getAttribute('data-obtained-marks')
+                || el.getAttribute('data-score')
+                || el.getAttribute('data-marks');
+              var num = Number(rawVal);
+              if (!Number.isFinite(num)) continue;
+              var visible = el.offsetParent !== null || window.getComputedStyle(el).display !== 'none';
+              var elMax = Number(el.getAttribute('data-max-marks') || el.getAttribute('data-total-marks')) || fallbackMax;
+              if (hasInteracted || (visible && num > 0 && el.hasAttribute('data-rise-score'))) {
+                return { score: num, maxMarks: elMax, source: 'HTML data attribute', detail: el.textContent.trim().slice(0, 80) };
+              }
+            }
+            return null;
+          }
+
+          function readScoreSelectors() {
+            var selectors = '#finalScore, #final-score, #score, #totalScore, #total-score, #marks, #obtainedMarks, #marksObtained, #resultScore, #grade, .final-score, .score-value, .marks-obtained, .result-score, .quiz-result';
+            var els = document.querySelectorAll(selectors);
+            for (var i = 0; i < els.length; i++) {
+              var el = els[i];
+              var visible = el.offsetParent !== null || window.getComputedStyle(el).display !== 'none';
+              if (!visible) continue;
+              var selfTxt = (el.textContent || '').trim();
+              var parentTxt = (el.parentElement ? el.parentElement.textContent : selfTxt).trim();
+              var txt = /score|marks|points|result|grade|\\/|out\\s+of/i.test(selfTxt) ? selfTxt : parentTxt;
+              if (!txt) continue;
+              var ratio = txt.match(/(\\d+(?:\\.\\d+)?)\\s*(?:\\/|out\\s+of)\\s*(\\d+(?:\\.\\d+)?)/i);
+              if (ratio) {
+                var s = Number(ratio[1]), m = Number(ratio[2]);
+                if (hasInteracted || s > 0) return { score: s, maxMarks: m, source: 'Score element', detail: txt.slice(0, 80) };
+              }
+              var single = txt.match(/(?:score|marks|points|result)?\\s*(?:is|=|:)?\\s*(\\d+(?:\\.\\d+)?)/i);
+              if (single && (hasInteracted || Number(single[1]) > 0)) {
+                return { score: Number(single[1]), maxMarks: null, source: 'Score element', detail: txt.slice(0, 80) };
+              }
+            }
+            return null;
+          }
+
+          function readBodyResultPatterns() {
+            if (!document.body || !hasInteracted) return null;
+            var txt = (document.body.innerText || '').replace(/\\s+/g, ' ');
+            var m1 = txt.match(/(?:your\\s+|final\\s+|obtained\\s+)?(?:score|marks(?:\\s+obtained)?|result)\\s*(?:is|=|:)?\\s*(\\d+(?:\\.\\d+)?)\\s*(?:\\/|out\\s+of)\\s*(\\d+(?:\\.\\d+)?)/i);
+            if (m1) return { score: Number(m1[1]), maxMarks: Number(m1[2]), source: 'Result text scan', detail: m1[0].slice(0, 80) };
+
+            var m2 = txt.match(/\\b(?:you\\s+scored|earned|achieved|got)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:\\/|out\\s+of)\\s*(\\d+(?:\\.\\d+)?)\\b/i);
+            if (m2) return { score: Number(m2[1]), maxMarks: Number(m2[2]), source: 'Result text scan', detail: m2[0].slice(0, 80) };
+
+            var m3 = txt.match(/(\\d+(?:\\.\\d+)?)\\s*(?:\\/|out\\s+of)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:marks?|pts?|points?|correct|passed)\\b/i);
+            if (m3) return { score: Number(m3[1]), maxMarks: Number(m3[2]), source: 'Result text scan', detail: m3[0].slice(0, 80) };
+
+            var m4 = txt.match(/(?:your\\s+score|final\\s+score|marks\\s+obtained|score\\s+earned|total\\s+points)\\s*(?:is|=|:)\\s*(\\d+(?:\\.\\d+)?)(?!\\s*%|\\s*\\/)/i);
+            if (m4) return { score: Number(m4[1]), maxMarks: null, source: 'Score text scan', detail: m4[0].slice(0, 80) };
+
+            var m5 = txt.match(/(?:accuracy|result|final\\s+score|score)\\s*[:=]?\\s*(\\d{1,3})\\s*%/i);
+            if (m5) {
+              var pctVal = Math.min(100, Math.max(0, Number(m5[1])));
+              return { score: pctVal, maxMarks: 100, source: 'Percentage scan', detail: m5[0].slice(0, 80) };
+            }
+            return null;
+          }
+
+          function scanMarksNow() {
+            var hit = readAttrMarks() || readScoreSelectors() || readBodyResultPatterns();
+            if (!hit) return;
+            var sig = hit.score + '/' + (hit.maxMarks || '') + '|' + (hit.detail || '');
+            if (!hasInteracted && baselineSignature === null) {
+              baselineSignature = sig;
+              if (hit.score === 0) return;
+            }
+            if (hasInteracted && baselineSignature && sig === baselineSignature && hit.score === 0) return;
+            sendScore(hit.score, hit.maxMarks, hit.source, hit.detail);
+          }
+
+          var scanTimer = null;
+          function scheduleScan(markInteracted) {
+            if (markInteracted) hasInteracted = true;
+            clearTimeout(scanTimer);
+            scanTimer = setTimeout(scanMarksNow, 110);
+          }
+
+          ['click', 'change', 'submit', 'input'].forEach(function(evtName) {
+            document.addEventListener(evtName, function() { scheduleScan(true); }, true);
+          });
+
+          window.addEventListener('DOMContentLoaded', function() {
+            baselineSignature = null;
+            setTimeout(function() { scanMarksNow(); }, 180);
+            if (document.body && typeof MutationObserver !== 'undefined') {
+              var mo = new MutationObserver(function() {
+                if (hasInteracted) scheduleScan(false);
+              });
+              mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true });
+            }
+          });
         })();
       <\/script>`
     : '';
+
+  const safeJs = String(js || '').replace(/<\/script>/gi, '<\\/script>');
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <style>${cssPart || ''}</style>
-  ${hook}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${bridgeScript}
+  ${headAssets}
+  <style>${css}</style>
 </head>
-<body>
-${htmlPart || ''}
+<body${bodyAttrs}>
+${html}
 <script>
-${jsPart || ''}
+${safeJs}
 <\/script>
 </body>
 </html>`;
-}
-
-// Lazy WASM Runtimes for In-Browser Python (Pyodide) and SQL (sql.js)
-const runtimeLoadPromises = new Map();
-let pyodideInstance = null;
-let sqlJsFactory = null;
-
-function loadRuntimeScript(src) {
-  if (runtimeLoadPromises.has(src)) return runtimeLoadPromises.get(src);
-  const p = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = src;
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error(`Could not load runtime script: ${src}`));
-    document.head.appendChild(script);
-  });
-  runtimeLoadPromises.set(src, p);
-  return p;
-}
-
-async function runPythonWithPyodide(code, stdinSample = '') {
-  if (!pyodideInstance) {
-    await loadRuntimeScript('https://cdn.jsdelivr.net/pyodide/v0.27.4/full/pyodide.js');
-    if (typeof window.loadPyodide !== 'function') throw new Error('Pyodide runtime failed to initialize.');
-    pyodideInstance = await window.loadPyodide({
-      indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.4/full/'
-    });
-  }
-  pyodideInstance.globals.set('__rise_user_code', code);
-  pyodideInstance.globals.set('__rise_stdin_data', stdinSample || '');
-  const pyOut = await pyodideInstance.runPythonAsync(`
-import sys, io, traceback
-_buf = io.StringIO()
-_err = io.StringIO()
-_old_out, _old_err, _old_in = sys.stdout, sys.stderr, sys.stdin
-sys.stdout = _buf
-sys.stderr = _err
-sys.stdin = io.StringIO(__rise_stdin_data)
-try:
-    exec(__rise_user_code, {})
-except Exception:
-    traceback.print_exc(file=_err)
-finally:
-    sys.stdout = _old_out
-    sys.stderr = _old_err
-    sys.stdin = _old_in
-(_buf.getvalue(), _err.getvalue())
-`);
-  const [stdout, stderr] = pyOut.toJs();
-  return { stdout: String(stdout || ''), stderr: String(stderr || '') };
-}
-
-async function runSqlWithSqlJs(sqlText) {
-  if (!sqlJsFactory) {
-    await loadRuntimeScript('https://cdn.jsdelivr.net/npm/sql.js@1.14.0/dist/sql-wasm.js');
-    if (typeof window.initSqlJs !== 'function') throw new Error('sql.js failed to load.');
-    sqlJsFactory = await window.initSqlJs({
-      locateFile: (file) => `https://cdn.jsdelivr.net/npm/sql.js@1.14.0/dist/${file}`
-    });
-  }
-  const sqliteDb = new sqlJsFactory.Database();
-  try {
-    const results = sqliteDb.exec(sqlText);
-    if (!results || results.length === 0) {
-      return '✓ SQL statements executed successfully (0 SELECT result rows returned).';
-    }
-    return results.map((res, idx) => {
-      const cols = res.columns || [];
-      const rows = res.values || [];
-      const widths = cols.map((c, ci) =>
-        Math.max(String(c).length, ...rows.map(r => String(r[ci] ?? 'NULL').length))
-      );
-      const sep = '+' + widths.map(w => '-'.repeat(w + 2)).join('+') + '+';
-      const fmtRow = (vals) => '| ' + vals.map((v, i) => String(v ?? 'NULL').padEnd(widths[i], ' ')).join(' | ') + ' |';
-      return [
-        results.length > 1 ? `Result Set #${idx + 1}:` : '',
-        sep,
-        fmtRow(cols),
-        sep,
-        ...rows.map(fmtRow),
-        sep
-      ].filter(Boolean).join('\n');
-    }).join('\n\n');
-  } finally {
-    sqliteDb.close();
-  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -461,13 +522,13 @@ document.addEventListener('DOMContentLoaded', () => {
   let subsByLab = readJsonStore(STORAGE_KEYS.SUBS, {});
   let reqsByLab = readJsonStore(STORAGE_KEYS.REQS, {});
 
-  let filterFormat = 'all';
   let filterAccess = 'all';
   let searchTerm = '';
 
   let pendingDeepLinkLabId = new URLSearchParams(window.location.search).get('lab') || '';
   let pendingMainDetected = null;
   let pendingMainFileSummary = null;
+  let pendingQuickLabId = '';
 
   let podiumBadgesState = {
     gold: createMedalSvgUri('gold'),
@@ -479,6 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeWorkspaceLabId = null;
   let activeWorkspaceScreenshot = '';
   let activeWorkspaceChecked = new Set();
+  let activeDetectedMarks = null;
 
   let activeGradingLabId = null;
   let activeInspectorUid = null;
@@ -497,14 +559,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const wsLivePreviewFrame = document.getElementById('wsLivePreviewFrame');
   const wsWebConsole = document.getElementById('wsWebConsole');
-  const wsCodeConsole = document.getElementById('wsCodeConsole');
-  const wsOutputText = document.getElementById('wsOutputText');
-  const wsReportNotes = document.getElementById('wsReportNotes');
 
-  // Show loading skeleton initially until remote snapshot or timeout settles
   if (skeletonEl) {
     skeletonEl.classList.remove('hidden');
-    setTimeout(() => skeletonEl.classList.add('hidden'), 2500);
+    setTimeout(() => skeletonEl.classList.add('hidden'), 2200);
   }
 
   function showToast(msg) {
@@ -548,7 +606,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnCopyLabsRules')?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(LABS_FIRESTORE_RULES_SNIPPET);
-      showToast('✓ Copied /labs rules! Paste inside your Firebase Firestore Rules & Publish.');
+      showToast('✓ Copied /labs rules! Paste inside Firebase Firestore Rules & Publish.');
     } catch {
       window.prompt('Copy these /labs rules into firestore.rules:', LABS_FIRESTORE_RULES_SNIPPET);
     }
@@ -562,10 +620,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const url = `${window.location.origin}${window.location.pathname}?lab=${encodeURIComponent(labId)}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url)
-        .then(() => showToast('✓ Direct Lab invite link copied! Share with classmates.'))
-        .catch(() => window.prompt('Share this direct Lab link with peers:', url));
+        .then(() => showToast('✓ Direct HTML Lab invite link copied!'))
+        .catch(() => window.prompt('Share this direct HTML Lab link:', url));
     } else {
-      window.prompt('Share this direct Lab link with peers:', url);
+      window.prompt('Share this direct HTML Lab link:', url);
     }
   }
 
@@ -621,7 +679,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
   }
 
-  // ===== AUTO-SYNC GRADED POINTS TO LOGGED-IN STUDENT PROFILE =====
+  // ===== AUTO-SYNC GRADED POINTS TO STUDENT PROFILE =====
   async function syncPendingStudentPoints(labList) {
     if (!currentUser) return;
     const uid = currentUser.uid;
@@ -648,7 +706,7 @@ document.addEventListener('DOMContentLoaded', () => {
           await setDoc(doc(db, 'labs', item.labId, 'submissions', uid), { studentSyncedPoints: item.targetSynced }, { merge: true });
         }
         writeJsonStore(STORAGE_KEYS.SUBS, subsByLab);
-        showToast(`🎉 +${totalToAdd} graded Lab points synced to your RISE profile!`);
+        showToast(`🎉 +${totalToAdd} HTML Lab points synced to your RISE profile!`);
       } catch (err) {
         console.warn('Student points sync deferred:', err);
       }
@@ -679,27 +737,35 @@ document.addEventListener('DOMContentLoaded', () => {
     badgeClaimModalOverlay?.classList.remove('active');
   });
 
-  // ===== RENDER LAB CARD & STATS (Shared between Live Grid & Wizard Step 4 Preview) =====
+  // ===== RENDER HTML LAB CARD & STATS =====
   function computeCardProgress(lab, mySub, uid) {
     const totalTasks = Math.max(1, (lab.tasks || []).length);
+    const maxM = Math.max(1, Number(lab.maxMarks) || 25);
     if (mySub) {
       if (mySub.status === 'graded') {
-        const pct = Math.min(100, Math.round(((mySub.score || 0) / Math.max(1, Number(lab.maxMarks) || 25)) * 100));
-        return { pct: 100, label: `Completed · Scored ${mySub.score}/${lab.maxMarks} (${pct}%)` };
+        const pct = Math.min(100, Math.round(((mySub.score || 0) / maxM) * 100));
+        return { pct, label: `Score: ${mySub.score} / ${maxM} Marks (${pct}%)` };
       }
       if (mySub.status === 'submitted') {
-        return { pct: 100, label: `Submitted Online · Pending Review` };
+        if (mySub.detectedScore !== undefined && mySub.detectedScore !== null) {
+          const pct = Math.min(100, Math.round((mySub.detectedScore / maxM) * 100));
+          return { pct, label: `Detected: ${mySub.detectedScore} / ${maxM} (${pct}%)` };
+        }
+        return { pct: 100, label: 'Submitted Online · Pending Review' };
       }
     }
     const draft = lab.isPreview ? null : readJsonStore(`rise_lab_draft_${lab.id}_${uid}`, null);
-    const doneSteps = mySub ? (mySub.checkedTasks || []).length : (draft?.checked?.length || 0);
+    if (draft?.detectedScore !== undefined && draft?.detectedScore !== null) {
+      const pct = Math.min(100, Math.round((draft.detectedScore / maxM) * 100));
+      return { pct, label: `Detected: ${draft.detectedScore} / ${maxM} Marks (${pct}%)` };
+    }
+    const rawDoneSteps = mySub ? (mySub.checkedTasks || []).length : (draft?.checked?.length || 0);
+    const doneSteps = Math.min(totalTasks, Math.max(0, rawDoneSteps));
     const pct = Math.min(100, Math.round((doneSteps / totalTasks) * 100));
     return { pct, label: `Progress: ${doneSteps}/${totalTasks} steps (${pct}%)` };
   }
 
-  function renderLabCardHtml(lab, metaOverride = null) {
-    const fmt = normalizeLabFormat(lab);
-    const meta = metaOverride || FORMAT_META[fmt] || FORMAT_META.web_live;
+  function renderLabCardHtml(lab) {
     const uid = activeUid();
     const isCreator = lab.isPreview ? false : isLabCreator(lab);
     const accessState = lab.isPreview ? (lab.accessMode === 'selective' ? 'locked' : 'approved') : getUserAccessState(lab);
@@ -712,11 +778,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const semLabel = !lab.semester || lab.semester === 'all' ? 'All Sem' : `Sem ${escapeHtml(lab.semester)}`;
     const cd = formatDeadlineCountdown(lab.deadline);
     const prog = computeCardProgress(lab, mySub, uid);
+    const maxM = Number(lab.maxMarks) || 25;
 
     let statusStripHtml = '';
     if (mySub) {
       if (mySub.status === 'graded') {
-        statusStripHtml = `<div class="lab-user-status-strip status-graded"><span>✓ Graded: ${mySub.score}/${lab.maxMarks} Marks</span><span>View Score ↗</span></div>`;
+        const tag = mySub.autoDetected ? '✓ Auto-Detected Score' : '✓ Graded Score';
+        statusStripHtml = `<div class="lab-user-status-strip status-graded"><span>${tag}: ${mySub.score}/${maxM} Marks</span><span>View Medal ↗</span></div>`;
       } else if (mySub.status === 'revision') {
         statusStripHtml = `<div class="lab-user-status-strip status-revision"><span>↺ Revision Requested</span><span>Edit &amp; Resubmit</span></div>`;
       } else {
@@ -724,7 +792,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else if (!isCreator && isSelective && !lab.isPreview) {
       if (accessState === 'approved') {
-        statusStripHtml = `<div class="lab-user-status-strip status-approved"><span>✓ Approved Seat</span><span>Open &amp; Solve</span></div>`;
+        statusStripHtml = `<div class="lab-user-status-strip status-approved"><span>✓ Approved Seat</span><span>Run HTML Lab</span></div>`;
       } else if (accessState === 'pending') {
         statusStripHtml = `<div class="lab-user-status-strip status-pending"><span>⏳ Join Request Pending</span><span>Creator Review</span></div>`;
       } else if (accessState === 'rejected') {
@@ -734,7 +802,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let primaryBtnHtml = '';
     if (accessState === 'creator' || accessState === 'approved') {
-      const label = mySub ? 'Open My Submission →' : (isCreator ? 'Preview Workspace →' : 'Join & Solve →');
+      const label = mySub ? '▶ Open & Run HTML Lab →' : (isCreator ? '▶ Run & Preview Lab →' : '▶ Run HTML Lab →');
       primaryBtnHtml = `<button type="button" class="lab-btn-primary" data-open-ws="${escapeHtml(lab.id)}">${label}</button>`;
     } else if (accessState === 'pending') {
       primaryBtnHtml = `<button type="button" class="lab-btn-primary is-waiting" disabled>⏳ Approval Pending</button>`;
@@ -752,17 +820,15 @@ document.addEventListener('DOMContentLoaded', () => {
       : '';
 
     const initials = String(lab.organizer || 'R').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    const extraCount = fmt === 'report_viva' ? `${(lab.vivaQuestions || []).length}Q` : `${(lab.tasks || []).length}`;
-    const extraLabel = fmt === 'report_viva' ? 'Viva' : 'Steps';
 
     return `
-      <div class="event-card lab-card ${meta.cardClass}">
+      <div class="event-card lab-card fmt-card-web">
         <div class="ec-header">
           <div class="lab-card-badges">
             <span class="lab-access-pill ${isSelective ? 'is-selective' : 'is-open'}">
               ${isSelective ? '🔒 Selective' : '🌐 Open'}
             </span>
-            <span class="lab-subject-pill">${escapeHtml(lab.subject || 'Practical')}</span>
+            <span class="lab-subject-pill">${escapeHtml(lab.subject || 'HTML Lab')}</span>
           </div>
           <span class="lab-countdown-pill ${cd.cls}">${escapeHtml(cd.text)}</span>
         </div>
@@ -771,8 +837,8 @@ document.addEventListener('DOMContentLoaded', () => {
         <p class="ec-desc">${escapeHtml(lab.desc)}</p>
 
         <div class="lab-meta-grid">
-          <span class="lab-meta-item"><span>Marks</span><strong>${Number(lab.maxMarks) || 25}</strong></span>
-          <span class="lab-meta-item"><span>${extraLabel}</span><strong>${extraCount}</strong></span>
+          <span class="lab-meta-item"><span>Marks</span><strong>${maxM}</strong></span>
+          <span class="lab-meta-item"><span>Steps</span><strong>${(lab.tasks || []).length}</strong></span>
           <span class="lab-meta-item"><span>Peers</span><strong>${subs.length}</strong></span>
           <span class="lab-meta-item"><span>Batch</span><strong>${semLabel}</strong></span>
         </div>
@@ -827,38 +893,43 @@ document.addEventListener('DOMContentLoaded', () => {
     setStat('statMyScore', myScoreSum);
   }
 
-  // ===== INITIALIZE 4-STEP WIZARD =====
+  async function persistNewHtmlLab(newLabPayload) {
+    let createdId = 'local_lab_' + Date.now();
+    let syncedRemote = false;
+    try {
+      const ref = await addDoc(collection(db, 'labs'), newLabPayload);
+      createdId = ref.id;
+      syncedRemote = true;
+    } catch (err) {
+      console.warn('Firestore labs write fallback:', err);
+      showCloudRulesNoticeIfNeeded(err);
+    }
+
+    const cachedLab = { id: createdId, ...newLabPayload, _localOwner: true };
+    const existingCache = readJsonStore(STORAGE_KEYS.LABS, []);
+    writeJsonStore(STORAGE_KEYS.LABS, [cachedLab, ...existingCache.filter(l => l.id !== createdId)]);
+
+    mergeAllLabs();
+    return { createdId, syncedRemote, cachedLab };
+  }
+
+  // ===== INITIALIZE 4-STEP HTML LAB WIZARD =====
   const wizardCtrl = initCreateWizard({
     getUserProfile: () => userProfile,
     getActiveUid: () => activeUid(),
     podiumBadgesState,
     createMedalSvgUri,
     compressImageFile,
-    renderPreviewCardHtml: (previewLab) => renderLabCardHtml(previewLab),
     showToast,
     onPublishLab: async (newLabPayload) => {
-      let createdId = 'local_lab_' + Date.now();
-      let syncedRemote = false;
-      try {
-        const ref = await addDoc(collection(db, 'labs'), newLabPayload);
-        createdId = ref.id;
-        syncedRemote = true;
-      } catch (err) {
-        console.warn('Firestore labs write fallback:', err);
-        showCloudRulesNoticeIfNeeded(err);
-      }
-
-      const cachedLab = { id: createdId, ...newLabPayload, _localOwner: true };
-      const existingCache = readJsonStore(STORAGE_KEYS.LABS, []);
-      writeJsonStore(STORAGE_KEYS.LABS, [cachedLab, ...existingCache.filter(l => l.id !== createdId)]);
-
-      if (!syncedRemote) mergeAllLabs();
+      const { createdId, syncedRemote } = await persistNewHtmlLab(newLabPayload);
       closeAllModals();
-      showToast(syncedRemote ? '✓ Published live for all campus peers!' : '✓ Saved locally (publish Firestore rules for cross-account sync).');
+      showToast(syncedRemote ? '✓ HTML Lab published & launched!' : '✓ HTML Lab saved & running live!');
+      openWorkspaceModal(createdId, 'live');
     }
   });
 
-  // ===== MAIN PAGE DROPZONE INTEGRATION =====
+  // ===== MAIN PAGE HTML-ONLY DROPZONE (Upload -> Auto-Build -> Run Live Lab Immediately!) =====
   attachDropzoneController({
     zoneEl: document.getElementById('mainUploadDropzone'),
     inputEl: document.getElementById('mainUploadInput'),
@@ -878,25 +949,86 @@ document.addEventListener('DOMContentLoaded', () => {
         textContent,
         onProgress: setProgress
       });
-      setProgress(95, 'Extracting lab fields...');
+      setProgress(92, 'Detecting HTML lab & marks...');
       pendingMainDetected = detectLabStructure({
         fileName: file.name,
         ext,
-        rawText: unpacked.rawText,
-        files: unpacked.files
+        rawText: unpacked.rawText
       });
-      pendingMainFileSummary = { name: file.name, size: file.size, status: 'Detected ✓' };
+
+      const f = pendingMainDetected.fields;
+      const baseNameTitle = file.name.replace(/\.(html?|HTM?)$/i, '').replace(/[_-]+/g, ' ').trim() || 'Uploaded HTML Lab';
+      const resolvedTitle = f.title || baseNameTitle;
+      const explicitMax = Boolean(f.maxMarks);
+      const resolvedMarks = f.maxMarks || 25;
+      const resolvedTasks = (f.tasks && f.tasks.length > 0)
+        ? f.tasks.map(t => ({
+            title: t.title,
+            expected: t.expected || 'Completed in HTML lab',
+            marks: t.marks || Math.max(1, Math.round(resolvedMarks / f.tasks.length))
+          }))
+        : [
+            { title: `Run ${file.name} in Live Sandbox`, expected: 'HTML lab executes cleanly', marks: Math.ceil(resolvedMarks * 0.5) },
+            { title: 'Auto-Detect & Record Earned Marks', expected: 'Score detected from running HTML lab', marks: Math.max(1, resolvedMarks - Math.ceil(resolvedMarks * 0.5)) }
+          ];
+
+      const instantLabPayload = {
+        labFormat: 'web_live',
+        name: resolvedTitle,
+        organizer: (userProfile.name && userProfile.name !== 'RISE Scholar') ? userProfile.name : (localStorage.getItem('studentName') || 'Student Mentor'),
+        creatorUid: activeUid(),
+        subject: f.subject || 'HTML Live Lab',
+        maxMarks: resolvedMarks,
+        _defaultMaxMarks: !explicitMax,
+        _autoCreatedFromHtml: true,
+        sourceFileName: file.name,
+        detectedMarksSource: f.detectedMarksSource || '',
+        deadline: f.deadline || '',
+        desc: f.aim || `Uploaded HTML file (${file.name}). Run & interact with the practical below to auto-detect marks and show your score on RISE.`,
+        semester: 'all',
+        accessMode: 'open',
+        allowedRolls: [],
+        approvedUids: [],
+        tasks: resolvedTasks,
+        badgeMode: 'podium',
+        podiumBadges: { ...podiumBadgesState },
+        badgeImage: null,
+        starterWeb: f.webFiles,
+        createdAt: new Date().toISOString()
+      };
+
+      setProgress(97, 'Launching live HTML lab...');
+      const { createdId } = await persistNewHtmlLab(instantLabPayload);
+      pendingQuickLabId = createdId;
+
+      pendingMainFileSummary = {
+        name: file.name,
+        size: file.size,
+        status: f.detectedMarksSource ? `Detected ${resolvedMarks} Marks ✓` : `Ready (${resolvedMarks} Marks)`
+      };
+
+      document.getElementById('btnRunMainUploadNow')?.classList.remove('hidden');
       document.getElementById('btnOpenWizardWithUpload')?.classList.remove('hidden');
-      showToast(`✓ Detected ${pendingMainDetected.fields.format === 'web_live' ? 'Web Studio' : pendingMainDetected.fields.format === 'code_algo' ? 'Code & Test Cases' : 'Report & Viva'} from ${file.name}!`);
-      wizardCtrl?.openWizard({
-        detectedPayload: pendingMainDetected,
-        fileSummary: pendingMainFileSummary
-      });
+      showToast(`✓ Running "${resolvedTitle}" (${resolvedMarks} Marks detected) as live HTML lab!`);
+      openWorkspaceModal(createdId, 'live');
     },
     onFileCleared: () => {
       pendingMainDetected = null;
       pendingMainFileSummary = null;
+      pendingQuickLabId = '';
+      document.getElementById('btnRunMainUploadNow')?.classList.add('hidden');
       document.getElementById('btnOpenWizardWithUpload')?.classList.add('hidden');
+    }
+  });
+
+  document.getElementById('btnRunMainUploadNow')?.addEventListener('click', () => {
+    if (pendingQuickLabId && allLabs.some(l => l.id === pendingQuickLabId)) {
+      openWorkspaceModal(pendingQuickLabId, 'live');
+    } else if (pendingMainDetected) {
+      wizardCtrl?.openWizard({
+        detectedPayload: pendingMainDetected,
+        fileSummary: pendingMainFileSummary
+      });
     }
   });
 
@@ -914,36 +1046,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('mainUploadInput')?.click();
   });
 
-  // ===== FILTER & FORMAT SHOWCASE LISTENERS =====
-  function setFormatFilter(fmtKey) {
-    filterFormat = fmtKey || 'all';
-    document.getElementById('btnShowAllFormats')?.classList.toggle('active', filterFormat === 'all');
-    document.querySelectorAll('#labsFormatFilterBar [data-format]').forEach(t => {
-      t.classList.toggle('active', t.dataset.format === filterFormat);
-    });
-    renderLabs();
-  }
-
-  document.getElementById('btnShowAllFormats')?.addEventListener('click', () => setFormatFilter('all'));
-
-  document.querySelectorAll('#labsFormatFilterBar [data-format]').forEach(card => {
-    card.addEventListener('click', (e) => {
-      const createBtn = e.target.closest('[data-create-format]');
-      if (createBtn) {
-        e.stopPropagation();
-        wizardCtrl?.openWizard({ preselectedFormat: createBtn.dataset.createFormat });
-        return;
-      }
-      setFormatFilter(filterFormat === card.dataset.format ? 'all' : card.dataset.format);
-    });
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        setFormatFilter(filterFormat === card.dataset.format ? 'all' : card.dataset.format);
-      }
-    });
-  });
-
   document.querySelectorAll('#labsAccessFilterBar .lab-subj-pill').forEach(pill => {
     pill.addEventListener('click', () => {
       document.querySelectorAll('#labsAccessFilterBar .lab-subj-pill').forEach(p => p.classList.remove('active'));
@@ -958,19 +1060,19 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLabs();
   });
 
-  // ===== MERGE & RENDER LABS =====
+  // ===== MERGE & RENDER HTML LABS =====
   function mergeAllLabs() {
     const localLabs = readJsonStore(STORAGE_KEYS.LABS, []);
     const map = new Map();
     if (!remoteLabsLoaded || remoteLabs.length === 0) {
       SEED_LABS.forEach(l => map.set(l.id, l));
     }
-    remoteLabs.forEach(l => map.set(l.id, l));
-    localLabs.forEach(l => {
+    remoteLabs.filter(isHtmlCapableLab).forEach(l => map.set(l.id, l));
+    localLabs.filter(isHtmlCapableLab).forEach(l => {
       if (!map.has(l.id)) map.set(l.id, l);
     });
     allLabs = Array.from(map.values())
-      .map(l => ({ ...l, labFormat: normalizeLabFormat(l) }))
+      .map(l => ({ ...l, labFormat: 'web_live' }))
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
     if (skeletonEl && remoteLabsLoaded) skeletonEl.classList.add('hidden');
@@ -985,7 +1087,7 @@ document.addEventListener('DOMContentLoaded', () => {
     pendingDeepLinkLabId = '';
     try { window.history.replaceState({}, '', window.location.pathname); } catch {}
     const state = getUserAccessState(found);
-    if (state === 'creator' || state === 'approved') openWorkspaceModal(found.id);
+    if (state === 'creator' || state === 'approved') openWorkspaceModal(found.id, 'live');
     else if (state === 'pending') showToast(`Access request for "${found.name}" is pending creator approval.`);
     else openRequestAccessModal(found.id);
   }
@@ -995,17 +1097,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const uid = activeUid();
     updateHeroStats();
 
-    const webCount = allLabs.filter(l => l.labFormat === 'web_live').length;
-    const codeCount = allLabs.filter(l => l.labFormat === 'code_algo').length;
-    const repCount = allLabs.filter(l => l.labFormat === 'report_viva').length;
-
     const setEl = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
     setEl('countFormatAll', allLabs.length);
-    setEl('countFormatWeb', webCount);
-    setEl('countFormatCode', codeCount);
-    setEl('countFormatReport', repCount);
 
-    const applySecondaryFilters = (lab) => {
+    const applyFilters = (lab) => {
       if (filterAccess === 'open' && (lab.accessMode || 'open') !== 'open') return false;
       if (filterAccess === 'selective' && lab.accessMode !== 'selective') return false;
       if (filterAccess === 'created' && !isLabCreator(lab)) return false;
@@ -1017,49 +1112,32 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     };
 
-    const formatOrder = filterFormat === 'all' ? ['web_live', 'code_algo', 'report_viva'] : [filterFormat];
+    const filteredLabs = allLabs.filter(applyFilters);
+    const cardsHtml = filteredLabs.map(lab => renderLabCardHtml(lab)).join('');
+    const createTileHtml = `
+      <div class="lab-card-create-slot" id="btnGridCreateHtmlLab" role="button" tabindex="0">
+        <div class="add-icon-wrap">+</div>
+        <strong>+ Create / Upload HTML Lab</strong>
+        <span>Upload an <code>.html</code> / <code>.htm</code> file or build a new live HTML practical with auto marks detection.</span>
+      </div>
+    `;
 
-    labsSectionsHost.innerHTML = formatOrder.map(fmtKey => {
-      const meta = FORMAT_META[fmtKey];
-      const labsInFmt = allLabs.filter(l => l.labFormat === fmtKey && applySecondaryFilters(l));
-      const cardsHtml = labsInFmt.map(lab => renderLabCardHtml(lab, meta)).join('');
-      const createTileHtml = `
-        <div class="lab-card-create-slot" data-sec-create="${fmtKey}" role="button" tabindex="0">
-          <div class="add-icon-wrap">+</div>
-          <strong>${escapeHtml(meta.addLabel)}</strong>
-          <span>${labsInFmt.length === 0 ? 'No matching labs yet — click to create in this format.' : meta.desc}</span>
-        </div>
-      `;
+    labsSectionsHost.innerHTML = `
+      <div class="lab-section-grid">${cardsHtml}${createTileHtml}</div>
+    `;
 
-      return `
-        <section class="lab-format-section ${meta.sectionClass}">
-          <div class="lfs-header">
-            <div>
-              <div class="lfs-title-row">
-                <span class="fmt-pill ${meta.pillClass}">${meta.badge}</span>
-                <h2>${meta.title}</h2>
-              </div>
-              <p class="lfs-sub">${meta.desc}</p>
-            </div>
-            <button type="button" class="lfs-add-btn" data-sec-create="${fmtKey}">${meta.addLabel}</button>
-          </div>
-          <div class="lab-section-grid">${cardsHtml}${createTileHtml}</div>
-        </section>
-      `;
-    }).join('');
+    const slot = document.getElementById('btnGridCreateHtmlLab');
+    if (slot) {
+      slot.addEventListener('click', () => wizardCtrl?.openWizard());
+      slot.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          wizardCtrl?.openWizard();
+        }
+      });
+    }
 
-    labsSectionsHost.querySelectorAll('[data-sec-create]').forEach(btn => {
-      btn.addEventListener('click', () => wizardCtrl?.openWizard({ preselectedFormat: btn.dataset.secCreate }));
-      if (btn.classList.contains('lab-card-create-slot')) {
-        btn.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            wizardCtrl?.openWizard({ preselectedFormat: btn.dataset.secCreate });
-          }
-        });
-      }
-    });
-    labsSectionsHost.querySelectorAll('[data-open-ws]').forEach(btn => btn.addEventListener('click', () => openWorkspaceModal(btn.dataset.openWs)));
+    labsSectionsHost.querySelectorAll('[data-open-ws]').forEach(btn => btn.addEventListener('click', () => openWorkspaceModal(btn.dataset.openWs, 'live')));
     labsSectionsHost.querySelectorAll('[data-req-lab]').forEach(btn => btn.addEventListener('click', () => openRequestAccessModal(btn.dataset.reqLab)));
     labsSectionsHost.querySelectorAll('[data-manage-lab]').forEach(btn => btn.addEventListener('click', () => openGradingModal(btn.dataset.manageLab, 'submissions')));
     labsSectionsHost.querySelectorAll('[data-board-lab]').forEach(btn => btn.addEventListener('click', () => openGradingModal(btn.dataset.boardLab, 'scoreboard')));
@@ -1069,13 +1147,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function handleDeleteLab(labId) {
     const lab = allLabs.find(l => l.id === labId);
-    if (!lab || !confirm(`Delete lab "${lab.name}"?`)) return;
+    if (!lab || !confirm(`Delete HTML lab "${lab.name}"?`)) return;
     try { await deleteDoc(doc(db, 'labs', labId)); } catch (err) { console.warn('Delete note:', err); }
     const existingCache = readJsonStore(STORAGE_KEYS.LABS, []);
     writeJsonStore(STORAGE_KEYS.LABS, existingCache.filter(l => l.id !== labId));
     remoteLabs = remoteLabs.filter(l => l.id !== labId);
+    if (pendingQuickLabId === labId) pendingQuickLabId = '';
     mergeAllLabs();
-    showToast('Lab removed.');
+    showToast('HTML Lab removed.');
   }
 
   // ===== SELECTIVE REQUEST ACCESS =====
@@ -1084,7 +1163,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!lab) return;
     activeRequestLabId = labId;
     document.getElementById('reqLabTitleLabel').textContent =
-      `Selective Lab: "${lab.name}". Send your Roll No. to request creator approval${lab.allowedRolls?.length ? ' (or auto-enter if pre-approved)' : ''}.`;
+      `Selective HTML Lab: "${lab.name}". Send your Roll No. to request creator approval${lab.allowedRolls?.length ? ' (or auto-enter if pre-approved)' : ''}.`;
     document.getElementById('reqStudentName').value = userProfile.name || '';
     document.getElementById('reqStudentRoll').value = userProfile.rollNumber || '';
     document.getElementById('reqStudentSem').value = String(userProfile.semester || '1');
@@ -1124,14 +1203,14 @@ document.addEventListener('DOMContentLoaded', () => {
     closeAllModals();
     renderLabs();
     if (autoApproved) {
-      showToast('✓ Pre-approved roll matched! Entering lab workspace...');
-      openWorkspaceModal(lab.id);
+      showToast('✓ Pre-approved roll matched! Running HTML Lab...');
+      openWorkspaceModal(lab.id, 'live');
     } else {
-      showToast('✓ Join request sent to creator! Wait for approval.');
+      showToast('✓ Join request sent to creator!');
     }
   });
 
-  // ===== SPACIOUS WORKSPACE STUDIO WITH CODEMIRROR + PYODIDE + SQL.JS =====
+  // ===== SPACIOUS HTML LIVE RUNNER & AUTO-MARKS DETECTOR WORKSPACE =====
   let wsDraftTimer = null;
   function saveWorkspaceDraft() {
     if (!activeWorkspaceLabId) return;
@@ -1142,13 +1221,11 @@ document.addEventListener('DOMContentLoaded', () => {
         webHtml: wsCmHtml?.getValue() || '',
         webCss: wsCmCss?.getValue() || '',
         webJs: wsCmJs?.getValue() || '',
-        code: wsCmCode?.getValue() || '',
-        outputText: wsOutputText?.value || '',
-        reportNotes: wsReportNotes?.value || '',
-        vivaAnswers: collectVivaAnswersFromUi(),
         repoLink: document.getElementById('wsRepoLink')?.value || '',
         checked: Array.from(activeWorkspaceChecked),
-        screenshot: activeWorkspaceScreenshot || ''
+        screenshot: activeWorkspaceScreenshot || '',
+        detectedScore: activeDetectedMarks ? activeDetectedMarks.score : null,
+        detectedMax: activeDetectedMarks ? activeDetectedMarks.maxMarks : null
       };
       writeJsonStore(key, draft);
       const badge = document.getElementById('wsDraftStatus');
@@ -1159,23 +1236,177 @@ document.addEventListener('DOMContentLoaded', () => {
   const wsCmHtml = createCodeMirrorWrapper(document.getElementById('wsWebHtmlEditor'), 'xml', saveWorkspaceDraft);
   const wsCmCss = createCodeMirrorWrapper(document.getElementById('wsWebCssEditor'), 'css', saveWorkspaceDraft);
   const wsCmJs = createCodeMirrorWrapper(document.getElementById('wsWebJsEditor'), 'javascript', saveWorkspaceDraft);
-  const wsCmCode = createCodeMirrorWrapper(document.getElementById('wsCodeEditor'), 'text/x-python', saveWorkspaceDraft);
+
+  function updateDetectedMarksCardUi(lab, scoreVal, maxVal, sourceLabel = '', detailText = '') {
+    const card = document.getElementById('wsDetectedMarksCard');
+    const badge = document.getElementById('wsDetectedMarksBadge');
+    const scoreEl = document.getElementById('wsDetectedMarksScore');
+    const pctEl = document.getElementById('wsDetectedMarksPct');
+    const barEl = document.getElementById('wsDetectedMarksBar');
+    const metaEl = document.getElementById('wsDetectedMarksMeta');
+    const saveBtn = document.getElementById('btnSaveDetectedScore');
+    const labMax = Math.max(1, Number(lab?.maxMarks) || 25);
+
+    if (scoreVal === null || scoreVal === undefined) {
+      card?.classList.remove('is-detected');
+      if (badge) badge.textContent = 'Listening...';
+      if (scoreEl) scoreEl.textContent = `— / ${labMax}`;
+      if (pctEl) pctEl.textContent = '0%';
+      const hdrPill = document.getElementById('wsHeaderMarksPill');
+      if (hdrPill) hdrPill.textContent = `🎯 Marks: — / ${labMax}`;
+      if (barEl) barEl.style.width = '0%';
+      if (metaEl) metaEl.textContent = `Interact with the running HTML lab to automatically detect your score (Max: ${labMax} Marks) and show it on RISE.`;
+      saveBtn?.classList.add('hidden');
+      return;
+    }
+
+    const effMax = Math.max(1, Number(maxVal) || labMax);
+    const pct = Math.min(100, Math.max(0, Math.round((scoreVal / effMax) * 100)));
+    card?.classList.add('is-detected');
+    if (badge) badge.textContent = '✓ Marks Detected';
+    if (scoreEl) scoreEl.textContent = `${scoreVal} / ${effMax} Marks`;
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    const hdrPill = document.getElementById('wsHeaderMarksPill');
+    if (hdrPill) hdrPill.textContent = `✓ ${scoreVal} / ${effMax} Marks (${pct}%)`;
+    if (barEl) barEl.style.width = `${pct}%`;
+    if (metaEl) {
+      metaEl.textContent = `Detected via ${sourceLabel || 'HTML Lab'}${detailText ? `: "${detailText}"` : ''}. Score is shown live on your RISE Lab Card & Hero Scoreboard.`;
+    }
+    saveBtn?.classList.remove('hidden');
+  }
+
+  function updateWorkspaceStatusBanner(lab, mySub) {
+    const banner = document.getElementById('wsStatusBanner');
+    if (!banner) return;
+    const maxM = Number(lab.maxMarks) || 25;
+    banner.className = 'lab-status-banner';
+    if (!mySub) {
+      banner.classList.add('hidden');
+      banner.innerHTML = '';
+      return;
+    }
+    if (mySub.status === 'graded') {
+      const label = mySub.autoDetected ? '✓ Auto-Detected Score' : '✓ Graded Score';
+      banner.classList.add('status-graded');
+      banner.innerHTML = `
+        <div><strong>${label}: ${mySub.score} / ${maxM} Marks</strong>${mySub.feedback ? ` · ${escapeHtml(mySub.feedback)}` : ''}</div>
+        <button type="button" class="lab-btn-manage" id="btnWsClaimBadge">🏅 View &amp; Claim Medal</button>
+      `;
+      document.getElementById('btnWsClaimBadge')?.addEventListener('click', () => openBadgeClaimModalForLab(lab, mySub));
+    } else if (mySub.status === 'revision') {
+      banner.classList.add('status-revision');
+      banner.innerHTML = `<div><strong>↺ Revision Requested</strong>${mySub.feedback ? ` · ${escapeHtml(mySub.feedback)}` : ''}</div>`;
+    } else {
+      banner.classList.add('status-submitted');
+      banner.innerHTML = `<div><strong>📝 Submitted Online</strong> · You can keep running &amp; updating anytime.</div>`;
+    }
+  }
+
+  async function applyDetectedMarksToLab(lab, rawScore, rawMax, sourceLabel, detailText, announce = true) {
+    if (!lab) return;
+    const uid = activeUid();
+    let targetMax = Math.max(1, Number(lab.maxMarks) || 25);
+
+    if (rawMax && Number(rawMax) >= 1 && (lab._defaultMaxMarks || Number(rawMax) === targetMax)) {
+      targetMax = Math.round(Number(rawMax));
+      if (lab.maxMarks !== targetMax) {
+        lab.maxMarks = targetMax;
+        lab._defaultMaxMarks = false;
+        const localCache = readJsonStore(STORAGE_KEYS.LABS, []);
+        writeJsonStore(STORAGE_KEYS.LABS, localCache.map(item => item.id === lab.id ? { ...item, maxMarks: targetMax, _defaultMaxMarks: false } : item));
+        const metaEl = document.getElementById('wsLabMeta');
+        if (metaEl) metaEl.textContent = `Created by ${lab.organizer || 'Mentor'} · ${lab.subject || 'HTML Live Lab'} · Max ${targetMax} Marks${lab.deadline ? ` · Due ${lab.deadline}` : ''}`;
+      }
+    }
+
+    const scaledScore = (rawMax && Number(rawMax) > 0 && Number(rawMax) !== targetMax)
+      ? Math.round((Number(rawScore) / Number(rawMax)) * targetMax)
+      : Math.round(Number(rawScore));
+    const finalScore = Math.max(0, Math.min(targetMax, scaledScore));
+
+    activeDetectedMarks = {
+      score: finalScore,
+      maxMarks: targetMax,
+      rawScore: Number(rawScore),
+      rawMax: rawMax ? Number(rawMax) : targetMax,
+      source: sourceLabel || 'HTML Lab'
+    };
+
+    updateDetectedMarksCardUi(lab, finalScore, targetMax, sourceLabel, detailText);
+
+    const html = wsCmHtml?.getValue() || lab.starterWeb?.html || '';
+    const css = wsCmCss?.getValue() || lab.starterWeb?.css || '';
+    const js = wsCmJs?.getValue() || lab.starterWeb?.js || '';
+    const prevSub = (subsByLab[lab.id] || {})[uid] || {};
+    const studentName = (document.getElementById('wsSubmitName')?.value || userProfile.name || 'RISE Scholar').trim();
+    const rollNumber = (document.getElementById('wsSubmitRoll')?.value || userProfile.rollNumber || '').trim();
+
+    const subObj = {
+      uid,
+      labFormat: 'web_live',
+      studentName,
+      rollNumber,
+      semester: userProfile.semester,
+      webFiles: { html, css, js, headAssets: lab.starterWeb?.headAssets || '' },
+      code: buildWebSandboxDocument({ html, css, js, headAssets: lab.starterWeb?.headAssets || '' }, '', '', false),
+      outputText: `Auto-Detected HTML Score: ${finalScore} / ${targetMax} (${sourceLabel || 'HTML Lab'})`,
+      repoLink: safeExternalUrl(document.getElementById('wsRepoLink')?.value || '') || '',
+      screenshotBase64: activeWorkspaceScreenshot || '',
+      checkedTasks: Array.from(activeWorkspaceChecked),
+      status: 'graded',
+      autoDetected: true,
+      detectedScore: finalScore,
+      detectedSource: sourceLabel || 'HTML Lab',
+      score: finalScore,
+      maxMarks: targetMax,
+      feedback: `Auto-detected from running HTML lab (${finalScore}/${targetMax} Marks)`,
+      awardedDeltaPoints: Math.max(1, finalScore),
+      studentSyncedPoints: prevSub.studentSyncedPoints || 0,
+      submittedAt: new Date().toISOString(),
+      gradedAt: new Date().toISOString()
+    };
+
+    if (!subsByLab[lab.id]) subsByLab[lab.id] = {};
+    subsByLab[lab.id][uid] = subObj;
+    writeJsonStore(STORAGE_KEYS.SUBS, subsByLab);
+
+    try {
+      await setDoc(doc(db, 'labs', lab.id, 'submissions', uid), subObj, { merge: true });
+      await syncPendingStudentPoints([lab]);
+    } catch (err) {
+      showCloudRulesNoticeIfNeeded(err);
+    }
+
+    updateWorkspaceStatusBanner(lab, subObj);
+    saveWorkspaceDraft();
+    renderLabs();
+    if (announce) {
+      showToast(`🏆 Detected Marks: ${finalScore} / ${targetMax} — shown on RISE!`);
+    }
+  }
 
   window.addEventListener('message', (event) => {
     if (!wsLivePreviewFrame || event.source !== wsLivePreviewFrame.contentWindow) return;
-    if (event.data && event.data.type === 'rise-lab-console' && wsWebConsole) {
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === 'rise-lab-console' && wsWebConsole) {
       wsWebConsole.classList.remove('hidden');
-      const prefix = event.data.level === 'error' ? '[Error] ' : '> ';
-      wsWebConsole.textContent += (wsWebConsole.textContent ? '\n' : '') + prefix + event.data.text;
+      const prefix = msg.level === 'error' ? '[Error] ' : '> ';
+      wsWebConsole.textContent += (wsWebConsole.textContent ? '\n' : '') + prefix + msg.text;
+    }
+
+    if (msg.type === 'rise-lab-marks') {
+      const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
+      if (!lab) return;
+      if (wsWebConsole) {
+        wsWebConsole.classList.remove('hidden');
+        const txt = `🏆 [Marks Detected] ${msg.score}${msg.maxMarks ? ` / ${msg.maxMarks}` : ''} (${msg.source || 'HTML'})`;
+        wsWebConsole.textContent += (wsWebConsole.textContent ? '\n' : '') + txt;
+      }
+      applyDetectedMarksToLab(lab, msg.score, msg.maxMarks, msg.source, msg.detail, true);
     }
   });
-
-  function collectVivaAnswersFromUi() {
-    return Array.from(document.querySelectorAll('#wsVivaAnswersList [data-viva-idx]')).map(ta => ({
-      question: ta.dataset.vivaQ || '',
-      answer: ta.value || ''
-    }));
-  }
 
   function renderWorkspaceTasks(lab) {
     const list = document.getElementById('wsTasksList');
@@ -1227,45 +1458,38 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function setWorkspaceViewMode(mode = 'live') {
+    const isCode = mode === 'code';
+    document.getElementById('wsModeLiveBtn')?.classList.toggle('active', !isCode);
+    document.getElementById('wsModeCodeBtn')?.classList.toggle('active', isCode);
+    document.getElementById('wsWebCodeTabs')?.classList.toggle('hidden', !isCode);
+    document.getElementById('wsCodeEditorsPanel')?.classList.toggle('hidden', !isCode);
+    if (isCode) {
+      wsCmHtml?.refresh();
+      wsCmCss?.refresh();
+      wsCmJs?.refresh();
+    }
+  }
+
   function runWebSandboxPreview() {
     if (!wsLivePreviewFrame) return;
+    const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
     if (wsWebConsole) wsWebConsole.textContent = '';
     const html = wsCmHtml?.getValue() || '';
     const css = wsCmCss?.getValue() || '';
     const js = wsCmJs?.getValue() || '';
-    wsLivePreviewFrame.srcdoc = buildWebSandboxDocument(html, css, js, true);
+    const headAssets = lab?.starterWeb?.headAssets || '';
+    const bodyAttrs = lab?.starterWeb?.bodyAttrs || '';
+    wsLivePreviewFrame.srcdoc = buildWebSandboxDocument({ html, css, js, headAssets, bodyAttrs }, '', '', true);
     if (wsWebConsole) {
-      wsWebConsole.textContent = '✓ Live HTML + CSS + JS preview rendered in sandbox.';
+      wsWebConsole.textContent = '▶ HTML Lab running in isolated sandbox — watching for marks...';
       wsWebConsole.classList.remove('hidden');
     }
+    const pill = document.getElementById('wsSandboxStatePill');
+    if (pill) pill.textContent = 'Running Live ✓';
   }
 
-  function updateWorkspaceRuntimeInfo(subject) {
-    const s = String(subject || '');
-    const badgeEl = document.getElementById('wsRuntimeEngineBadge');
-    const runBtn = document.getElementById('btnRunCodeCheck');
-    const noticeEl = document.getElementById('wsCompilerBackendNotice');
-
-    if (s === 'Python') {
-      if (badgeEl) badgeEl.textContent = '🐍 Pyodide Python WASM';
-      if (runBtn) runBtn.textContent = '▶ Run Python (Pyodide)';
-      noticeEl?.classList.add('hidden');
-    } else if (s === 'SQL' || s === 'DBMS / SQL') {
-      if (badgeEl) badgeEl.textContent = '🗄️ sql.js SQLite Engine';
-      if (runBtn) runBtn.textContent = '▶ Execute SQL (sql.js)';
-      noticeEl?.classList.add('hidden');
-    } else {
-      if (badgeEl) badgeEl.textContent = '⚙ Compiled Language';
-      if (runBtn) runBtn.textContent = '✓ Check Syntax Structure';
-      if (noticeEl) {
-        noticeEl.innerHTML =
-          `<strong>Compiler Backend Required for ${escapeHtml(s)}:</strong> Static browser pages cannot natively compile and run <code>C / C++ / Java</code> binaries safely without a server sandbox, so RISE never fakes output. To enable one-click compilation, connect a backend endpoint wrapping <strong>Judge0 CE</strong>, <strong>Piston</strong>, or a containerized <code>gcc/g++/javac</code> API (store any API keys strictly on the backend, never in client JS).`;
-        noticeEl.classList.remove('hidden');
-      }
-    }
-  }
-
-  function openWorkspaceModal(labId) {
+  function openWorkspaceModal(labId, initialMode = 'live') {
     const lab = allLabs.find(l => l.id === labId);
     if (!lab) return;
     const accState = getUserAccessState(lab);
@@ -1275,103 +1499,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     activeWorkspaceLabId = labId;
-    const fmt = lab.labFormat;
-    const meta = FORMAT_META[fmt] || FORMAT_META.web_live;
     const uid = activeUid();
     const mySub = (subsByLab[labId] || {})[uid];
     const draft = readJsonStore(`rise_lab_draft_${labId}_${uid}`, null);
 
     document.getElementById('wsLabTitle').textContent = lab.name;
     document.getElementById('wsLabMeta').textContent =
-      `Created by ${lab.organizer || 'Mentor'} · Subject: ${lab.subject} · Max ${lab.maxMarks} Marks${lab.deadline ? ` · Due ${lab.deadline}` : ''}`;
+      `Created by ${lab.organizer || 'Mentor'} · ${lab.subject || 'HTML Live Lab'} · Max ${lab.maxMarks} Marks${lab.deadline ? ` · Due ${lab.deadline}` : ''}`;
     document.getElementById('wsLabDesc').textContent = lab.desc || '';
 
     document.getElementById('wsBadgesRow').innerHTML = `
-      <span class="fmt-pill ${meta.pillClass}">${meta.badge}</span>
+      <span class="fmt-pill fmt-pill-web">HTML-ONLY LAB</span>
       <span class="lab-access-pill ${lab.accessMode === 'selective' ? 'is-selective' : 'is-open'}">
         ${lab.accessMode === 'selective' ? '🔒 Selective Lab' : '🌐 Open Lab'}
       </span>
-      <span class="lab-subject-pill">${escapeHtml(lab.subject)}</span>
+      <span class="lab-subject-pill">${escapeHtml(lab.subject || 'HTML Live Lab')}</span>
     `;
 
     document.getElementById('btnWsShareLink').onclick = () => copyLabShareLink(lab.id);
+    updateWorkspaceStatusBanner(lab, mySub);
 
-    const banner = document.getElementById('wsStatusBanner');
-    if (banner) {
-      banner.className = 'lab-status-banner';
-      if (!mySub) {
-        banner.classList.add('hidden');
-        banner.innerHTML = '';
-      } else if (mySub.status === 'graded') {
-        banner.classList.add('status-graded');
-        banner.innerHTML = `
-          <div><strong>✓ Graded: ${mySub.score} / ${lab.maxMarks} Marks</strong>${mySub.feedback ? ` · Feedback: "${escapeHtml(mySub.feedback)}"` : ''}</div>
-          <button type="button" class="lab-btn-manage" id="btnWsClaimBadge">🏅 View &amp; Claim Medal</button>
-        `;
-        document.getElementById('btnWsClaimBadge')?.addEventListener('click', () => openBadgeClaimModalForLab(lab, mySub));
-      } else if (mySub.status === 'revision') {
-        banner.classList.add('status-revision');
-        banner.innerHTML = `<div><strong>↺ Revision Requested</strong>${mySub.feedback ? ` · Feedback: "${escapeHtml(mySub.feedback)}"` : ''}</div>`;
-      } else {
-        banner.classList.add('status-submitted');
-        banner.innerHTML = `<div><strong>📝 Submitted Online</strong> · You can edit &amp; resubmit anytime until graded.</div>`;
-      }
-    }
+    const sw = lab.starterWeb || DEFAULT_WEB_STARTER;
+    wsCmHtml?.setValue(mySub?.webFiles?.html ?? draft?.webHtml ?? sw.html ?? '');
+    wsCmCss?.setValue(mySub?.webFiles?.css ?? draft?.webCss ?? sw.css ?? '');
+    wsCmJs?.setValue(mySub?.webFiles?.js ?? draft?.webJs ?? sw.js ?? '');
 
-    const testCasePanel = document.getElementById('wsTestCasePanel');
-    const proofGuidePanel = document.getElementById('wsProofGuidePanel');
-    if (fmt === 'code_algo' && (lab.sampleInput || lab.expectedOutput)) {
-      testCasePanel?.classList.remove('hidden');
-      document.getElementById('wsSampleInputText').textContent = lab.sampleInput || '(None specified)';
-      document.getElementById('wsExpectedOutputText').textContent = lab.expectedOutput || '(See description)';
+    if (mySub?.score !== null && mySub?.score !== undefined) {
+      activeDetectedMarks = { score: mySub.score, maxMarks: lab.maxMarks, source: mySub.detectedSource || 'Saved Score' };
+      updateDetectedMarksCardUi(lab, mySub.score, lab.maxMarks, mySub.detectedSource || 'Saved on RISE', mySub.feedback || '');
+    } else if (draft?.detectedScore !== null && draft?.detectedScore !== undefined) {
+      activeDetectedMarks = { score: draft.detectedScore, maxMarks: draft.detectedMax || lab.maxMarks, source: 'Session' };
+      updateDetectedMarksCardUi(lab, draft.detectedScore, draft.detectedMax || lab.maxMarks, 'Previous Run', '');
     } else {
-      testCasePanel?.classList.add('hidden');
-    }
-
-    if (fmt === 'report_viva' && lab.proofNote) {
-      proofGuidePanel?.classList.remove('hidden');
-      document.getElementById('wsProofGuideText').textContent = lab.proofNote;
-    } else {
-      proofGuidePanel?.classList.add('hidden');
-    }
-
-    document.getElementById('wsFormat1Wrap')?.classList.toggle('hidden', fmt !== 'web_live');
-    document.getElementById('wsFormat2Wrap')?.classList.toggle('hidden', fmt !== 'code_algo');
-    document.getElementById('wsFormat3Wrap')?.classList.toggle('hidden', fmt !== 'report_viva');
-
-    if (fmt === 'web_live') {
-      const sw = lab.starterWeb || DEFAULT_WEB_STARTER;
-      wsCmHtml?.setValue(mySub?.webFiles?.html ?? draft?.webHtml ?? sw.html ?? '');
-      wsCmCss?.setValue(mySub?.webFiles?.css ?? draft?.webCss ?? sw.css ?? '');
-      wsCmJs?.setValue(mySub?.webFiles?.js ?? draft?.webJs ?? sw.js ?? '');
-      runWebSandboxPreview();
-      wsCmHtml?.refresh();
-      wsCmCss?.refresh();
-      wsCmJs?.refresh();
-    } else if (fmt === 'code_algo') {
-      document.getElementById('wsCodeLangLabel').textContent = `${lab.subject || 'Code'} Editor`;
-      wsCmCode?.setMode(getCodeMirrorMode(lab.subject));
-      wsCmCode?.setValue(mySub?.code ?? draft?.code ?? lab.starterCode ?? SUBJECT_STARTERS[lab.subject] ?? '');
-      if (wsOutputText) wsOutputText.value = mySub?.outputText ?? draft?.outputText ?? '';
-      wsCodeConsole?.classList.add('hidden');
-      updateWorkspaceRuntimeInfo(lab.subject);
-      wsCmCode?.refresh();
-    } else {
-      const questions = (lab.vivaQuestions && lab.vivaQuestions.length)
-        ? lab.vivaQuestions
-        : ['Summarize the key takeaway of this practical.'];
-      const prevViva = mySub?.vivaAnswers || draft?.vivaAnswers || [];
-      const vivaHost = document.getElementById('wsVivaAnswersList');
-      if (vivaHost) {
-        vivaHost.innerHTML = questions.map((q, i) => `
-          <div class="lab-viva-card">
-            <label>Q${i + 1}: ${escapeHtml(q)}</label>
-            <textarea rows="2" data-viva-idx="${i}" data-viva-q="${escapeHtml(q)}" placeholder="Type your Viva answer...">${escapeHtml(prevViva[i]?.answer || '')}</textarea>
-          </div>
-        `).join('');
-        vivaHost.querySelectorAll('textarea').forEach(ta => ta.addEventListener('input', saveWorkspaceDraft));
-      }
-      if (wsReportNotes) wsReportNotes.value = mySub?.reportNotes ?? mySub?.outputText ?? draft?.reportNotes ?? '';
+      activeDetectedMarks = null;
+      updateDetectedMarksCardUi(lab, null, lab.maxMarks);
     }
 
     activeWorkspaceChecked = new Set((mySub?.checkedTasks ?? draft?.checked ?? []).map(Number));
@@ -1383,16 +1544,41 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('wsSubmitRoll').value = mySub?.rollNumber || userProfile.rollNumber || '';
     document.getElementById('wsDraftStatus').textContent = mySub ? 'Loaded Submission' : 'Draft Ready';
 
+    setWorkspaceViewMode(initialMode);
+    const wsGrid = document.querySelector('#labWorkspaceOverlay .lab-workspace-grid');
+    if (wsGrid) wsGrid.classList.remove('is-focus-runner');
+    wsLivePreviewFrame?.classList.remove('expanded');
+    const focusBtn = document.getElementById('btnWsFocusMode');
+    if (focusBtn) focusBtn.textContent = '⛶ Full Runner';
     labWorkspaceOverlay?.classList.add('active');
-    if (fmt === 'web_live') {
+    runWebSandboxPreview();
+    if (initialMode === 'code') {
       wsCmHtml?.refresh();
       wsCmCss?.refresh();
       wsCmJs?.refresh();
-    } else if (fmt === 'code_algo') {
-      wsCmCode?.refresh();
     }
     subscribeToLabSubcollections(labId);
   }
+
+  document.getElementById('wsModeLiveBtn')?.addEventListener('click', () => {
+    setWorkspaceViewMode('live');
+    runWebSandboxPreview();
+  });
+  document.getElementById('wsModeCodeBtn')?.addEventListener('click', () => setWorkspaceViewMode('code'));
+
+  document.getElementById('btnSaveDetectedScore')?.addEventListener('click', () => {
+    const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
+    if (!lab || !activeDetectedMarks) return;
+    applyDetectedMarksToLab(lab, activeDetectedMarks.score, activeDetectedMarks.maxMarks, activeDetectedMarks.source, 'Manually confirmed to RISE', true);
+  });
+
+  document.getElementById('btnQuickCompleteLab')?.addEventListener('click', () => {
+    const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
+    if (!lab) return;
+    const maxM = Math.max(1, Number(lab.maxMarks) || 25);
+    const pts = activeDetectedMarks ? activeDetectedMarks.score : maxM;
+    applyDetectedMarksToLab(lab, pts, maxM, 'Practical Completed', 'Verified completion on RISE', true);
+  });
 
   document.querySelectorAll('#wsWebCodeTabs .lab-wtab').forEach(tab => {
     tab.addEventListener('click', () => {
@@ -1408,9 +1594,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  [wsOutputText, wsReportNotes, document.getElementById('wsRepoLink')].forEach(el => {
-    el?.addEventListener('input', saveWorkspaceDraft);
-  });
+  document.getElementById('wsRepoLink')?.addEventListener('input', saveWorkspaceDraft);
 
   document.getElementById('btnResetWebStarter')?.addEventListener('click', () => {
     const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
@@ -1423,91 +1607,20 @@ document.addEventListener('DOMContentLoaded', () => {
     saveWorkspaceDraft();
   });
 
-  document.getElementById('btnResetCodeStarter')?.addEventListener('click', () => {
-    const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
-    if (!lab || !confirm('Reset code back to starter template?')) return;
-    wsCmCode?.setValue(lab.starterCode || SUBJECT_STARTERS[lab.subject] || '');
-    saveWorkspaceDraft();
-  });
-
   document.getElementById('btnTogglePreviewHeight')?.addEventListener('click', () => {
     wsLivePreviewFrame?.classList.toggle('expanded');
   });
 
-  document.getElementById('btnRunWebSandbox')?.addEventListener('click', runWebSandboxPreview);
-
-  function checkBalancedBrackets(code) {
-    const stack = [];
-    const pairs = { ')': '(', '}': '{', ']': '[' };
-    for (const ch of code) {
-      if (ch === '(' || ch === '{' || ch === '[') stack.push(ch);
-      else if (pairs[ch] && stack.pop() !== pairs[ch]) return false;
-    }
-    return stack.length === 0;
-  }
-
-  document.getElementById('btnRunCodeCheck')?.addEventListener('click', async () => {
-    const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
-    if (!lab || !wsCodeConsole) return;
-    const code = wsCmCode?.getValue() || '';
-    const subj = String(lab.subject || '');
-    const runBtn = document.getElementById('btnRunCodeCheck');
-
-    if (subj === 'Python') {
-      wsCodeConsole.classList.remove('hidden');
-      wsCodeConsole.textContent = '🐍 Loading Pyodide Python WASM runtime (first run only)...';
-      if (runBtn) runBtn.disabled = true;
-      try {
-        const res = await runPythonWithPyodide(code, lab.sampleInput || '');
-        const out = [
-          res.stdout ? res.stdout.trimEnd() : '',
-          res.stderr ? `[Python Error]\n${res.stderr.trimEnd()}` : ''
-        ].filter(Boolean).join('\n') || '✓ Python script ran cleanly (no stdout output).';
-        wsCodeConsole.textContent = out;
-        if (wsOutputText && !res.stderr && res.stdout) {
-          wsOutputText.value = res.stdout.trimEnd();
-          saveWorkspaceDraft();
-        }
-      } catch (err) {
-        wsCodeConsole.textContent = `Pyodide Error: ${err?.message || err}`;
-      } finally {
-        if (runBtn) runBtn.disabled = false;
-      }
-      return;
-    }
-
-    if (subj === 'SQL' || subj === 'DBMS / SQL') {
-      wsCodeConsole.classList.remove('hidden');
-      wsCodeConsole.textContent = '🗄️ Loading sql.js SQLite WASM engine...';
-      if (runBtn) runBtn.disabled = true;
-      try {
-        const tableOut = await runSqlWithSqlJs(code);
-        wsCodeConsole.textContent = tableOut;
-        if (wsOutputText && !tableOut.startsWith('SQL Error')) {
-          wsOutputText.value = tableOut;
-          saveWorkspaceDraft();
-        }
-      } catch (err) {
-        wsCodeConsole.textContent = `SQL Error: ${err?.message || err}`;
-      } finally {
-        if (runBtn) runBtn.disabled = false;
-      }
-      return;
-    }
-
-    // C, C++, Java — honest syntax check only, ZERO fake execution output
-    const lines = code.split('\n').filter(l => l.trim().length > 0).length;
-    const balanced = checkBalancedBrackets(code);
-    const hasEntry = /(main\s*\(|class\s+\w+)/i.test(code);
-    wsCodeConsole.textContent = [
-      `[Static Syntax Check · ${subj}]`,
-      `• Non-empty lines: ${lines}`,
-      `• Bracket / Brace Check: ${balanced ? '✓ Balanced' : '⚠ Unmatched brackets/braces detected'}`,
-      `• Entry Structure: ${hasEntry ? '✓ main() / class detected' : 'ℹ No main() detected yet'}`,
-      `• Execution Note: Local compiler runtime requires a server backend (see notice above). Paste your real compiler output below before submitting.`
-    ].join('\n');
-    wsCodeConsole.classList.remove('hidden');
+  document.getElementById('btnWsFocusMode')?.addEventListener('click', () => {
+    const grid = document.querySelector('#labWorkspaceOverlay .lab-workspace-grid');
+    const btn = document.getElementById('btnWsFocusMode');
+    if (!grid) return;
+    const isFocus = grid.classList.toggle('is-focus-runner');
+    wsLivePreviewFrame?.classList.toggle('expanded', isFocus);
+    if (btn) btn.textContent = isFocus ? '◧ Show Info Panel' : '⛶ Full Runner';
   });
+
+  document.getElementById('btnRunWebSandbox')?.addEventListener('click', runWebSandboxPreview);
 
   document.getElementById('wsScreenshotInput')?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
@@ -1531,7 +1644,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const lab = allLabs.find(l => l.id === activeWorkspaceLabId);
     if (!lab) return;
     const uid = activeUid();
-    const fmt = lab.labFormat;
     const studentName = document.getElementById('wsSubmitName').value.trim();
     const rollNumber = document.getElementById('wsSubmitRoll').value.trim();
     const rawRepo = document.getElementById('wsRepoLink').value.trim();
@@ -1546,32 +1658,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    let payloadFields = {};
-    if (fmt === 'web_live') {
-      const html = wsCmHtml?.getValue() || '';
-      const css = wsCmCss?.getValue() || '';
-      const js = wsCmJs?.getValue() || '';
-      if (!html.trim() && !css.trim() && !repoLink && !activeWorkspaceScreenshot) {
-        showToast('Write HTML/CSS/JS code or attach proof before submitting.');
-        return;
-      }
-      payloadFields = { webFiles: { html, css, js }, code: buildWebSandboxDocument(html, css, js, false), outputText: 'Live HTML/CSS/JS Web Practical' };
-    } else if (fmt === 'code_algo') {
-      const code = wsCmCode?.getValue() || '';
-      const outputText = wsOutputText?.value.trim() || '';
-      if (!code.trim() && !repoLink && !activeWorkspaceScreenshot) {
-        showToast('Write your program/SQL code or attach proof first.');
-        return;
-      }
-      payloadFields = { code, outputText };
-    } else {
-      const vivaAnswers = collectVivaAnswersFromUi();
-      const reportNotes = wsReportNotes?.value.trim() || '';
-      if (!reportNotes && !repoLink && !activeWorkspaceScreenshot && vivaAnswers.every(v => !v.answer.trim())) {
-        showToast('Answer the Viva questions, write summary notes, or attach proof before submitting.');
-        return;
-      }
-      payloadFields = { vivaAnswers, reportNotes, outputText: reportNotes };
+    const html = wsCmHtml?.getValue() || '';
+    const css = wsCmCss?.getValue() || '';
+    const js = wsCmJs?.getValue() || '';
+    if (!html.trim() && !css.trim() && !repoLink && !activeWorkspaceScreenshot) {
+      showToast('Upload or write HTML code before submitting.');
+      return;
     }
 
     userProfile.name = studentName;
@@ -1580,27 +1672,38 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem(STORAGE_KEYS.ROLL, rollNumber);
 
     const prevSub = (subsByLab[lab.id] || {})[uid] || {};
+    const hasAutoMarks = activeDetectedMarks && Number.isFinite(activeDetectedMarks.score);
+    const resolvedScore = hasAutoMarks ? activeDetectedMarks.score : (prevSub.score ?? null);
+    const resolvedStatus = (resolvedScore !== null && resolvedScore !== undefined) ? 'graded' : 'submitted';
+
     const submissionObj = {
       uid,
-      labFormat: fmt,
+      labFormat: 'web_live',
       studentName,
       rollNumber,
       semester: userProfile.semester,
-      ...payloadFields,
+      webFiles: { html, css, js, headAssets: lab.starterWeb?.headAssets || '' },
+      code: buildWebSandboxDocument({ html, css, js, headAssets: lab.starterWeb?.headAssets || '' }, '', '', false),
+      outputText: hasAutoMarks
+        ? `HTML Lab Score: ${activeDetectedMarks.score} / ${lab.maxMarks} Marks (${activeDetectedMarks.source})`
+        : 'Live HTML Practical Submitted',
       repoLink,
       screenshotBase64: activeWorkspaceScreenshot || '',
       checkedTasks: Array.from(activeWorkspaceChecked),
-      status: 'submitted',
-      score: prevSub.score ?? null,
+      status: resolvedStatus,
+      autoDetected: Boolean(hasAutoMarks),
+      detectedScore: hasAutoMarks ? activeDetectedMarks.score : (prevSub.detectedScore ?? null),
+      detectedSource: hasAutoMarks ? activeDetectedMarks.source : (prevSub.detectedSource || ''),
+      score: resolvedScore,
       maxMarks: lab.maxMarks,
-      feedback: prevSub.feedback || '',
-      awardedDeltaPoints: prevSub.awardedDeltaPoints || 0,
+      feedback: prevSub.feedback || (hasAutoMarks ? `Auto-detected (${activeDetectedMarks.score}/${lab.maxMarks} Marks)` : ''),
+      awardedDeltaPoints: resolvedScore !== null ? Math.max(1, Math.round(resolvedScore)) : (prevSub.awardedDeltaPoints || 0),
       studentSyncedPoints: prevSub.studentSyncedPoints || 0,
       submittedAt: new Date().toISOString()
     };
 
     const btn = document.getElementById('btnSubmitLabOnline');
-    if (btn) { btn.disabled = true; btn.textContent = 'Submitting Online...'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving HTML Lab...'; }
 
     if (!subsByLab[lab.id]) subsByLab[lab.id] = {};
     subsByLab[lab.id][uid] = submissionObj;
@@ -1608,14 +1711,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       await setDoc(doc(db, 'labs', lab.id, 'submissions', uid), submissionObj, { merge: true });
+      if (resolvedStatus === 'graded') await syncPendingStudentPoints([lab]);
     } catch (err) {
       showCloudRulesNoticeIfNeeded(err);
     }
 
     if (btn) { btn.disabled = false; btn.textContent = 'Submit Practical Online ✦'; }
+    updateWorkspaceStatusBanner(lab, submissionObj);
     renderLabs();
-    openWorkspaceModal(lab.id);
-    showToast('✓ Practical submitted online! Creator can review & score it.');
+    showToast(hasAutoMarks
+      ? `✓ Saved HTML Lab & Detected Score (${resolvedScore}/${lab.maxMarks} Marks)!`
+      : '✓ HTML Practical submitted online!');
   });
 
   // ===== CREATOR REVIEW, REQUESTS & SCOREBOARD =====
@@ -1634,12 +1740,11 @@ document.addEventListener('DOMContentLoaded', () => {
     activeGradingLabId = labId;
     activeInspectorUid = null;
     const isCreator = isLabCreator(lab);
-    const meta = FORMAT_META[lab.labFormat] || FORMAT_META.web_live;
 
-    document.getElementById('gmFormatBadgeRow').innerHTML = `<span class="fmt-pill ${meta.pillClass}">${meta.badge}</span>`;
+    document.getElementById('gmFormatBadgeRow').innerHTML = `<span class="fmt-pill fmt-pill-web">HTML-ONLY LAB</span>`;
     document.getElementById('gmLabTitle').textContent = lab.name;
     document.getElementById('gmLabMeta').textContent =
-      `${lab.subject} · Max ${lab.maxMarks} Marks · ${lab.accessMode === 'selective' ? 'Selective Access' : 'Open Access'}`;
+      `${lab.subject || 'HTML Live Lab'} · Max ${lab.maxMarks} Marks · ${lab.accessMode === 'selective' ? 'Selective Access' : 'Open Access'}`;
     document.getElementById('btnGmShareLink').onclick = () => copyLabShareLink(lab.id);
 
     document.querySelector('#gmTabsBar [data-gmtab="submissions"]')?.classList.toggle('hidden', !isCreator);
@@ -1674,7 +1779,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (subs.length === 0) {
       listEl.innerHTML = `<div class="lab-empty-inspector">No peer submissions yet.</div>`;
-      inspEl.innerHTML = `<div class="lab-empty-inspector">Share your lab link with classmates. Submissions appear here for scoring.</div>`;
+      inspEl.innerHTML = `<div class="lab-empty-inspector">Share your HTML lab link with classmates. Submissions &amp; auto-detected marks appear here.</div>`;
       return;
     }
 
@@ -1701,37 +1806,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const sub = subs.find(s => s.uid === activeInspectorUid);
     if (!sub) return;
 
-    const fmt = sub.labFormat || lab.labFormat;
     const maxM = Number(lab.maxMarks) || 25;
     const initScore = sub.score !== null && sub.score !== undefined ? sub.score : Math.round(maxM * 0.85);
     const repoHref = safeExternalUrl(sub.repoLink);
-
-    let formatSpecificHtml = '';
-    if (fmt === 'web_live') {
-      const wf = sub.webFiles || {};
-      const srcPreview = wf.html || wf.css || wf.js ? `<!-- HTML -->\n${wf.html || ''}\n\n/* CSS */\n${wf.css || ''}\n\n// JS\n${wf.js || ''}` : (sub.code || '');
-      formatSpecificHtml = `
-        <div style="margin:8px 0;"><button type="button" class="lab-run-btn" id="btnInspPreviewWeb">▶ Run Submitted Web Live Preview</button></div>
-        <iframe id="inspWebFrame" class="lab-preview-iframe hidden" sandbox="allow-scripts" title="Student Web Preview" style="margin-bottom:8px;"></iframe>
-        <pre class="lab-insp-code">${escapeHtml(srcPreview || '(Empty code)')}</pre>
-      `;
-    } else if (fmt === 'code_algo') {
-      formatSpecificHtml = `
-        <pre class="lab-insp-code">${escapeHtml(sub.code || '(No code submitted)')}</pre>
-        ${sub.outputText ? `<div style="margin-bottom:10px;"><strong style="font-size:0.78rem;">Student Output:</strong><div style="background:var(--surface);border:1px solid var(--border);padding:8px 10px;border-radius:10px;font-size:0.8rem;margin-top:4px;white-space:pre-wrap;">${escapeHtml(sub.outputText)}</div></div>` : ''}
-      `;
-    } else {
-      const vivaHtml = (sub.vivaAnswers || []).map((v, idx) => `
-        <div class="lab-viva-card" style="margin-bottom:6px;">
-          <strong style="font-size:0.79rem;">Q${idx + 1}: ${escapeHtml(v.question)}</strong>
-          <div style="font-size:0.81rem;margin-top:4px;white-space:pre-wrap;">${escapeHtml(v.answer || '(No answer)')}</div>
-        </div>
-      `).join('');
-      formatSpecificHtml = `
-        ${vivaHtml ? `<div style="margin:8px 0;">${vivaHtml}</div>` : ''}
-        <div style="margin-bottom:10px;"><strong style="font-size:0.78rem;">Report / Summary:</strong><div style="background:var(--surface);border:1px solid var(--border);padding:10px;border-radius:10px;font-size:0.82rem;margin-top:4px;white-space:pre-wrap;">${escapeHtml(sub.reportNotes || sub.outputText || '(No written summary)')}</div></div>
-      `;
-    }
+    const wf = sub.webFiles || {};
+    const srcPreview = wf.html || wf.css || wf.js
+      ? `<!-- HTML -->\n${wf.html || ''}\n\n/* CSS */\n${wf.css || ''}\n\n// JS\n${wf.js || ''}`
+      : (sub.code || '');
 
     inspEl.innerHTML = `
       <div>
@@ -1739,7 +1820,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:3px;">Steps done: ${(sub.checkedTasks || []).length}/${(lab.tasks || []).length} · Submitted: ${new Date(sub.submittedAt).toLocaleString()}</div>
       </div>
 
-      ${formatSpecificHtml}
+      ${sub.outputText ? `<div style="margin:8px 0;padding:8px 11px;border-radius:10px;background:var(--accent-soft);font-size:0.8rem;font-weight:700;">🎯 ${escapeHtml(sub.outputText)}</div>` : ''}
+      <div style="margin:8px 0;"><button type="button" class="lab-run-btn" id="btnInspPreviewWeb">▶ Run Submitted HTML Live Preview</button></div>
+      <iframe id="inspWebFrame" class="lab-preview-iframe hidden" sandbox="allow-scripts" title="Student HTML Preview" style="margin-bottom:8px;"></iframe>
+      <pre class="lab-insp-code">${escapeHtml(srcPreview || '(Empty HTML)')}</pre>
+
       ${repoHref ? `<div style="margin-bottom:10px;font-size:0.82rem;">🔗 Attachment Link: <a href="${escapeHtml(repoHref)}" target="_blank" rel="noopener noreferrer" style="font-weight:700;">${escapeHtml(repoHref)}</a></div>` : ''}
       ${sub.screenshotBase64 ? `<div style="margin-bottom:10px;"><strong style="font-size:0.78rem;">Attached Screenshot:</strong><img src="${sub.screenshotBase64}" alt="Submission Screenshot" style="display:block;max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border);margin-top:5px;"></div>` : ''}
 
@@ -1774,8 +1859,7 @@ document.addEventListener('DOMContentLoaded', () => {
     inspEl.querySelector('#btnInspPreviewWeb')?.addEventListener('click', () => {
       const frame = inspEl.querySelector('#inspWebFrame');
       if (frame) {
-        const wf = sub.webFiles;
-        frame.srcdoc = wf ? buildWebSandboxDocument(wf.html, wf.css, wf.js, false) : (sub.code || '');
+        frame.srcdoc = wf ? buildWebSandboxDocument(wf, '', '', false) : (sub.code || '');
         frame.classList.remove('hidden');
       }
     });
@@ -1913,7 +1997,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="result-badge-reward-card" style="margin-top:0;">
             <img src="${imgUri}" class="rb-badge-img" alt="Earned Lab Badge">
             <div class="rb-badge-details">
-              <div class="rb-badge-eyebrow">RANK #${rank} OF ${ranked.length} · LAB REWARD</div>
+              <div class="rb-badge-eyebrow">RANK #${rank} OF ${ranked.length} · HTML LAB REWARD</div>
               <strong>${escapeHtml(lab.name)} — ${rank <= 3 ? `Rank #${rank} Medal` : 'Merit Badge'}</strong>
               <div style="font-size:0.8rem;color:var(--text-secondary);">Verified Score: ${mySub.score}/${lab.maxMarks}</div>
             </div>
@@ -1928,7 +2012,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!boardList) return;
     if (ranked.length === 0) {
-      boardList.innerHTML = `<div class="lab-empty-inspector">No graded submissions on this scoreboard yet.</div>`;
+      boardList.innerHTML = `<div class="lab-empty-inspector">No scored submissions on this scoreboard yet.</div>`;
       return;
     }
 
@@ -1965,11 +2049,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const pct = Math.min(100, Math.round(((sub.score || 0) / maxM) * 100));
 
     let tier = 'finisher';
-    let banner = '✦ LAB PRACTICAL MERIT BADGE';
-    let labelSuffix = 'Lab Merit Badge';
-    if (userRank === 1) { tier = 'gold'; banner = '🥇 1ST PLACE · LAB GOLD MEDAL'; labelSuffix = 'Lab Gold Medal (1st)'; }
-    else if (userRank === 2) { tier = 'silver'; banner = '🥈 2ND PLACE · LAB SILVER MEDAL'; labelSuffix = 'Lab Silver Medal (2nd)'; }
-    else if (userRank === 3) { tier = 'bronze'; banner = '🥉 3RD PLACE · LAB BRONZE MEDAL'; labelSuffix = 'Lab Bronze Medal (3rd)'; }
+    let banner = '✦ HTML LAB MERIT BADGE';
+    let labelSuffix = 'HTML Lab Merit Badge';
+    if (userRank === 1) { tier = 'gold'; banner = '🥇 1ST PLACE · HTML LAB GOLD MEDAL'; labelSuffix = 'Lab Gold Medal (1st)'; }
+    else if (userRank === 2) { tier = 'silver'; banner = '🥈 2ND PLACE · HTML LAB SILVER MEDAL'; labelSuffix = 'Lab Silver Medal (2nd)'; }
+    else if (userRank === 3) { tier = 'bronze'; banner = '🥉 3RD PLACE · HTML LAB BRONZE MEDAL'; labelSuffix = 'Lab Bronze Medal (3rd)'; }
 
     let badgeImg = lab.badgeMode === 'single'
       ? (lab.badgeImage || createMedalSvgUri('finisher'))
@@ -2057,9 +2141,9 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.strokeStyle = '#064E3B'; ctx.lineWidth = 12; ctx.strokeRect(24, 24, 1052, 712);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#064E3B'; ctx.font = 'bold 20px Inter, sans-serif';
-      ctx.fillText('RISE ONLINE LAB PRACTICALS', 550, 120);
+      ctx.fillText('RISE HTML LAB PRACTICALS', 550, 120);
       ctx.font = 'bold 48px Georgia, serif';
-      ctx.fillText('Lab Excellence Certificate', 550, 195);
+      ctx.fillText('HTML Lab Excellence Certificate', 550, 195);
       ctx.font = 'italic bold 54px Georgia, serif';
       ctx.fillText(sub.studentName || userProfile.name, 550, 340);
       ctx.fillStyle = '#047857'; ctx.font = 'bold 30px Inter, sans-serif';

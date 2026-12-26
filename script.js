@@ -691,7 +691,7 @@ function updateDashboard() {
 
     // Chart.js Advanced Pie Chart Update
     const ctx = document.getElementById('growthChart');
-    if (ctx) {
+    if (ctx && typeof Chart !== 'undefined') {
         const labels = [];
         const dataValues = []; 
         const actualPercents = [];

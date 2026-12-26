@@ -1,22 +1,9 @@
-// upload.js — Lab File Upload Validation, Drag & Drop Controller, and Progress Reader
+// upload.js — HTML-Only Lab File Upload Validation, Drag & Drop Controller & Progress Reader
 
 export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
-export const ALLOWED_EXTENSIONS = [
-  'pdf',
-  'docx',
-  'txt',
-  'md',
-  'html',
-  'css',
-  'js',
-  'c',
-  'cpp',
-  'java',
-  'py',
-  'sql',
-  'zip'
-];
+// Strict HTML-only capability: no other file extensions are accepted
+export const ALLOWED_EXTENSIONS = ['html', 'htm'];
 
 /**
  * Format byte size cleanly for UI display.
@@ -41,37 +28,37 @@ export function getFileExtension(fileName) {
 }
 
 /**
- * Validate uploaded file against allowed extensions and 10 MB limit.
- * @param {{ name: string, size: number }} file
+ * Validate uploaded file strictly: ONLY .html / .htm under 10 MB allowed.
+ * @param {{ name: string, size: number, type?: string }} file
  * @returns {{ valid: boolean, ext: string, error: string }}
  */
 export function validateLabFile(file) {
   if (!file || !file.name) {
-    return { valid: false, ext: '', error: 'No file selected.' };
+    return { valid: false, ext: '', error: 'No HTML file selected.' };
   }
   const ext = getFileExtension(file.name);
   if (!ext || !ALLOWED_EXTENSIONS.includes(ext)) {
     return {
       valid: false,
       ext,
-      error: `Unsupported file ".${ext || 'unknown'}". Allowed: ${ALLOWED_EXTENSIONS.map(e => '.' + e).join(' ')}`
+      error: `Unsupported file ".${ext || 'unknown'}". Only HTML files (.html, .htm) are accepted — no other file types are supported.`
     };
   }
   if ((Number(file.size) || 0) <= 0) {
-    return { valid: false, ext, error: `File "${file.name}" is empty (0 bytes).` };
+    return { valid: false, ext, error: `HTML file "${file.name}" is empty (0 bytes).` };
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
     return {
       valid: false,
       ext,
-      error: `File "${file.name}" (${formatFileSize(file.size)}) exceeds the 10 MB maximum limit.`
+      error: `HTML file "${file.name}" (${formatFileSize(file.size)}) exceeds the 10 MB maximum limit.`
     };
   }
   return { valid: true, ext, error: '' };
 }
 
 /**
- * Read a File cleanly as ArrayBuffer with progress callbacks.
+ * Read an HTML File cleanly as ArrayBuffer + UTF-8 text with progress callbacks.
  * @param {File} file
  * @param {(pct: number) => void} [onProgress]
  * @returns {Promise<{ arrayBuffer: ArrayBuffer, textContent: string }>}
@@ -88,7 +75,7 @@ export function readLabFileBytes(file, onProgress) {
     reader.onload = (ev) => {
       const arrayBuffer = ev.target?.result;
       if (!(arrayBuffer instanceof ArrayBuffer)) {
-        reject(new Error('Could not read binary file buffer.'));
+        reject(new Error('Could not read HTML file buffer.'));
         return;
       }
       let textContent = '';
@@ -106,7 +93,7 @@ export function readLabFileBytes(file, onProgress) {
 }
 
 /**
- * Attach reusable drag-and-drop & file picker controller to a UI dropzone.
+ * Attach reusable drag-and-drop & file picker controller to an HTML upload dropzone.
  */
 export function attachDropzoneController({
   zoneEl,
@@ -164,14 +151,14 @@ export function attachDropzoneController({
     if (fileCardEl) fileCardEl.classList.remove('hidden');
     if (fileNameEl) fileNameEl.textContent = file.name;
     if (fileSizeEl) fileSizeEl.textContent = formatFileSize(file.size);
-    setProgress(12, 'Reading file...');
+    setProgress(15, 'Reading HTML file...');
 
     try {
       const { arrayBuffer, textContent } = await readLabFileBytes(file, (pct) => {
-        if (token === currentToken) setProgress(Math.min(70, pct), 'Reading content...');
+        if (token === currentToken) setProgress(Math.min(70, pct), 'Reading HTML...');
       });
       if (token !== currentToken) return;
-      setProgress(85, 'Detecting lab details...');
+      setProgress(85, 'Detecting HTML lab & marks...');
       if (typeof onFileProcessed === 'function') {
         await onFileProcessed({
           file,
@@ -189,8 +176,9 @@ export function attachDropzoneController({
       }
     } catch (err) {
       if (token !== currentToken) return;
+      if (fileCardEl) fileCardEl.classList.add('hidden');
       setProgress(0, 'Failed');
-      showError(err?.message || 'Could not process uploaded file.');
+      showError(err?.message || 'Only valid HTML (.html / .htm) files can be run as labs.');
     }
   };
 

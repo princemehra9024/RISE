@@ -1,217 +1,117 @@
-// detector.js — Deep Content Analysis (PDF.js, Mammoth.js, JSZip) & Structured Lab Extraction
-// Strict rule: Never invent missing metadata. Mark undetected fields for user review ("Please check").
+// detector.js — Pure HTML-Only Lab Parser, Head Asset Preserver & Marks Detector
+// Strictly accepts .html / .htm files, preserves full runnable HTML, and auto-detects title, aim, tasks & marks.
 
-const loadedScripts = new Map();
+const HTML_EXTS = new Set(['html', 'htm']);
 
-function loadExternalScript(src) {
-  if (loadedScripts.has(src)) return loadedScripts.get(src);
-  const p = new Promise((resolve, reject) => {
-    const existing = Array.from(document.scripts).find(s => s.src === src);
-    if (existing) {
-      resolve();
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = src;
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error(`Failed to load parser library: ${src}`));
-    document.head.appendChild(script);
-  });
-  loadedScripts.set(src, p);
-  return p;
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ');
 }
 
-async function ensurePdfJs() {
-  if (window.pdfjsLib) return window.pdfjsLib;
-  await loadExternalScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
-  if (!window.pdfjsLib) throw new Error('PDF.js failed to initialize.');
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-  return window.pdfjsLib;
-}
-
-async function ensureMammoth() {
-  if (window.mammoth) return window.mammoth;
-  await loadExternalScript('https://cdn.jsdelivr.net/npm/mammoth@1.13.1/mammoth.browser.min.js');
-  if (!window.mammoth) throw new Error('Mammoth.js failed to initialize.');
-  return window.mammoth;
-}
-
-async function ensureJSZip() {
-  if (window.JSZip) return window.JSZip;
-  await loadExternalScript('https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js');
-  if (!window.JSZip) throw new Error('JSZip failed to initialize.');
-  return window.JSZip;
+function stripTags(htmlSnippet) {
+  return decodeHtmlEntities(
+    String(htmlSnippet || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 /**
- * Extract readable text and/or bundled files from .pdf, .docx, .zip, or plain text/code files.
+ * Verify that uploaded text actually contains valid HTML markup and not binary garbage.
  */
-export async function extractRawContent({ file, ext, arrayBuffer, textContent, onProgress }) {
+export function isValidHtmlSource(rawText) {
+  const src = String(rawText || '');
+  if (!src.trim()) return false;
+  if (src.includes('\u0000')) return false;
+  return /<(?:!doctype\s+html|html|head|body|div|section|main|header|footer|article|form|table|canvas|script|style|h[1-6]|p|button|input|ul|ol|label|span)\b[\s>\/]/i.test(src);
+}
+
+/**
+ * Strictly validate HTML file content before parsing.
+ */
+export async function extractRawContent({ file, ext, textContent, onProgress }) {
   const lowerExt = String(ext || '').toLowerCase();
-
-  if (lowerExt === 'pdf') {
-    onProgress?.(78, 'Loading PDF.js parser...');
-    const pdfjsLib = await ensurePdfJs();
-    onProgress?.(85, 'Reading PDF pages...');
-    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
-    const pageTexts = [];
-    for (let i = 1; i <= pdf.numPages; i += 1) {
-      const page = await pdf.getPage(i);
-      const tc = await page.getTextContent();
-      let lastY = null;
-      let pageStr = '';
-      for (const item of tc.items || []) {
-        const y = Array.isArray(item.transform) ? Math.round(item.transform[5]) : null;
-        if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
-          pageStr += '\n';
-        }
-        pageStr += (item.str || '') + ' ';
-        lastY = y;
-      }
-      pageTexts.push(pageStr.trim());
-    }
-    return {
-      sourceKind: 'document',
-      rawText: pageTexts.join('\n\n'),
-      files: []
-    };
+  if (!HTML_EXTS.has(lowerExt)) {
+    throw new Error(`Only .html / .htm files are supported (received ".${lowerExt || 'unknown'}").`);
   }
-
-  if (lowerExt === 'docx') {
-    onProgress?.(80, 'Loading Mammoth DOCX parser...');
-    const mammoth = await ensureMammoth();
-    onProgress?.(88, 'Extracting DOCX content...');
-    const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer.slice(0) });
-    return {
-      sourceKind: 'document',
-      rawText: String(result?.value || '').trim(),
-      files: []
-    };
+  const rawText = String(textContent || '');
+  if (!isValidHtmlSource(rawText)) {
+    throw new Error(`"${file?.name || 'Uploaded file'}" does not contain valid HTML markup.`);
   }
-
-  if (lowerExt === 'zip') {
-    onProgress?.(80, 'Unpacking ZIP with JSZip...');
-    const JSZip = await ensureJSZip();
-    const zip = await JSZip.loadAsync(arrayBuffer.slice(0));
-    const collected = [];
-    const allowedZipExts = new Set(['html', 'htm', 'css', 'js', 'c', 'cpp', 'cc', 'java', 'py', 'sql', 'md', 'txt']);
-    const entries = Object.values(zip.files || {});
-    for (const entry of entries) {
-      if (entry.dir) continue;
-      const p = entry.name || '';
-      if (p.includes('__MACOSX/') || p.includes('node_modules/')) continue;
-      const entryExt = p.split('.').pop()?.toLowerCase() || '';
-      if (!allowedZipExts.has(entryExt)) continue;
-      const content = await entry.async('string');
-      collected.push({ name: p, ext: entryExt, content });
-    }
-    const combinedText = collected
-      .filter(f => f.ext === 'md' || f.ext === 'txt')
-      .map(f => f.content)
-      .join('\n\n');
-    return {
-      sourceKind: 'zip',
-      rawText: combinedText,
-      files: collected
-    };
-  }
-
+  onProgress?.(90, 'Parsing HTML structure...');
   return {
-    sourceKind: ['txt', 'md'].includes(lowerExt) ? 'text' : 'code',
-    rawText: String(textContent || ''),
-    files: [{ name: file?.name || `file.${lowerExt}`, ext: lowerExt, content: String(textContent || '') }]
+    sourceKind: 'html',
+    rawText,
+    files: [{ name: file?.name || `lab.${lowerExt}`, ext: lowerExt, content: rawText }]
   };
 }
 
 /**
- * Split single-file HTML (containing inline <style> / <script>) into clean HTML/CSS/JS parts.
+ * Split single-file HTML into clean runnable parts while preserving <head> external stylesheets/scripts!
  */
 export function splitHtmlCssJs(rawHtml) {
-  let html = String(rawHtml || '');
+  const fullSource = String(rawHtml || '');
+  let html = fullSource;
   let css = '';
   let js = '';
+  let headAssets = '';
 
+  // 1. Extract all inline <style> blocks first (both <head> and <body>) so editable CSS tab stays complete
   const styleMatches = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)];
   if (styleMatches.length > 0) {
     css = styleMatches.map(m => m[1].trim()).filter(Boolean).join('\n\n');
     html = html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
   }
 
-  const scriptMatches = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+  // 2. Preserve <head> stylesheets, CDN scripts & inline config scripts (e.g., Tailwind config) before removing <head>
+  const headMatch = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+  if (headMatch) {
+    const headBody = headMatch[1];
+    const keptHeadTags = [];
+    for (const m of headBody.matchAll(/<link\b[^>]*\brel\s*=\s*(?:["']stylesheet["']|stylesheet\b)[^>]*>/gi)) {
+      keptHeadTags.push(m[0]);
+    }
+    for (const m of headBody.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/gi)) {
+      keptHeadTags.push(m[0]);
+    }
+    headAssets = keptHeadTags.join('\n  ');
+    html = html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, '');
+  }
+
+  // 3. Extract classic body inline <script> blocks (leave <script src> and <script type="module"> intact in body)
+  const scriptMatches = [...html.matchAll(/<script\b(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=\s*["']module["'])[^>]*>([\s\S]*?)<\/script>/gi)];
   if (scriptMatches.length > 0) {
     js = scriptMatches.map(m => m[1].trim()).filter(Boolean).join('\n\n');
-    html = html.replace(/<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/gi, '');
+    html = html.replace(/<script\b(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=\s*["']module["'])[^>]*>[\s\S]*?<\/script>/gi, '');
   }
 
-  const bodyMatch = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+  // Extract clean body HTML (while keeping any body external script tags intact)
+  const bodyMatch = html.match(/<body\b([^>]*)>([\s\S]*?)<\/body>/i);
+  const bodyAttrs = bodyMatch ? (bodyMatch[1] || '').trim() : '';
   if (bodyMatch) {
-    html = bodyMatch[1].trim();
+    html = bodyMatch[2].trim();
   } else {
-    html = html.trim();
+    html = html
+      .replace(/<!doctype\s+html[^>]*>/gi, '')
+      .replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, '')
+      .replace(/<\/?html[^>]*>/gi, '')
+      .trim();
   }
 
-  return { html, css, js };
-}
-
-/**
- * Score & detect code language strictly from actual content (works regardless of extension).
- * Returns null if no strong code language pattern is found.
- */
-export function detectLanguageFromCodeContent(text, extHint = '') {
-  const src = String(text || '');
-  if (!src.trim()) return null;
-
-  const scores = {
-    'Web Dev': 0,
-    'C++': 0,
-    'C': 0,
-    'Java': 0,
-    'Python': 0,
-    'SQL': 0
+  return {
+    html,
+    css,
+    js,
+    headAssets,
+    bodyAttrs,
+    rawHtml: fullSource
   };
-
-  if (/(<!doctype\s+html|<html[\s>]|<div[\s>]|<style[\s>]|<script[\s>]|document\.(getElementById|querySelector)|addEventListener\s*\()/i.test(src)) {
-    scores['Web Dev'] += 5;
-  }
-  if (/^\s*[\.#a-zA-Z][\w\-\s,>*:\[\]="']*\s*\{[^}]*:\s*[^;]+;/m.test(src) && extHint !== 'c' && extHint !== 'cpp' && extHint !== 'java') {
-    scores['Web Dev'] += 3;
-  }
-  if (/#include\s*<iostream>|\bstd::|\bcout\s*<<|\bcin\s*>>|\busing\s+namespace\s+std\b/i.test(src)) {
-    scores['C++'] += 6;
-  }
-  if (/#include\s*<stdio\.h>|\bprintf\s*\(|\bscanf\s*\(|\bmalloc\s*\(/i.test(src)) {
-    scores['C'] += 5;
-  }
-  if (/\bpublic\s+class\s+\w+|\bpublic\s+static\s+void\s+main\s*\(|\bSystem\.out\.println\b/i.test(src)) {
-    scores['Java'] += 6;
-  }
-  if (/\bdef\s+\w+\s*\([^)]*\)\s*:|\bif\s+__name__\s*==\s*['"]__main__['"]|\belif\b|\bimport\s+\w+/m.test(src)) {
-    scores['Python'] += 5;
-  }
-  if (/\bprint\s*\([^)]*\)/.test(src) && !/System\.out\.print|printf/.test(src)) {
-    scores['Python'] += 2;
-  }
-  if (/\bCREATE\s+TABLE\b|\bSELECT\b[\s\S]{1,160}\bFROM\b|\bINSERT\s+INTO\b|\bGROUP\s+BY\b|\bINNER\s+JOIN\b/i.test(src)) {
-    scores['SQL'] += 6;
-  }
-
-  // Tie-breaker from extension only when content has some code structure
-  const extMap = { html: 'Web Dev', htm: 'Web Dev', css: 'Web Dev', js: 'Web Dev', cpp: 'C++', cc: 'C++', c: 'C', java: 'Java', py: 'Python', sql: 'SQL' };
-  if (extMap[extHint]) {
-    scores[extMap[extHint]] += 2;
-  }
-
-  let bestLang = null;
-  let bestScore = 0;
-  for (const [lang, sc] of Object.entries(scores)) {
-    if (sc > bestScore) {
-      bestScore = sc;
-      bestLang = lang;
-    }
-  }
-  return bestScore >= 3 ? bestLang : null;
 }
 
 function normalizeDateString(raw) {
@@ -232,244 +132,186 @@ function normalizeDateString(raw) {
 }
 
 /**
- * Parse academic practical fields strictly from extracted document/text content.
- * Leaves undetected fields as null / [] so UI marks "Please check" cleanly without inventing.
+ * Parse academic metadata & Max Marks directly from HTML structure, meta tags, attributes, comments & visible text.
  */
-export function parseDocumentMetadata(rawText) {
-  const text = String(rawText || '').replace(/\r\n/g, '\n');
-  // Strip single-line comment prefixes (#, //, --, *) on metadata-style lines so code headers parse cleanly
-  const cleanMetaText = text.replace(/^[ \t]*(?:#+|\/\/|--|\*)[ \t]*/gm, '');
-  const lines = cleanMetaText.split('\n').map(l => l.trim());
+export function parseDocumentMetadata(rawHtml) {
+  const html = String(rawHtml || '').replace(/\r\n/g, '\n');
 
+  // 1. Detect Title
   let title = null;
-  const titleMatch = cleanMetaText.match(/^(?:Lab\s*Title|Practical\s*(?:Title|Name)?|Experiment\s*(?:Title|No\.?)?|Title)\s*[:\-]\s*(.+)$/im);
-  if (titleMatch) {
-    title = titleMatch[1].trim();
-  } else {
-    const mdHeading = text.match(/^#\s+(.+)$/m);
-    if (mdHeading && !/^(?:Lab\s*Title|Practical|Experiment|Title|Aim|Objective|Max\s*Marks)/i.test(mdHeading[1].trim())) {
-      title = mdHeading[1].trim();
-    } else {
-      const candidate = lines.find(l => l.length >= 6 && l.length <= 90 && !/^(?:<!|<html|import |package |using |CREATE |SELECT |\{|\}|def |include )/i.test(l) && !/:$/.test(l) && !/^(?:Aim|Objective|Description|Max\s*Marks|Total\s*Marks|Due\s*Date|Sample\s*Input|Expected\s*Output)\s*[:\-]/i.test(l));
-      if (candidate && /(?:lab|practical|experiment|program|assignment|er diagram|database|sort|search|card|page|algorithm|viva|finder|manager|app)/i.test(candidate)) {
-        title = candidate;
-      }
-    }
-  }
+  const metaTitle = html.match(/<meta\b[^>]*name\s*=\s*["'](?:rise-title|lab-title)["'][^>]*content\s*=\s*["']([^"']+)["']/i);
+  const commentTitle = html.match(/<!--\s*(?:Lab\s*Title|Practical\s*Title|Title)\s*[:\-]\s*([^\n>]{3,100})-->/i);
+  const docTitle = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+  const h1Match = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
 
+  if (metaTitle && metaTitle[1].trim()) title = decodeHtmlEntities(metaTitle[1].trim());
+  else if (commentTitle && commentTitle[1].trim()) title = decodeHtmlEntities(commentTitle[1].trim());
+  else if (docTitle && stripTags(docTitle[1]).length >= 3) title = stripTags(docTitle[1]);
+  else if (h1Match && stripTags(h1Match[1]).length >= 3) title = stripTags(h1Match[1]);
+
+  if (title) title = title.slice(0, 120);
+
+  // 2. Detect Aim / Description
   let aim = null;
-  const aimMatch = cleanMetaText.match(/(?:Aim|Objective|Problem\s*Statement|Description|Overview)\s*[:\-]\s*([\s\S]*?)(?=\n\s*(?:Sample\s*Input|Expected\s*Output|Input|Output|Steps?|Tasks?|Rubric|Viva|Max\s*Marks|Total\s*Marks|Due\s*Date|Starter\s*Code|Code|def |int\s+main|public\s+class|#include|<!DOCTYPE)\b|$)/i);
-  if (aimMatch && aimMatch[1].trim().length >= 8) {
-    aim = aimMatch[1].trim().replace(/\n{3,}/g, '\n\n').slice(0, 800);
-  } else {
-    // Check top doc-comment block in code files (`// Aim: ...` or `/* ... */` or `""" ... """`)
-    const docComment = text.match(/^\/\*\*?([\s\S]{10,400}?)\*\//) || text.match(/^"""([\s\S]{10,400}?)"""/);
-    if (docComment) {
-      const cleaned = docComment[1].replace(/^\s*\*\s?/gm, '').trim();
-      if (cleaned.length >= 10) aim = cleaned;
-    }
-  }
+  const metaAim = html.match(/<meta\b[^>]*name\s*=\s*["'](?:rise-aim|description)["'][^>]*content\s*=\s*["']([^"']+)["']/i);
+  const commentAim = html.match(/<!--\s*(?:Aim|Objective|Description)\s*[:\-]\s*([\s\S]{8,500}?)-->/i);
+  const aimElMatch = html.match(/<(?:p|div)\b[^>]*(?:id|class)\s*=\s*["'][^"']*(?:aim|objective|subtitle|desc)[^"']*["'][^>]*>([\s\S]*?)<\/(?:p|div)>/i);
+  const firstPMatch = html.match(/<p\b[^>]*>([\s\S]{15,350}?)<\/p>/i);
 
+  if (metaAim && metaAim[1].trim().length >= 8) aim = decodeHtmlEntities(metaAim[1].trim());
+  else if (commentAim && commentAim[1].trim().length >= 8) aim = commentAim[1].trim();
+  else if (aimElMatch && stripTags(aimElMatch[1]).length >= 10) aim = stripTags(aimElMatch[1]);
+  else if (firstPMatch && stripTags(firstPMatch[1]).length >= 12) aim = stripTags(firstPMatch[1]);
+
+  if (aim) aim = aim.slice(0, 700);
+
+  // 3. Detect Max Marks from HTML meta / attributes / comments / text / summed question points
   let maxMarks = null;
-  const marksMatch = cleanMetaText.match(/(?:Max(?:imum)?\s*Marks?|Total\s*Marks?|Marks)\s*[:\-]\s*(\d{1,3})/i)
-    || cleanMetaText.match(/\((\d{1,3})\s*Marks?\)/i);
-  if (marksMatch) {
-    const val = Number(marksMatch[1]);
-    if (val >= 5 && val <= 100) maxMarks = val;
+  let detectedMarksSource = null;
+
+  const metaMarks = html.match(/<meta\b[^>]*name\s*=\s*["'](?:rise-marks|max-marks|total-marks|marks)["'][^>]*content\s*=\s*["'](\d{1,3})["']/i);
+  const attrMarks = html.match(/\bdata-(?:max-marks|total-marks|marks)\s*=\s*["'](\d{1,3})["']/i);
+  const commentMarks = html.match(/<!--\s*(?:Max(?:imum)?\s*Marks?|Total\s*Marks?|Marks)\s*[:=\-]\s*(\d{1,3})\s*-->/i);
+
+  const visibleText = stripTags(
+    html
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+  );
+
+  const textMarks = visibleText.match(/(?:Max(?:imum)?\s*Marks?|Total\s*Marks?|Out\s*of)\s*[:=\-]?\s*(\d{1,3})\b/i)
+    || visibleText.match(/\/\s*(\d{1,3})\s*Marks?\b/i)
+    || visibleText.match(/\((\d{1,3})\s*(?:Marks?|pts?|points?)\)/i);
+
+  const parseSafeMarks = (rawVal) => {
+    const num = Number(rawVal);
+    return (Number.isFinite(num) && num >= 5 && num <= 100) ? num : null;
+  };
+
+  if (metaMarks && parseSafeMarks(metaMarks[1])) {
+    maxMarks = parseSafeMarks(metaMarks[1]);
+    detectedMarksSource = `<meta> tag (${maxMarks} marks)`;
+  } else if (attrMarks && parseSafeMarks(attrMarks[1])) {
+    maxMarks = parseSafeMarks(attrMarks[1]);
+    detectedMarksSource = `HTML data attribute (${maxMarks} marks)`;
+  } else if (commentMarks && parseSafeMarks(commentMarks[1])) {
+    maxMarks = parseSafeMarks(commentMarks[1]);
+    detectedMarksSource = `HTML comment (${maxMarks} marks)`;
+  } else if (textMarks && parseSafeMarks(textMarks[1])) {
+    maxMarks = parseSafeMarks(textMarks[1]);
+    detectedMarksSource = `HTML text (${maxMarks} marks)`;
+  } else {
+    // Check individual [data-points] / [data-weight] attributes on elements
+    const pointAttrs = [...html.matchAll(/\bdata-(?:points|weight|step-marks)\s*=\s*["'](\d{1,2})["']/gi)];
+    if (pointAttrs.length > 0) {
+      const summed = pointAttrs.reduce((acc, m) => acc + Number(m[1] || 0), 0);
+      if (summed >= 5 && summed <= 100) {
+        maxMarks = summed;
+        detectedMarksSource = `Sum of ${pointAttrs.length} HTML step attributes (${summed} marks)`;
+      }
+    }
   }
 
+  // 4. Detect Due Date
   let deadline = null;
-  const dateMatch = cleanMetaText.match(/(?:Due\s*Date|Deadline|Submission\s*Date|Last\s*Date)\s*[:\-]\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/i);
-  if (dateMatch) {
-    deadline = normalizeDateString(dateMatch[1]);
-  }
+  const metaDate = html.match(/<meta\b[^>]*name\s*=\s*["'](?:rise-deadline|due-date|deadline)["'][^>]*content\s*=\s*["']([^"']+)["']/i);
+  const dateText = visibleText.match(/(?:Due\s*Date|Deadline|Submission\s*Date)\s*[:\-]\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/i);
+  if (metaDate) deadline = normalizeDateString(metaDate[1]);
+  else if (dateText) deadline = normalizeDateString(dateText[1]);
 
-  let sampleInput = null;
-  const inputMatch = cleanMetaText.match(/(?:Sample\s*Input|Test\s*Input|Input)\s*[:\-]\s*([\s\S]*?)(?=\n\s*(?:Expected\s*Output|Sample\s*Output|Output|Steps?|Tasks?|Rubric|Viva|Starter|Code)\s*[:\-]|$)/i);
-  if (inputMatch && inputMatch[1].trim()) {
-    sampleInput = inputMatch[1].trim().slice(0, 500);
-  }
-
-  let expectedOutput = null;
-  const outputMatch = cleanMetaText.match(/(?:Expected\s*Output|Sample\s*Output|Output)\s*[:\-]\s*([\s\S]*?)(?=\n\s*(?:Steps?|Tasks?|Rubric|Viva|Starter|Code|Notes)\s*[:\-]|$)/i);
-  if (outputMatch && outputMatch[1].trim()) {
-    expectedOutput = outputMatch[1].trim().slice(0, 500);
-  }
-
-  // Extract Steps / Tasks / Rubric
+  // 5. Extract Rubric Steps / Interactive Checkpoints from HTML if marked up
   const tasks = [];
-  const tasksSection = text.match(/(?:Tasks?|Steps?|Rubric|Procedure|Deliverables?)\s*[:\-]?\s*\n([\s\S]*?)(?=\n\s*(?:Viva|Sample\s*Input|Expected\s*Output|Starter\s*Code|Code)\s*[:\-]|$)/i);
-  if (tasksSection) {
-    const stepLines = tasksSection[1].split('\n').map(s => s.trim()).filter(Boolean);
-    for (const sl of stepLines) {
-      const m = sl.match(/^(?:\d+[\.\)]|[-*•])\s+(.+)$/);
-      if (!m) continue;
-      let stepText = m[1].trim();
-      let stepMarks = null;
-      const sm = stepText.match(/[\(\[]\s*(\d{1,3})\s*(?:marks?|pts?)\s*[\)\]]\s*$/i);
-      if (sm) {
-        stepMarks = Number(sm[1]);
-        stepText = stepText.replace(sm[0], '').trim();
-      }
-      if (stepText) {
-        tasks.push({ title: stepText, expected: '', marks: stepMarks });
-      }
+  for (const m of html.matchAll(/<([a-z0-9]+)\b[^>]*\bdata-task\s*=\s*["']([^"']+)["']([^>]*)>/gi)) {
+    const tTitle = decodeHtmlEntities(m[2]).trim();
+    const mMatch = (m[0] || '').match(/\bdata-(?:points|weight|marks)\s*=\s*["'](\d{1,3})["']/i);
+    if (tTitle) {
+      tasks.push({
+        title: tTitle.slice(0, 100),
+        expected: 'Completed in interactive HTML lab',
+        marks: mMatch ? Number(mMatch[1]) : null
+      });
     }
   }
 
-  // Extract Viva Questions
-  const vivaQuestions = [];
-  const vivaSection = text.match(/Viva(?:\s*Questions?)?\s*[:\-]?\s*\n([\s\S]*?)$/i);
-  const scanSource = vivaSection ? vivaSection[1] : text;
-  for (const rawLine of scanSource.split('\n')) {
-    const line = rawLine.trim();
-    const qm = line.match(/^(?:Q\d*[\.\):]|\d+[\.\)]|[-*•])?\s*(.+\?)$/i);
-    if (qm && qm[1].length >= 12 && qm[1].length <= 220 && !/[{};<>]/.test(qm[1])) {
-      if (!vivaQuestions.includes(qm[1])) vivaQuestions.push(qm[1]);
-    }
-  }
-
-  // Extract fenced code block if present inside .md / .pdf / .docx
-  let fencedCode = '';
-  const fenceMatch = text.match(/```[\w+\-]*\n([\s\S]*?)```/);
-  if (fenceMatch) {
-    fencedCode = fenceMatch[1].trim();
+  // 6. Auto-detect Subject / Topic (e.g. C++, Python, Java, DBMS / SQL, Web Dev, DSA)
+  let subject = null;
+  const metaSubj = html.match(/<meta\b[^>]*name\s*=\s*["'](?:rise-subject|subject|course)["'][^>]*content\s*=\s*["']([^"']+)["']/i);
+  const commentSubj = html.match(/<!--\s*(?:Subject|Course|Topic)\s*[:\-]\s*([^\n>]{2,60})-->/i);
+  if (metaSubj && metaSubj[1].trim()) {
+    subject = decodeHtmlEntities(metaSubj[1].trim()).slice(0, 60);
+  } else if (commentSubj && commentSubj[1].trim()) {
+    subject = decodeHtmlEntities(commentSubj[1].trim()).slice(0, 60);
+  } else {
+    const subjCue = `${title || ''} ${aim || ''}`.toLowerCase();
+    if (/\bc\+\+|\bcpp\b/.test(subjCue)) subject = 'C++';
+    else if (/\bpython\b/.test(subjCue)) subject = 'Python';
+    else if (/\bjava\b(?!script)/.test(subjCue)) subject = 'Java';
+    else if (/\bsql\b|\bdbms\b|\bdatabase\b|\bmysql\b/.test(subjCue)) subject = 'DBMS / SQL';
+    else if (/\bdata\s*structures?\b|\bdsa\b|\bbinary\s*search\b|\blinked\s*list\b|\bsorting\b/.test(subjCue)) subject = 'Data Structures';
+    else if (/\bc\s+(?:lab|program|programming|practical|pointers?)\b/.test(subjCue)) subject = 'C';
+    else if (/\boperating\s*systems?\b|\bcpu\s*scheduling\b/.test(subjCue)) subject = 'Operating Systems';
+    else if (/\bcomputer\s*networks?\b|\btcp\/ip\b/.test(subjCue)) subject = 'Computer Networks';
+    else if (/\bhtml\b|\bcss\b|\bjavascript\b|\bdom\b|\bweb\s*dev\b/.test(subjCue)) subject = 'Web Dev';
   }
 
   return {
     title,
     aim,
+    subject,
     maxMarks,
+    detectedMarksSource,
     deadline,
-    sampleInput,
-    expectedOutput,
-    tasks,
-    vivaQuestions: vivaQuestions.slice(0, 6),
-    fencedCode
+    tasks: tasks.slice(0, 8)
   };
 }
 
 /**
- * Full detection pipeline turning unpacked file payload into Wizard fields & explicit status markers.
+ * Full HTML-only lab detector turning an uploaded .html / .htm file into Wizard / Live Runner fields.
  */
-export function detectLabStructure({ fileName = '', ext = '', rawText = '', files = [] }) {
+export function detectLabStructure({ fileName = '', ext = '', rawText = '' }) {
   const lowerExt = String(ext || '').toLowerCase();
-  const parsed = parseDocumentMetadata(rawText);
-
-  // Determine webFiles if ZIP or HTML/CSS/JS
-  let webFiles = null;
-  let primaryCode = '';
-  let detectedSubject = null;
-  let detectedFormat = null;
-
-  if (files.length > 0 && lowerExt === 'zip') {
-    const htmlF = files.find(f => f.ext === 'html' || f.ext === 'htm');
-    const cssF = files.find(f => f.ext === 'css');
-    const jsF = files.find(f => f.ext === 'js');
-    if (htmlF || cssF || jsF) {
-      const split = htmlF ? splitHtmlCssJs(htmlF.content) : { html: '', css: '', js: '' };
-      webFiles = {
-        html: split.html,
-        css: cssF ? cssF.content.trim() : split.css,
-        js: jsF ? jsF.content.trim() : split.js
-      };
-      detectedFormat = 'web_live';
-      detectedSubject = 'Web Dev';
-    } else {
-      const codeF = files.find(f => ['cpp', 'cc', 'c', 'java', 'py', 'sql'].includes(f.ext));
-      if (codeF) {
-        primaryCode = codeF.content;
-        detectedSubject = detectLanguageFromCodeContent(primaryCode, codeF.ext);
-        detectedFormat = 'code_algo';
-      }
-    }
-  } else if (files.length === 1 && !['pdf', 'docx', 'txt', 'md'].includes(lowerExt)) {
-    const single = files[0];
-    const lang = detectLanguageFromCodeContent(single.content, lowerExt);
-    if (lang === 'Web Dev') {
-      detectedFormat = 'web_live';
-      detectedSubject = 'Web Dev';
-      if (lowerExt === 'css') webFiles = { html: '', css: single.content, js: '' };
-      else if (lowerExt === 'js') webFiles = { html: '', css: '', js: single.content };
-      else webFiles = splitHtmlCssJs(single.content);
-    } else if (lang) {
-      detectedFormat = 'code_algo';
-      detectedSubject = lang;
-      primaryCode = single.content;
-    }
-  } else {
-    // Document or text/markdown (.pdf, .docx, .txt, .md)
-    const inspectText = parsed.fencedCode || rawText;
-    const codeLang = detectLanguageFromCodeContent(inspectText, lowerExt);
-
-    if (codeLang === 'Web Dev') {
-      detectedFormat = 'web_live';
-      detectedSubject = 'Web Dev';
-      if (parsed.fencedCode) webFiles = splitHtmlCssJs(parsed.fencedCode);
-    } else if (codeLang) {
-      detectedFormat = 'code_algo';
-      detectedSubject = codeLang;
-      primaryCode = parsed.fencedCode || (lowerExt === 'txt' ? rawText : '');
-    } else {
-      // Check text cues for Report/Viva vs Algorithm/Web question paper
-      const combinedCue = `${parsed.title || ''} ${rawText}`.toLowerCase();
-      if (/(?:\ber diagram\b|\bviva\b|\bdiagram\b|\bcase study\b|\bnormalization\b|\breport\b|\blab manual\b)/.test(combinedCue) && !parsed.sampleInput && !parsed.expectedOutput) {
-        detectedFormat = 'report_viva';
-        detectedSubject = /\bsql\b|\bdbms\b|\ber diagram\b|\bnormalization\b/.test(combinedCue)
-          ? 'SQL'
-          : 'System Design / Theory';
-      } else if (parsed.sampleInput || parsed.expectedOutput || /\bc\+\+|\bpython\b|\bjava\b|\bquery\b|\bsql\b|\balgorithm\b/.test(combinedCue)) {
-        detectedFormat = 'code_algo';
-        if (/\bpython\b/.test(combinedCue)) detectedSubject = 'Python';
-        else if (/\bjava\b/.test(combinedCue)) detectedSubject = 'Java';
-        else if (/\bc\+\+\b/.test(combinedCue)) detectedSubject = 'C++';
-        else if (/\bsql\b|\bmysql\b|\bsqlite\b/.test(combinedCue)) detectedSubject = 'SQL';
-        else if (/\bc\s+program\b|\bprintf\b/.test(combinedCue)) detectedSubject = 'C';
-      } else if (/\bhtml\b|\bcss\b|\bjavascript\b|\bwebpage\b|\bdom\b/.test(combinedCue)) {
-        detectedFormat = 'web_live';
-        detectedSubject = 'Web Dev';
-      } else {
-        detectedFormat = 'report_viva';
-      }
-    }
+  if (!HTML_EXTS.has(lowerExt)) {
+    throw new Error(`Unsupported file ".${lowerExt || 'unknown'}". Only HTML (.html, .htm) labs are allowed.`);
+  }
+  if (!isValidHtmlSource(rawText)) {
+    throw new Error(`"${fileName || 'Uploaded file'}" is not a valid HTML document.`);
   }
 
-  // Fallback format classification when code file wasn't matched
-  if (!detectedFormat) {
-    detectedFormat = parsed.vivaQuestions.length > 0 && !parsed.sampleInput && !primaryCode
-      ? 'report_viva'
-      : (webFiles ? 'web_live' : 'code_algo');
+  const parsed = parseDocumentMetadata(rawText);
+  const webFiles = splitHtmlCssJs(rawText);
+  let resolvedSubject = parsed.subject;
+  if (!resolvedSubject && fileName) {
+    const fn = String(fileName).toLowerCase();
+    if (/(?:cpp|c\+\+)/.test(fn)) resolvedSubject = 'C++';
+    else if (/\bpython|_py|py_/.test(fn)) resolvedSubject = 'Python';
+    else if (/java(?!script)/.test(fn)) resolvedSubject = 'Java';
+    else if (/sql|dbms/.test(fn)) resolvedSubject = 'DBMS / SQL';
+    else if (/dsa|algo|sort|search/.test(fn)) resolvedSubject = 'Data Structures';
   }
 
   const fields = {
-    format: detectedFormat,
-    subject: detectedSubject,
+    format: 'web_live',
+    subject: resolvedSubject || 'C++ / Web Lab',
     title: parsed.title,
     aim: parsed.aim,
     maxMarks: parsed.maxMarks,
+    detectedMarksSource: parsed.detectedMarksSource,
     deadline: parsed.deadline,
-    sampleInput: parsed.sampleInput,
-    expectedOutput: parsed.expectedOutput,
-    starterCode: primaryCode || null,
-    webFiles: webFiles || null,
+    starterCode: null,
+    webFiles,
     tasks: parsed.tasks,
-    vivaQuestions: parsed.vivaQuestions
+    vivaQuestions: []
   };
 
-  // Explicit per-field status ('auto' vs 'check') — NEVER fake undetected values
   const fieldStatus = {
-    labFormat: detectedFormat ? 'auto' : 'check',
-    inputLabSubject: detectedSubject ? 'auto' : 'check',
+    labFormat: 'auto',
+    inputLabSubject: resolvedSubject ? 'auto' : 'check',
     inputLabName: parsed.title ? 'auto' : 'check',
     inputLabDesc: parsed.aim ? 'auto' : 'check',
     inputLabMaxMarks: parsed.maxMarks ? 'auto' : 'check',
     inputLabDeadline: parsed.deadline ? 'auto' : 'check',
-    inputLabSampleInput: parsed.sampleInput ? 'auto' : 'check',
-    inputLabExpectedOutput: parsed.expectedOutput ? 'auto' : 'check',
-    starterCode: (primaryCode || webFiles) ? 'auto' : 'check',
-    starterWeb: webFiles ? 'auto' : 'check',
-    rubricTasks: parsed.tasks.length > 0 ? 'auto' : 'check',
-    vivaQuestions: parsed.vivaQuestions.length > 0 ? 'auto' : 'check'
+    starterWeb: 'auto',
+    rubricTasks: parsed.tasks.length > 0 ? 'auto' : 'check'
   };
 
   return {
@@ -481,36 +323,12 @@ export function detectLabStructure({ fileName = '', ext = '', rawText = '', file
 }
 
 /**
- * Warn if Title, Subject, and Code content disagree cleanly without throwing errors.
+ * Check for inconsistencies in HTML lab metadata (never throws errors).
  */
-export function detectLanguageMismatch({ title = '', subject = '', code = '', webFiles = null }) {
+export function detectLanguageMismatch({ title = '' }) {
   const notes = [];
-  const t = String(title || '').toLowerCase();
-  const s = String(subject || '');
-  const webCombined = webFiles ? `${webFiles.html || ''} ${webFiles.css || ''} ${webFiles.js || ''}` : '';
-  const codeLang = detectLanguageFromCodeContent(code || webCombined, '');
-
-  if (codeLang && s && codeLang !== s) {
-    if (!(s === 'Data Structures' && ['C', 'C++', 'Java', 'Python'].includes(codeLang))) {
-      notes.push(`Subject is "${s}", while starter code looks like "${codeLang}".`);
-    }
+  if (/\b(?:python\s+only|c\+\+\s+compiler|java\s+jar|docx|pdf)\b/i.test(String(title || ''))) {
+    notes.push('Labs on RISE execute HTML/CSS/JS inside an isolated HTML sandbox.');
   }
-
-  const titleHints = [
-    { re: /\bpython\b/i, lang: 'Python' },
-    { re: /\bjava\b(?!script)/i, lang: 'Java' },
-    { re: /\bc\+\+/i, lang: 'C++' },
-    { re: /\bsql\b|\bmysql\b|\bdbms\b/i, lang: 'SQL' },
-    { re: /\bhtml\b|\bcss\b|\bjavascript\b/i, lang: 'Web Dev' }
-  ];
-  for (const h of titleHints) {
-    if (h.re.test(t) && s && s !== h.lang) {
-      if (!(h.lang === 'SQL' && s === 'System Design / Theory')) {
-        notes.push(`Title mentions "${h.lang}", while Subject is "${s}".`);
-      }
-      break;
-    }
-  }
-
   return notes;
 }
