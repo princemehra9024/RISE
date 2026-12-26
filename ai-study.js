@@ -293,14 +293,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const r = await fetch(AI_PROXY_ENDPOINT, { method: "GET" });
             if (r.status === 404) {
                 if (banner) {
-                    banner.innerHTML = '<strong>Serverless AI Setup Required:</strong> Running on a static preview server without serverless API routes. Deploy to Vercel with <code>GEMINI_API_KEY</code> set in environment variables to enable live Astra AI streaming.';
+                    banner.innerHTML = '<strong>AI Assistant Unavailable:</strong> Astra AI chat is offline on this preview server. Try again on the live RISE deployment.';
                     banner.style.display = "block";
                 }
                 return;
             }
             const info = await r.json().catch(() => ({}));
             if (!info.configured && banner) {
-                banner.innerHTML = '<strong>Astra AI Not Configured Yet:</strong> Set <code>GEMINI_API_KEY</code> on the server (Vercel Environment Variables) to activate live responses. No keys are stored in browser code.';
+                banner.innerHTML = '<strong>AI Assistant Offline:</strong> The campus AI service is currently unavailable. Please check back later.';
                 banner.style.display = "block";
             }
         } catch {
@@ -339,7 +339,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!res.ok) {
                 const err = await res.json().catch(() => ({}));
                 if (res.status === 503 || res.status === 404) {
-                    throw new Error(err.error || "Astra AI server proxy is not configured in this environment. Set GEMINI_API_KEY on Vercel (see docs/DEPLOYMENT.md).");
+                    throw new Error(err.error || "Astra AI is currently unavailable. Please try again later.");
                 }
                 throw new Error(err.error || `HTTP ${res.status}`);
             }

@@ -91,7 +91,45 @@ const viewProfileBtn = document.getElementById("viewProfileBtn");
 // AUTHENTICATION
 // ========================================
 
-firebaseLoginBtn.addEventListener("click", async () => {
+function resolveSafeNextUrl() {
+    try {
+        const next = new URLSearchParams(window.location.search).get("next") || "";
+        if (!next) return "";
+        if (/^[a-z0-9-]+\.html(?:[?#][^\r\n]*)?$/i.test(next) && !/^index\.html(?:$|[?#])/i.test(next)) {
+            return next;
+        }
+    } catch {}
+    return "";
+}
+
+function redirectToUnifiedAuth(extraQuery = "") {
+    const file = window.location.pathname.split("/").pop() || "study.html";
+    const targetNext = /^index\.html$/i.test(file) ? "study.html" : `${file}${window.location.search || ""}`;
+    const q = extraQuery ? `&${extraQuery.replace(/^\?/, "")}` : "";
+    window.location.replace(`index.html?next=${encodeURIComponent(targetNext)}${q}`);
+}
+
+const studyAuthLoading = document.getElementById("studyAuthLoading");
+const studyAuthMsg = document.getElementById("studyAuthMsg");
+let studyAuthTimeoutId = null;
+
+if (studyAuthLoading && !loginScreen) {
+    studyAuthTimeoutId = setTimeout(() => {
+        if (studyAuthLoading.classList.contains("hidden")) return;
+        studyAuthLoading.innerHTML = `
+            <div style="max-width:360px;">
+                <p style="font-weight:700;color:#191715;margin-bottom:10px;">Taking longer than usual to load your Study Hub.</p>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                    <button type="button" id="btnRetryStudyAuth" style="padding:9px 18px;border-radius:10px;border:none;background:#5546D8;color:#fff;font-weight:700;cursor:pointer;">Retry</button>
+                    <a href="index.html?next=study.html" style="padding:9px 18px;border-radius:10px;background:#F3F1FF;color:#5546D8;font-weight:700;text-decoration:none;">Go to Sign-In</a>
+                </div>
+            </div>
+        `;
+        document.getElementById("btnRetryStudyAuth")?.addEventListener("click", () => window.location.reload());
+    }, 9000);
+}
+
+firebaseLoginBtn?.addEventListener("click", async () => {
     const originalText = firebaseLoginBtn.innerHTML;
     firebaseLoginBtn.disabled = true;
     firebaseLoginBtn.innerHTML = `<span style="opacity:0.7">Signing in...</span>`;
@@ -110,7 +148,7 @@ firebaseLoginBtn.addEventListener("click", async () => {
         } else if (error.code === "auth/network-request-failed") {
             msg = "Network error. Check your internet connection and try again.";
         } else if (error.code === "auth/unauthorized-domain") {
-            msg = "This domain is not authorized in Firebase. Add it to Firebase Console → Authentication → Authorized Domains.";
+            msg = "Sign-in is not available from this web address. Please open the official RISE site or contact support.";
         }
         const errDiv = document.createElement("div");
         errDiv.style.cssText = "color:#e05a4e;background:rgba(224,90,78,0.1);border:1px solid rgba(224,90,78,0.3);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:12px;text-align:center;";
@@ -140,6 +178,11 @@ if (signOutBtn) {
 }
 
 onAuthStateChanged(auth, async (user) => {
+    if (studyAuthTimeoutId) {
+        clearTimeout(studyAuthTimeoutId);
+        studyAuthTimeoutId = null;
+    }
+
     if (user) {
         currentUser = user;
 
@@ -148,13 +191,27 @@ onAuthStateChanged(auth, async (user) => {
         if (profileImage) profileImage.src = currentUser.photoURL || "";
 
         // Hide Login
-        loginScreen.classList.add("hidden");
+        if (loginScreen) loginScreen.classList.add("hidden");
 
         // Load Student Profile from Firestore
         try {
-            studentProfile = await getStudentProfile();
+            studentProfile = await Promise.race([
+                getStudentProfile(),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000))
+            ]);
         } catch (error) {
             console.error("Error loading profile:", error);
+            if (!loginScreen && studyAuthLoading) {
+                studyAuthLoading.classList.remove("hidden");
+                studyAuthLoading.innerHTML = `
+                    <div style="max-width:360px;">
+                        <p style="font-weight:700;color:#B42318;margin-bottom:10px;">Unable to load your Study Hub right now.</p>
+                        <button type="button" id="btnRetryStudyProf" style="padding:9px 18px;border-radius:10px;border:none;background:#5546D8;color:#fff;font-weight:700;cursor:pointer;">Retry</button>
+                    </div>
+                `;
+                document.getElementById("btnRetryStudyProf")?.addEventListener("click", () => window.location.reload());
+                return;
+            }
             studentProfile = null;
         }
 
@@ -163,7 +220,11 @@ onAuthStateChanged(auth, async (user) => {
             localStorage.removeItem("rise_is_logged_in");
             localStorage.removeItem("rise_cached_profile");
             document.documentElement.classList.remove("rise-authed");
-            dashboard.classList.add("hidden");
+            if (!profileSetupScreen || !loginScreen) {
+                redirectToUnifiedAuth();
+                return;
+            }
+            if (dashboard) dashboard.classList.add("hidden");
             profileSetupScreen.classList.remove("hidden");
         } else {
             // Returning user: persist auth flag so future page switches never blink Login!
@@ -173,8 +234,18 @@ onAuthStateChanged(auth, async (user) => {
 
             // Check if editing
             const urlParams = new URLSearchParams(window.location.search);
+            const safeNext = resolveSafeNextUrl();
+            if (loginScreen && safeNext && urlParams.get("edit") !== "1") {
+                window.location.replace(safeNext);
+                return;
+            }
+
             if (urlParams.get('edit') === '1') {
-                dashboard.classList.add("hidden");
+                if (!profileSetupScreen) {
+                    redirectToUnifiedAuth("edit=1");
+                    return;
+                }
+                if (dashboard) dashboard.classList.add("hidden");
                 profileSetupScreen.classList.remove("hidden");
                 
                 inputStudentName.value = studentProfile.studentName || "";
@@ -184,8 +255,9 @@ onAuthStateChanged(auth, async (user) => {
                 inputCollege.value = studentProfile.college || "";
                 inputGoal.value = studentProfile.goal || "";
             } else {
-                profileSetupScreen.classList.add("hidden");
-                dashboard.classList.remove("hidden");
+                if (profileSetupScreen) profileSetupScreen.classList.add("hidden");
+                if (studyAuthLoading) studyAuthLoading.classList.add("hidden");
+                if (dashboard) dashboard.classList.remove("hidden");
             }
 
             // Resolve correct syllabus for this student's semester
@@ -210,9 +282,14 @@ onAuthStateChanged(auth, async (user) => {
         progressData = {};
         studentProfile = null;
 
+        if (!loginScreen) {
+            redirectToUnifiedAuth();
+            return;
+        }
+
         // Hide Dashboard & Setup, Show Login
-        dashboard.classList.add("hidden");
-        profileSetupScreen.classList.add("hidden");
+        if (dashboard) dashboard.classList.add("hidden");
+        if (profileSetupScreen) profileSetupScreen.classList.add("hidden");
         loginScreen.classList.remove("hidden");
     }
 });
@@ -221,7 +298,7 @@ onAuthStateChanged(auth, async (user) => {
 // PROFILE SETUP FORM
 // ========================================
 
-profileSetupForm.addEventListener("submit", async (e) => {
+profileSetupForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const saveBtn = document.getElementById("saveProfileBtn");
@@ -251,12 +328,18 @@ profileSetupForm.addEventListener("submit", async (e) => {
 
         updateHeaderBadge(profile);
 
-        // Remove edit param if it was there
+        // Remove edit param or honor unified auth ?next= redirect
+        const safeNext = resolveSafeNextUrl();
+        if (safeNext) {
+            window.location.replace(safeNext);
+            return;
+        }
         window.history.replaceState({}, document.title, window.location.pathname);
 
         // Show dashboard
-        profileSetupScreen.classList.add("hidden");
-        dashboard.classList.remove("hidden");
+        if (profileSetupScreen) profileSetupScreen.classList.add("hidden");
+        if (studyAuthLoading) studyAuthLoading.classList.add("hidden");
+        if (dashboard) dashboard.classList.remove("hidden");
 
         // Resolve correct syllabus for this student's semester
         syllabus = getSyllabus(studentProfile) || defaultSyllabus;
@@ -281,7 +364,7 @@ profileSetupForm.addEventListener("submit", async (e) => {
         // Show error message in the form
         let errMsg = "Failed to save profile. Please try again.";
         if (error.code === "permission-denied") {
-            errMsg = "Permission denied. Check your Firestore security rules in Firebase Console.";
+            errMsg = "Unable to save your profile right now. Please sign out and sign back in, then try again.";
         } else if (error.code === "unavailable" || error.message?.includes("network")) {
             errMsg = "Network error. Check your internet connection and try again.";
         }
@@ -317,11 +400,11 @@ function updateHeaderBadge(profile) {
 // INITIAL LOAD
 // ========================================
 
-viewProfileBtn.addEventListener("click", () => {
+viewProfileBtn?.addEventListener("click", () => {
     window.location.href = "profile.html";
 });
 
-document.getElementById("oldPapersBtn").addEventListener("click", () => {
+document.getElementById("oldPapersBtn")?.addEventListener("click", () => {
     window.location.href = "old-papers.html";
 });
 

@@ -64,25 +64,56 @@ const tpAccordionArea = document.getElementById("tpAccordionArea");
 const sidebarRingFill = document.getElementById("sidebarRingFill");
 const sidebarPct = document.getElementById("sidebarPct");
 
+let topicsAuthTimer = setTimeout(() => {
+    if (!loadingScreen || loadingScreen.classList.contains("hidden")) return;
+    loadingScreen.innerHTML = `
+        <div class="loading-content">
+            <p style="font-weight:700;color:#191715;margin-bottom:10px;">Taking longer than usual to load your syllabus.</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <button type="button" id="btnRetryTopicsLoad" style="padding:9px 18px;border-radius:10px;border:none;background:#5546D8;color:#fff;font-weight:700;cursor:pointer;">Retry</button>
+                <a href="index.html?next=topics.html" style="padding:9px 18px;border-radius:10px;background:#F3F1FF;color:#5546D8;font-weight:700;text-decoration:none;">Go to Sign-In</a>
+            </div>
+        </div>
+    `;
+    document.getElementById("btnRetryTopicsLoad")?.addEventListener("click", () => window.location.reload());
+}, 9000);
+
 // ---------- Auth ----------
 onAuthStateChanged(auth, async (user) => {
+    if (topicsAuthTimer) { clearTimeout(topicsAuthTimer); topicsAuthTimer = null; }
     if (user) {
         currentUser = user;
         try {
-            studentProfile = await getStudentProfile();
+            studentProfile = await Promise.race([
+                getStudentProfile(),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000))
+            ]);
         } catch (e) {
             console.error("Error loading profile:", e);
+            if (loadingScreen) {
+                loadingScreen.innerHTML = `
+                    <div class="loading-content">
+                        <p style="font-weight:700;color:#B42318;margin-bottom:10px;">Could not load your syllabus right now. Please check your connection.</p>
+                        <button type="button" id="btnRetryTopicsErr" style="padding:9px 18px;border-radius:10px;border:none;background:#5546D8;color:#fff;font-weight:700;cursor:pointer;">Retry</button>
+                    </div>
+                `;
+                document.getElementById("btnRetryTopicsErr")?.addEventListener("click", () => window.location.reload());
+            }
+            return;
         }
 
         if (!studentProfile) {
-            window.location.href = "study.html";
+            window.location.href = "index.html?next=topics.html";
             return;
         }
 
         syllabus = getSyllabus(studentProfile) || defaultSyllabus;
 
         try {
-            progressData = await getSavedData();
+            progressData = await Promise.race([
+                getSavedData(),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000))
+            ]);
         } catch (e) {
             console.error("Error loading progress:", e);
             progressData = {};
@@ -109,7 +140,7 @@ onAuthStateChanged(auth, async (user) => {
         loadingScreen.classList.add("hidden");
         topicsApp.classList.remove("hidden");
     } else {
-        window.location.href = "study.html";
+        window.location.href = "index.html?next=topics.html";
     }
 });
 

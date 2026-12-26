@@ -29,6 +29,9 @@ let selectedCategory = 'General';
 let attachedImageBase64 = null;
 let customPosts = [];
 let firestorePosts = [];
+let isPublishingPost = false;
+let isSendingChat = false;
+const pendingComments = new Set();
 const expandedComments = new Set();
 
 // --- Default Starter Posts ---
@@ -120,10 +123,23 @@ function formatRelativeTime(dateString) {
 
 function linkify(text) {
     if (!text) return '';
-    const urlPattern = /(https?:\/\/[^\s]+)/g;
-    return text.replace(urlPattern, (url) => {
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
-    });
+    const urlPattern = /(https?:\/\/[^\s<>"']+)/g;
+    return String(text).split(urlPattern).map((part, idx) => {
+        if (idx % 2 === 1) {
+            const safeHref = escapeHomeText(part);
+            return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${safeHref}</a>`;
+        }
+        return escapeHomeText(part);
+    }).join('');
+}
+
+function sanitizeSafeMediaUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,|[a-z0-9._/-]+\.(png|jpe?g|webp|gif|svg)$)/i.test(raw)) {
+        return raw;
+    }
+    return '';
 }
 
 function showToast(message) {
@@ -266,30 +282,35 @@ function renderPosts() {
         const commentsCount = Array.isArray(post.comments) ? post.comments.length : 0;
         const isExpanded = expandedComments.has(post.id);
 
-        const fallbackInitials = post.initials || (post.author ? post.author.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() : 'S');
-        const avatarContent = post.authorPhoto
-            ? `<img src="${post.authorPhoto}" alt="" onerror="this.outerHTML='<span>${fallbackInitials}</span>'">`
+        const rawInitials = post.initials || (post.author ? post.author.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() : 'S');
+        const fallbackInitials = escapeHomeText(rawInitials);
+        const safePostId = escapeHomeText(post.id);
+        const safeAvatarPhoto = sanitizeSafeMediaUrl(post.authorPhoto);
+        const safeAvatarColor = escapeHomeText(post.avatarColor || 'var(--coral)');
+        const avatarContent = safeAvatarPhoto
+            ? `<img src="${escapeHomeText(safeAvatarPhoto)}" alt="${escapeHomeText(post.author || 'Student')}" onerror="this.remove()">`
             : `<span>${fallbackInitials}</span>`;
 
-        const imageBlock = post.image ? `
-            <div class="post-image-container" onclick="openPostImageModal('${post.id}')" title="Click to view full image">
-                <img src="${post.image}" alt="Post Image" loading="lazy">
+        const safePostImage = sanitizeSafeMediaUrl(post.image);
+        const imageBlock = safePostImage ? `
+            <div class="post-image-container" data-open-post-img="${safePostId}" title="Click to view full image">
+                <img src="${escapeHomeText(safePostImage)}" alt="Post attachment by ${escapeHomeText(post.author || 'Student')}" loading="lazy">
             </div>
         ` : '';
 
         const commentsBlock = isExpanded ? `
-            <div class="post-comments-drawer" id="comments-drawer-${post.id}">
+            <div class="post-comments-drawer" id="comments-drawer-${safePostId}">
                 <div class="comments-list">
                     ${commentsCount > 0 ? post.comments.map(c => `
                         <div class="comment-bubble">
-                            <span class="comment-author">${c.author || 'Peer'}:</span>
-                            <span class="comment-text">${c.text}</span>
+                            <span class="comment-author">${escapeHomeText(c.author || 'Peer')}:</span>
+                            <span class="comment-text">${escapeHomeText(c.text || '')}</span>
                         </div>
                     `).join('') : '<div style="font-size:0.8rem; color:#9CA3AF; padding: 4px 0;">No comments yet. Start the conversation!</div>'}
                 </div>
                 <div class="comment-input-row">
-                    <input type="text" class="comment-input-field" id="comment-input-${post.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') submitComment('${post.id}')">
-                    <button class="comment-submit-btn" onclick="submitComment('${post.id}')" title="Send comment">
+                    <input type="text" class="comment-input-field" id="comment-input-${safePostId}" maxlength="600" placeholder="Write a comment..." data-comment-input="${safePostId}">
+                    <button type="button" class="comment-submit-btn" data-comment-submit="${safePostId}" title="Send comment" aria-label="Send comment">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </button>
                 </div>
@@ -297,23 +318,23 @@ function renderPosts() {
         ` : '';
 
         return `
-            <div class="post-card" id="post-${post.id}">
+            <div class="post-card" id="post-${safePostId}">
                 <div class="post-header">
                     <div class="post-author-wrapper">
-                        <div class="post-avatar" style="background: ${post.avatarColor || 'var(--coral)'}">
+                        <div class="post-avatar" style="background: ${safeAvatarColor}">
                             ${avatarContent}
                         </div>
                         <div class="post-meta">
                             <div class="post-author-row">
-                                <span class="post-author">${post.author}</span>
-                                ${post.category ? `<span class="post-category-tag">#${post.category}</span>` : ''}
+                                <span class="post-author">${escapeHomeText(post.author || 'Student')}</span>
+                                ${post.category ? `<span class="post-category-tag">#${escapeHomeText(post.category)}</span>` : ''}
                             </div>
-                            <span class="post-time">${post.time}</span>
+                            <span class="post-time">${escapeHomeText(post.time || 'Recently')}</span>
                         </div>
                     </div>
                     <div class="post-header-actions">
                         ${isAuthor ? `
-                            <button class="post-delete-btn" onclick="deletePost('${post.id}')" title="Delete post">
+                            <button type="button" class="post-delete-btn" onclick="deletePost('${safePostId}')" title="Delete post" aria-label="Delete post">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                             </button>
                         ` : ''}
@@ -412,6 +433,7 @@ function renderCommunityActivityPreview(posts) {
 
 // --- Create Post ---
 async function handlePublishPost() {
+    if (isPublishingPost) return;
     const input = document.getElementById('postContentInput');
     const submitBtn = document.getElementById('submitPostBtn');
     if (!input || !submitBtn) return;
@@ -422,70 +444,72 @@ async function handlePublishPost() {
         input.focus();
         return;
     }
+    if (content.length > 2000) {
+        showToast("Post is too long (maximum 2000 characters).");
+        return;
+    }
 
+    isPublishingPost = true;
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<span>Publishing...</span>';
 
-    const authorName = currentUser?.displayName || 'Student';
-    const authorInitials = authorName
-        .split(' ')
-        .map(n => n[0])
-        .join('')
-        .substring(0, 2)
-        .toUpperCase() || 'ST';
-
-    const newPost = {
-        author: authorName,
-        authorId: currentUser?.uid || 'guest_' + Date.now(),
-        authorPhoto: currentUser?.photoURL || '',
-        initials: authorInitials,
-        avatarColor: getRandomGradient(),
-        content: content,
-        image: attachedImageBase64 || null,
-        category: selectedCategory,
-        likes: 0,
-        likedBy: [],
-        comments: [],
-        createdAt: new Date().toISOString()
-    };
-
-    // 1. Try writing to Firestore
-    let savedToFirestore = false;
     try {
-        const postsRef = collection(db, "posts");
-        const docRef = await addDoc(postsRef, {
-            ...newPost,
-            serverTimestamp: serverTimestamp()
-        });
-        newPost.id = docRef.id;
-        savedToFirestore = true;
-        console.log("Post created in Firestore with ID:", docRef.id);
-    } catch (err) {
-        console.warn("Firestore post save fallback to local storage:", err);
-        newPost.id = 'post_' + Date.now();
+        const authorName = currentUser?.displayName || 'Student';
+        const authorInitials = authorName
+            .split(' ')
+            .map(n => n[0])
+            .join('')
+            .substring(0, 2)
+            .toUpperCase() || 'ST';
+
+        const newPost = {
+            author: authorName,
+            authorId: currentUser?.uid || 'guest_' + Date.now(),
+            authorPhoto: currentUser?.photoURL || '',
+            initials: authorInitials,
+            avatarColor: getRandomGradient(),
+            content: content,
+            image: attachedImageBase64 || null,
+            category: selectedCategory,
+            likes: 0,
+            likedBy: [],
+            comments: [],
+            createdAt: new Date().toISOString()
+        };
+
+        try {
+            const postsRef = collection(db, "posts");
+            const docRef = await addDoc(postsRef, {
+                ...newPost,
+                serverTimestamp: serverTimestamp()
+            });
+            newPost.id = docRef.id;
+        } catch (err) {
+            console.warn("Firestore post save fallback to local storage:", err);
+            newPost.id = 'post_' + Date.now();
+        }
+
+        customPosts.unshift(newPost);
+        saveLocalPosts();
+
+        input.value = '';
+        clearAttachedImage();
+        const charCount = document.getElementById('postCharCount');
+        if (charCount) charCount.textContent = '0/1000';
+
+        renderPosts();
+        showToast("Post shared with community! ✦");
+    } finally {
+        isPublishingPost = false;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `
+            <span>Publish</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+        `;
     }
-
-    // 2. Always maintain in local storage for instant offline / fallback access
-    customPosts.unshift(newPost);
-    saveLocalPosts();
-
-    // 3. Reset form
-    input.value = '';
-    clearAttachedImage();
-    const charCount = document.getElementById('postCharCount');
-    if (charCount) charCount.textContent = '0/1000';
-
-    submitBtn.disabled = false;
-    submitBtn.innerHTML = `
-        <span>Publish</span>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"></line>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-        </svg>
-    `;
-
-    renderPosts();
-    showToast("Post shared with community! ✦");
 }
 
 function clearAttachedImage() {
@@ -558,49 +582,55 @@ window.toggleComments = (postId) => {
 };
 
 window.submitComment = async (postId) => {
+    if (pendingComments.has(postId)) return;
     const input = document.getElementById(`comment-input-${postId}`);
     if (!input) return;
     const text = input.value.trim();
     if (!text) return;
+    if (text.length > 600) {
+        showToast("Comment is too long (max 600 chars).");
+        return;
+    }
 
     const posts = getAllPosts();
     const post = posts.find(p => p.id === postId);
     if (!post) return;
 
-    const authorName = currentUser?.displayName || 'Peer';
-    const newComment = {
-        id: 'c_' + Date.now(),
-        author: authorName,
-        text: text,
-        createdAt: new Date().toISOString()
-    };
+    pendingComments.add(postId);
+    try {
+        const authorName = currentUser?.displayName || 'Peer';
+        const newComment = {
+            id: 'c_' + Date.now(),
+            author: authorName,
+            text: text,
+            createdAt: new Date().toISOString()
+        };
 
-    if (!Array.isArray(post.comments)) post.comments = [];
-    post.comments.push(newComment);
+        if (!Array.isArray(post.comments)) post.comments = [];
+        post.comments.push(newComment);
 
-    // Save locally
-    const localPost = customPosts.find(p => p.id === postId);
-    if (localPost) {
-        if (!Array.isArray(localPost.comments)) localPost.comments = [];
-        localPost.comments.push(newComment);
-        saveLocalPosts();
-    }
-
-    // Save to Firestore
-    if (!postId.startsWith('p') && !postId.startsWith('post_')) {
-        try {
-            const postDocRef = doc(db, "posts", postId);
-            await updateDoc(postDocRef, {
-                comments: post.comments
-            });
-        } catch (e) {
-            console.warn("Could not sync comment to Firestore", e);
+        const localPost = customPosts.find(p => p.id === postId);
+        if (localPost) {
+            if (!Array.isArray(localPost.comments)) localPost.comments = [];
+            localPost.comments.push(newComment);
+            saveLocalPosts();
         }
-    }
 
-    input.value = '';
-    renderPosts();
-    showToast("Comment added! ✦");
+        if (!postId.startsWith('p') && !postId.startsWith('post_')) {
+            try {
+                const postDocRef = doc(db, "posts", postId);
+                await updateDoc(postDocRef, { comments: post.comments });
+            } catch (e) {
+                console.warn("Could not sync comment to Firestore", e);
+            }
+        }
+
+        input.value = '';
+        renderPosts();
+        showToast("Comment added! ✦");
+    } finally {
+        pendingComments.delete(postId);
+    }
 };
 
 window.deletePost = async (postId) => {
@@ -778,29 +808,33 @@ function renderChatMessages() {
 
     container.innerHTML = semesterChatMessages.map(msg => {
         const isMine = currentUid ? (msg.senderId === currentUid) : false;
-        const initials = msg.senderInitials || (msg.senderName ? msg.senderName.substring(0, 2).toUpperCase() : 'ST');
-        const avatarContent = msg.senderPhoto
-            ? `<img src="${msg.senderPhoto}" alt="${msg.senderName}">`
+        const safeSender = escapeHomeText(msg.senderName || 'Student');
+        const initials = escapeHomeText(msg.senderInitials || (msg.senderName ? msg.senderName.substring(0, 2).toUpperCase() : 'ST'));
+        const safeSenderPhoto = sanitizeSafeMediaUrl(msg.senderPhoto);
+        const avatarContent = safeSenderPhoto
+            ? `<img src="${escapeHomeText(safeSenderPhoto)}" alt="${safeSender}" onerror="this.remove()">`
             : initials;
 
         const timeStr = msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        const safeChatImage = sanitizeSafeMediaUrl(msg.image);
+        const safeSenderColor = escapeHomeText(msg.senderColor || 'var(--teal)');
 
-        const imageBlock = msg.image ? `
-            <img src="${msg.image}" alt="Chat Image" class="chat-msg-img" onclick="openDirectImageModal('${msg.image}')">
+        const imageBlock = safeChatImage ? `
+            <img src="${escapeHomeText(safeChatImage)}" alt="Chat image from ${safeSender}" class="chat-msg-img" data-open-chat-img="${escapeHomeText(safeChatImage)}">
         ` : '';
 
         return `
             <div class="chat-message-row ${isMine ? 'mine' : ''}">
-                <div class="chat-msg-avatar" style="background: ${msg.senderColor || 'var(--teal)'}" title="${msg.senderName}">
+                <div class="chat-msg-avatar" style="background: ${safeSenderColor}" title="${safeSender}">
                     ${avatarContent}
                 </div>
                 <div class="chat-msg-content">
-                    ${!isMine ? `<span class="chat-msg-sender">${msg.senderName}</span>` : ''}
+                    ${!isMine ? `<span class="chat-msg-sender">${safeSender}</span>` : ''}
                     <div class="chat-msg-bubble">
                         ${linkify(msg.text || '')}
                         ${imageBlock}
                     </div>
-                    <span class="chat-msg-time">${timeStr}</span>
+                    <span class="chat-msg-time">${escapeHomeText(timeStr)}</span>
                 </div>
             </div>
         `;
@@ -847,47 +881,57 @@ function setupChatListener() {
 }
 
 async function sendChatMessage() {
+    if (isSendingChat) return;
     const input = document.getElementById('chatInputText');
     const sendBtn = document.getElementById('chatSendBtn');
     if (!input) return;
 
     const text = input.value.trim();
     if (!text && !chatAttachedImageBase64) return;
+    if (text.length > 1200) {
+        showToast("Message is too long (maximum 1200 characters).");
+        return;
+    }
 
-    const myName = currentUser?.displayName || studentName || 'Student';
-    const myInitials = myName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'ST';
+    isSendingChat = true;
+    if (sendBtn) sendBtn.disabled = true;
 
-    const newMsg = {
-        senderId: currentUser?.uid || 'guest_' + Date.now(),
-        senderName: myName,
-        senderPhoto: currentUser?.photoURL || '',
-        senderInitials: myInitials,
-        senderColor: getRandomGradient(),
-        text: text,
-        image: chatAttachedImageBase64 || null,
-        semester: studentSemester,
-        branch: studentBranch,
-        createdAt: new Date().toISOString()
-    };
-
-    // 1. Optimistic local update
-    semesterChatMessages.push(newMsg);
-    saveLocalChatMessages();
-    renderChatMessages();
-
-    // 2. Clear input & attached photo immediately
-    input.value = '';
-    clearChatAttachedImage();
-
-    // 3. Write to Firestore
     try {
-        const chatCol = collection(db, "semester_chats", `sem_${studentSemester}`, "messages");
-        await addDoc(chatCol, {
-            ...newMsg,
-            serverTimestamp: serverTimestamp()
-        });
-    } catch (err) {
-        console.warn("Chat message written to local cache, Firestore write failed:", err);
+        const myName = currentUser?.displayName || studentName || 'Student';
+        const myInitials = myName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'ST';
+
+        const newMsg = {
+            senderId: currentUser?.uid || 'guest_' + Date.now(),
+            senderName: myName,
+            senderPhoto: currentUser?.photoURL || '',
+            senderInitials: myInitials,
+            senderColor: getRandomGradient(),
+            text: text,
+            image: chatAttachedImageBase64 || null,
+            semester: studentSemester,
+            branch: studentBranch,
+            createdAt: new Date().toISOString()
+        };
+
+        semesterChatMessages.push(newMsg);
+        saveLocalChatMessages();
+        renderChatMessages();
+
+        input.value = '';
+        clearChatAttachedImage();
+
+        try {
+            const chatCol = collection(db, "semester_chats", `sem_${studentSemester}`, "messages");
+            await addDoc(chatCol, {
+                ...newMsg,
+                serverTimestamp: serverTimestamp()
+            });
+        } catch (err) {
+            console.warn("Chat message written to local cache, Firestore write failed:", err);
+        }
+    } finally {
+        isSendingChat = false;
+        if (sendBtn) sendBtn.disabled = false;
     }
 }
 
@@ -983,10 +1027,13 @@ function renderBadges() {
     container.innerHTML = '';
     allBadgesList.forEach(badge => {
         const lockedClass = badge.locked ? 'locked' : '';
+        const safeName = escapeHomeText(badge.name || 'Achievement');
+        const safeHint = escapeHomeText(badge.hint || '');
+        const safeBadgeImg = escapeHomeText(sanitizeSafeMediaUrl(badge.img) || 'badge1.jpg');
         const itemHTML = `
-            <div class="badge-item ${lockedClass}" title="${badge.hint}">
-                <img src="${badge.img}" alt="${badge.name}" class="badge-img">
-                <span class="badge-name">${badge.name}</span>
+            <div class="badge-item ${lockedClass}" title="${safeHint}">
+                <img src="${safeBadgeImg}" alt="${safeName}" class="badge-img">
+                <span class="badge-name">${safeName}</span>
                 <span class="badge-hint">${badge.locked ? 'Locked' : ''}</span>
             </div>
         `;
@@ -1074,6 +1121,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const h = (window.location.hash || '').toLowerCase();
         if (h === '#chat') {
             openHomeSection('community-chat');
+            window.scrollTo({ top: 0, behavior: 'auto' });
         } else if (h === '#create-post' || h === '#community' || h === '#feed' || h.startsWith('#post-')) {
             openHomeSection('community-feed');
             if (h.startsWith('#post-')) {
@@ -1115,20 +1163,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (linkOpenFeedViewAll) {
         linkOpenFeedViewAll.addEventListener('click', (e) => {
-            if ((window.location.hash || '').toLowerCase() === '#create-post') {
-                e.preventDefault();
-                openHomeSection('community-feed');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+            e.preventDefault();
+            openHomeSection('community-feed');
+            if ((window.location.hash || '').toLowerCase() !== '#create-post') {
+                history.replaceState(null, '', '#create-post');
+                window.dispatchEvent(new Event('hashchange'));
             }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     }
     if (linkOpenSemChat) {
         linkOpenSemChat.addEventListener('click', (e) => {
-            if ((window.location.hash || '').toLowerCase() === '#chat') {
-                e.preventDefault();
-                openHomeSection('community-chat');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+            e.preventDefault();
+            openHomeSection('community-chat');
+            if ((window.location.hash || '').toLowerCase() !== '#chat') {
+                history.replaceState(null, '', '#chat');
+                window.dispatchEvent(new Event('hashchange'));
             }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    const btnExpandQA = document.getElementById('btnExpandQuickAccess');
+    const qaMoreGrid = document.getElementById('pwQuickMoreGrid');
+    if (btnExpandQA && qaMoreGrid) {
+        btnExpandQA.addEventListener('click', () => {
+            const willOpen = qaMoreGrid.classList.contains('hidden');
+            qaMoreGrid.classList.toggle('hidden', !willOpen);
+            btnExpandQA.setAttribute('aria-expanded', String(willOpen));
+            btnExpandQA.textContent = willOpen ? 'Show Less ↑' : 'View All →';
         });
     }
 
@@ -1198,8 +1261,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (nameEl) nameEl.textContent = displayName;
             if (avatarEl) {
                 const initials = displayName.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'S';
-                if (user.photoURL) {
-                    avatarEl.innerHTML = `<img src="${user.photoURL}" alt="" onerror="this.remove(); document.getElementById('postCreatorAvatar').textContent='${initials}'">`;
+                const safePhoto = sanitizeSafeMediaUrl(user.photoURL);
+                if (safePhoto) {
+                    const img = document.createElement('img');
+                    img.src = safePhoto;
+                    img.alt = displayName;
+                    img.addEventListener('error', () => { avatarEl.textContent = initials; });
+                    avatarEl.innerHTML = '';
+                    avatarEl.appendChild(img);
                 } else {
                     avatarEl.textContent = initials;
                 }
@@ -1255,9 +1324,14 @@ document.addEventListener('DOMContentLoaded', () => {
         fileInput.addEventListener('change', async (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
-
+            if (!/^image\/(jpeg|jpg|png|webp|gif)$/i.test(file.type || '')) {
+                showToast("Only JPG, PNG, WEBP, or GIF images are allowed.");
+                fileInput.value = '';
+                return;
+            }
             if (file.size > 15 * 1024 * 1024) {
                 showToast("Image too large. Please select under 15MB ✦");
+                fileInput.value = '';
                 return;
             }
 
@@ -1284,10 +1358,41 @@ document.addEventListener('DOMContentLoaded', () => {
         removeImgBtn.addEventListener('click', clearAttachedImage);
     }
 
-    // 6. Publish Button
+    // 6. Publish Button & Delegated Feed/Chat Listeners
     const submitBtn = document.getElementById('submitPostBtn');
     if (submitBtn) {
         submitBtn.addEventListener('click', handlePublishPost);
+    }
+
+    const postsFeed = document.getElementById('postsContainer');
+    if (postsFeed) {
+        postsFeed.addEventListener('click', (e) => {
+            const imgBox = e.target.closest('[data-open-post-img]');
+            if (imgBox) {
+                window.openPostImageModal(imgBox.dataset.openPostImg);
+                return;
+            }
+            const commentBtn = e.target.closest('[data-comment-submit]');
+            if (commentBtn) {
+                window.submitComment(commentBtn.dataset.commentSubmit);
+            }
+        });
+        postsFeed.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.matches('[data-comment-input]')) {
+                e.preventDefault();
+                window.submitComment(e.target.dataset.commentInput);
+            }
+        });
+    }
+
+    const chatMessagesBox = document.getElementById('chatMessagesContainer');
+    if (chatMessagesBox) {
+        chatMessagesBox.addEventListener('click', (e) => {
+            const chatImg = e.target.closest('[data-open-chat-img]');
+            if (chatImg) {
+                window.openDirectImageModal(chatImg.dataset.openChatImg);
+            }
+        });
     }
 
     // 7. Lightbox Close

@@ -12,6 +12,7 @@ import {
   updateDoc,
   deleteDoc,
   getDoc,
+  getDocs,
   setDoc,
   arrayUnion,
   arrayRemove
@@ -37,21 +38,6 @@ import {
   encodeShareablePlaylistPayload,
   decodeShareablePlaylistPayload
 } from './video-utils.js';
-
-const VIDEO_FIRESTORE_RULES_SNIPPET = `    // ── Community Suggested Videos & Shareable Playlists ──────────
-    match /suggested_videos/{videoId} {
-      allow read:   if true;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
-      allow delete: if request.auth != null && resource.data.creatorUid == request.auth.uid;
-    }
-
-    match /suggested_playlists/{playlistId} {
-      allow read:   if true;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
-      allow delete: if request.auth != null && resource.data.creatorUid == request.auth.uid;
-    }`;
 
 if (typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', () => {
@@ -129,25 +115,44 @@ if (typeof document !== 'undefined') {
       applyTheme(next);
     });
 
-    // Cloud Rules Banner
+    // Friendly Cloud Sync Banner (no developer rule snippets exposed)
     let bannerDismissed = false;
     function showRulesBannerIfNeeded(err) {
-      if (bannerDismissed) return;
-      const code = err?.code || '';
-      if (code === 'permission-denied' || String(err?.message || '').toLowerCase().includes('permission')) {
-        cloudBanner?.classList.remove('hidden');
+      if (bannerDismissed || !err) return;
+      const msgEl = document.getElementById('svSyncNoticeText');
+      if (msgEl) {
+        msgEl.textContent = currentUser
+          ? "Couldn't sync community videos right now. Changes are saved safely on this device."
+          : 'Sign in with your campus account to sync videos across devices — saved on this device for now.';
       }
+      cloudBanner?.classList.remove('hidden');
     }
     document.getElementById('btnDismissVideoBanner')?.addEventListener('click', () => {
       bannerDismissed = true;
       cloudBanner?.classList.add('hidden');
     });
-    document.getElementById('btnCopyVideoRules')?.addEventListener('click', async () => {
+    document.getElementById('btnRetryVideoSync')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btnRetryVideoSync');
+      if (btn) { btn.disabled = true; btn.textContent = 'Retrying...'; }
       try {
-        await navigator.clipboard.writeText(VIDEO_FIRESTORE_RULES_SNIPPET);
-        showToast('✓ Copied /suggested_videos rules! Paste into Firebase Rules Console.');
-      } catch {
-        window.prompt('Copy these rules to firestore.rules:', VIDEO_FIRESTORE_RULES_SNIPPET);
+        const [vSnap, pSnap] = await Promise.all([
+          getDocs(query(collection(db, 'suggested_videos'), orderBy('createdAt', 'desc'))),
+          getDocs(query(collection(db, 'suggested_playlists'), orderBy('createdAt', 'desc')))
+        ]);
+        remoteLoaded = true;
+        remoteVideos = [];
+        vSnap.forEach(d => remoteVideos.push({ id: d.id, ...d.data() }));
+        remotePlaylists = [];
+        pSnap.forEach(d => remotePlaylists.push({ id: d.id, ...d.data() }));
+        cloudBanner?.classList.add('hidden');
+        mergeVideos();
+        mergePlaylists();
+        showToast('✓ Community videos synced!');
+      } catch (err) {
+        showRulesBannerIfNeeded(err);
+        showToast('Cloud sync still unavailable — keeping local saves.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Retry Sync'; }
       }
     });
 
@@ -484,6 +489,8 @@ if (typeof document !== 'undefined') {
     // Submit New Suggested Video
     formUpload?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btn = document.getElementById('btnPublishVideo');
+      if (btn && btn.disabled) return;
       const rawUrl = document.getElementById('inputVideoUrl').value.trim();
       const parsed = parseVideoUrl(rawUrl);
       if (!parsed.valid) {
@@ -491,7 +498,6 @@ if (typeof document !== 'undefined') {
         return;
       }
 
-      const btn = document.getElementById('btnPublishVideo');
       if (btn) { btn.disabled = true; btn.textContent = 'Publishing Video...'; }
 
       const newVideo = {
@@ -525,7 +531,7 @@ if (typeof document !== 'undefined') {
       const cached = readJsonStore(STORAGE_KEYS.VIDEOS, []);
       writeJsonStore(STORAGE_KEYS.VIDEOS, [{ id: createdId, ...newVideo, _localOwner: true }, ...cached]);
 
-      if (!synced) mergeVideos();
+      mergeVideos();
 
       if (btn) { btn.disabled = false; btn.textContent = 'Publish Video Suggestion ✦'; }
       formUpload.reset();
@@ -541,7 +547,7 @@ if (typeof document !== 'undefined') {
       uploadedCustomThumbBase64 = '';
       document.getElementById('btnResetThumbPreview')?.classList.add('hidden');
       closeModals();
-      showToast(synced ? '✓ Video added & visible across campus!' : '✓ Video saved locally (publish Firestore rules for peer sharing).');
+      showToast(synced ? '✓ Video added & visible across campus!' : '✓ Video saved on this device.');
     });
 
     // ===== RENDER HORIZONTAL CARDS WITH VISIBLE THUMBNAILS =====
@@ -1256,12 +1262,13 @@ if (typeof document !== 'undefined') {
 
     formCreatePlaylist?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btn = document.getElementById('btnPublishPlaylist');
+      if (btn && btn.disabled) return;
       if (pickedPlaylistVideoIds.size === 0) {
         showToast('Select at least 1 video (or add a link) for your playlist.');
         return;
       }
 
-      const btn = document.getElementById('btnPublishPlaylist');
       if (btn) { btn.disabled = true; btn.textContent = 'Creating Shareable Playlist...'; }
 
       const newPl = {
@@ -1288,7 +1295,7 @@ if (typeof document !== 'undefined') {
       const createdObj = { id: plId, ...newPl, _localOwner: true };
       const cached = readJsonStore(STORAGE_KEYS.PLAYLISTS, []);
       writeJsonStore(STORAGE_KEYS.PLAYLISTS, [createdObj, ...cached]);
-      if (!synced) mergePlaylists();
+      mergePlaylists();
 
       if (btn) { btn.disabled = false; btn.textContent = 'Publish & Copy Share Link ✦'; }
       formCreatePlaylist.reset();
@@ -1520,7 +1527,16 @@ if (typeof document !== 'undefined') {
       }
 
       const extBtn = document.getElementById('btnPlayerExternal');
-      if (extBtn) extBtn.href = safeUrl(v.url) || '#';
+      if (extBtn) {
+        const cleanExt = safeUrl(v.url);
+        if (cleanExt) {
+          extBtn.href = cleanExt;
+          extBtn.classList.remove('hidden');
+        } else {
+          extBtn.removeAttribute('href');
+          extBtn.classList.add('hidden');
+        }
+      }
 
       const delBtn = document.getElementById('btnPlayerDelete');
       if (delBtn) {

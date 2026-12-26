@@ -108,8 +108,36 @@ function populateOrganizedFields(user, profile) {
     setText("pfDetailGoal", profile.goal || "Study hard & excel!");
 }
 
+function escapePfHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+}
+
+function sanitizePfImg(url) {
+    const raw = String(url || "").trim();
+    if (!raw) return "badge1.jpg";
+    if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,|[a-z0-9._/-]+\.(png|jpe?g|webp|gif|svg)$)/i.test(raw)) {
+        return raw;
+    }
+    return "badge1.jpg";
+}
+
+let pfAuthTimer = setTimeout(() => {
+    if (!profileLoading || profileLoading.classList.contains("hidden")) return;
+    profileLoading.innerHTML = `
+        <div style="text-align:center;max-width:360px;margin:0 auto;">
+            <p style="font-weight:700;color:#191715;margin-bottom:10px;">Taking longer than usual to load your profile.</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <button type="button" id="btnRetryPfLoad" style="padding:9px 18px;border-radius:10px;border:none;background:#5546D8;color:#fff;font-weight:700;cursor:pointer;">Retry</button>
+                <a href="index.html?next=profile.html" style="padding:9px 18px;border-radius:10px;background:#F3F1FF;color:#5546D8;font-weight:700;text-decoration:none;">Go to Sign-In</a>
+            </div>
+        </div>
+    `;
+    document.getElementById("btnRetryPfLoad")?.addEventListener("click", () => window.location.reload());
+}, 9000);
+
 // ---------- Auth State ----------
 onAuthStateChanged(auth, async (user) => {
+    if (pfAuthTimer) { clearTimeout(pfAuthTimer); pfAuthTimer = null; }
     if (!user) {
         localStorage.removeItem("rise_is_logged_in");
         localStorage.removeItem("rise_cached_profile");
@@ -120,11 +148,14 @@ onAuthStateChanged(auth, async (user) => {
 
     try {
         const docRef = doc(db, "users", user.uid);
-        const docSnap = await getDoc(docRef);
+        const docSnap = await Promise.race([
+            getDoc(docRef),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000))
+        ]);
 
         if (!docSnap.exists() || !docSnap.data().profile) {
-            profileLoading.textContent = "Profile not set up yet. Redirecting...";
-            setTimeout(() => { window.location.href = "study.html"; }, 1500);
+            profileLoading.textContent = "Profile not set up yet. Redirecting to onboarding...";
+            setTimeout(() => { window.location.href = "index.html?next=profile.html"; }, 900);
             return;
         }
 
@@ -244,7 +275,7 @@ onAuthStateChanged(auth, async (user) => {
                             <span class="pf-toggle-arrow">&#9660;</span>
                         </div>
                         <ul class="pf-remaining-list" style="display:none;">
-                            ${remainingTopicsList.map(t => `<li><span class="pf-remaining-unit">${t.unit}</span> ${t.topic}</li>`).join("")}
+                            ${remainingTopicsList.map(t => `<li><span class="pf-remaining-unit">${escapePfHtml(t.unit)}</span> ${escapePfHtml(t.topic)}</li>`).join("")}
                         </ul>
                     </div>
                 `;
@@ -255,7 +286,7 @@ onAuthStateChanged(auth, async (user) => {
             card.innerHTML = `
                 <div class="pf-report-top">
                     <div>
-                        <h4>${subject.name}</h4>
+                        <h4>${escapePfHtml(subject.name)}</h4>
                         <span class="pf-report-count">${subDone} / ${subTotal} topics</span>
                     </div>
                     <span class="pf-report-pct">${subPct}%</span>
@@ -285,48 +316,67 @@ onAuthStateChanged(auth, async (user) => {
         const leaderboardBody = document.getElementById("leaderboardBody");
         const leaderboardLoading = document.getElementById("leaderboardLoading");
         const pfRankBadge = document.getElementById("pfRankBadge");
-        leaderboardBody.innerHTML = "";
-        leaderboardLoading.style.display = "block";
 
-        try {
-            const allUsers = await getAllUsersProgress(syllabus);
-            leaderboardLoading.style.display = "none";
+        async function loadProfileLeaderboard() {
+            leaderboardBody.innerHTML = "";
+            leaderboardLoading.innerHTML = "Loading leaderboard...";
+            leaderboardLoading.style.display = "block";
 
-            const myEntry = allUsers.find(u => u.uid === user.uid);
-            pfRankBadge.textContent = myEntry ? `Rank #${myEntry.rank} / ${allUsers.length} students` : `-- / ${allUsers.length}`;
+            try {
+                const allUsers = await Promise.race([
+                    getAllUsersProgress(syllabus),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000))
+                ]);
+                leaderboardLoading.style.display = "none";
 
-            allUsers.forEach(u => {
-                const tr = document.createElement("tr");
-                const isMe = u.uid === user.uid;
-                if (isMe) tr.classList.add("pf-leaderboard-me");
+                if (!allUsers || allUsers.length === 0) {
+                    pfRankBadge.textContent = "No rankings yet";
+                    leaderboardBody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:18px;color:#594333;">No peer progress rankings yet.</td></tr>`;
+                    return;
+                }
 
-                let rankDisplay = u.rank;
-                if (u.rank === 1) rankDisplay = "1st";
-                else if (u.rank === 2) rankDisplay = "2nd";
-                else if (u.rank === 3) rankDisplay = "3rd";
-                else rankDisplay = u.rank + "th";
+                const myEntry = allUsers.find(u => u.uid === user.uid);
+                pfRankBadge.textContent = myEntry ? `Rank #${myEntry.rank} / ${allUsers.length} students` : `-- / ${allUsers.length}`;
 
-                const displayName = isMe ? `${u.name} (You)` : `Student #${u.rank}`;
+                allUsers.forEach(u => {
+                    const tr = document.createElement("tr");
+                    const isMe = u.uid === user.uid;
+                    if (isMe) tr.classList.add("pf-leaderboard-me");
 
-                tr.innerHTML = `
-                    <td class="pf-rank-cell">
-                        <span class="pf-rank-num ${u.rank <= 3 ? 'pf-rank-top' : ''}">${rankDisplay}</span>
-                    </td>
-                    <td><span class="pf-lb-name">${displayName}</span></td>
-                    <td>
-                        <div class="pf-lb-progress-wrap">
-                            <div class="pf-lb-progress-bar"><div class="pf-lb-progress-fill" style="width:${u.progress}%"></div></div>
-                            <span class="pf-lb-pct">${u.progress}%</span>
-                        </div>
-                    </td>
-                    <td class="pf-lb-topics">${u.completed} / ${u.total}</td>
+                    let rankDisplay = u.rank;
+                    if (u.rank === 1) rankDisplay = "1st";
+                    else if (u.rank === 2) rankDisplay = "2nd";
+                    else if (u.rank === 3) rankDisplay = "3rd";
+                    else rankDisplay = u.rank + "th";
+
+                    const displayName = isMe ? `${u.name} (You)` : `Student #${u.rank}`;
+
+                    tr.innerHTML = `
+                        <td class="pf-rank-cell">
+                            <span class="pf-rank-num ${u.rank <= 3 ? 'pf-rank-top' : ''}">${rankDisplay}</span>
+                        </td>
+                        <td><span class="pf-lb-name">${escapePfHtml(displayName)}</span></td>
+                        <td>
+                            <div class="pf-lb-progress-wrap">
+                                <div class="pf-lb-progress-bar"><div class="pf-lb-progress-fill" style="width:${u.progress}%"></div></div>
+                                <span class="pf-lb-pct">${u.progress}%</span>
+                            </div>
+                        </td>
+                        <td class="pf-lb-topics">${u.completed} / ${u.total}</td>
+                    `;
+                    leaderboardBody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error("Leaderboard error:", err);
+                leaderboardLoading.style.display = "block";
+                leaderboardLoading.innerHTML = `
+                    <span>Unable to load peer rankings right now.</span>
+                    <button type="button" id="btnRetryPfLb" style="margin-left:10px;padding:5px 12px;border-radius:8px;border:none;background:#5546D8;color:#fff;font-weight:700;cursor:pointer;">Retry</button>
                 `;
-                leaderboardBody.appendChild(tr);
-            });
-        } catch (err) {
-            leaderboardLoading.textContent = "Could not load leaderboard. Check Firestore rules.";
-            console.error("Leaderboard error:", err);
+                document.getElementById("btnRetryPfLb")?.addEventListener("click", loadProfileLeaderboard);
+            }
         }
+        await loadProfileLeaderboard();
 
         // Back Subjects
         const backSubjectsList = document.getElementById("pfBackSubjectsList");
@@ -339,6 +389,9 @@ onAuthStateChanged(auth, async (user) => {
             backSubjects.forEach(bs => {
                 const item = document.createElement("div");
                 item.className = "pf-back-item";
+                const safeBsName = escapePfHtml(bs.name);
+                const safeBsSem = escapePfHtml(bs.semester);
+                const safeBsId = escapePfHtml(bs.subjectId);
                 item.innerHTML = `
                     <div style="display:flex; justify-content:space-between; width:100%; align-items:flex-start;">
                         <div class="pf-back-info">
@@ -346,19 +399,19 @@ onAuthStateChanged(auth, async (user) => {
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
                             </span>
                             <div>
-                                <div class="pf-back-title">${bs.name} <span style="font-size: 10px; background: #FFE1D9; color: #B42318; border: 1px solid #F28B78; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle;">Needs Attention</span></div>
+                                <div class="pf-back-title">${safeBsName} <span style="font-size: 10px; background: #FFE1D9; color: #B42318; border: 1px solid #F28B78; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle;">Needs Attention</span></div>
                                 <div class="pf-back-sem">
-                                    Semester ${bs.semester}
-                                    ${bs.previousMarks !== undefined ? ` | <strong style="color: #B42318;">Marks: ${bs.previousMarks}</strong>` : ''}
-                                    ${bs.targetMarks !== undefined ? ` | <strong style="color: #5546D8;">Target: ${bs.targetMarks}</strong>` : ''}
+                                    Semester ${safeBsSem}
+                                    ${bs.previousMarks !== undefined ? ` | <strong style="color: #B42318;">Marks: ${Number(bs.previousMarks)}</strong>` : ''}
+                                    ${bs.targetMarks !== undefined ? ` | <strong style="color: #5546D8;">Target: ${Number(bs.targetMarks)}</strong>` : ''}
                                 </div>
                                 <div style="margin-top: 10px; display: flex; gap: 8px;">
-                                    <a href="old-papers.html?q=${encodeURIComponent(bs.name)}" style="font-size: 11px; font-weight: 700; color: #191715; background: #FFE1D9; padding: 4px 10px; border-radius: 6px; text-decoration: none;">Find Old Papers</a>
-                                    <a href="ai-study.html?topic=${encodeURIComponent(bs.name)}" style="font-size: 11px; font-weight: 700; color: #5546D8; background: #F3F1FF; padding: 4px 10px; border-radius: 6px; text-decoration: none;">Ask Astra AI</a>
+                                    <a href="old-papers.html?q=${encodeURIComponent(bs.name || '')}" style="font-size: 11px; font-weight: 700; color: #191715; background: #FFE1D9; padding: 4px 10px; border-radius: 6px; text-decoration: none;">Find Old Papers</a>
+                                    <a href="ai-study.html?topic=${encodeURIComponent(bs.name || '')}" style="font-size: 11px; font-weight: 700; color: #5546D8; background: #F3F1FF; padding: 4px 10px; border-radius: 6px; text-decoration: none;">Ask Astra AI</a>
                                 </div>
                             </div>
                         </div>
-                        <button class="pf-remove-back" data-id="${bs.subjectId}">Remove</button>
+                        <button class="pf-remove-back" data-id="${safeBsId}">Remove</button>
                     </div>
                 `;
                 backSubjectsList.appendChild(item);
@@ -430,7 +483,13 @@ onAuthStateChanged(auth, async (user) => {
         }
 
     } catch (err) {
-        profileLoading.textContent = "Error loading profile.";
+        profileLoading.innerHTML = `
+            <div style="text-align:center;max-width:360px;margin:0 auto;">
+                <p style="font-weight:700;color:#B42318;margin-bottom:10px;">Unable to load your profile right now.</p>
+                <button type="button" id="btnRetryPfErr" style="padding:9px 18px;border-radius:10px;border:none;background:#5546D8;color:#fff;font-weight:700;cursor:pointer;">Retry</button>
+            </div>
+        `;
+        document.getElementById("btnRetryPfErr")?.addEventListener("click", () => window.location.reload());
         console.error("Profile load error:", err);
     }
 });
@@ -795,9 +854,9 @@ async function renderEarnedBadges(user, userData) {
             headerRow.innerHTML = `
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     ${allBadges.slice(0, 4).map((b, idx) => `
-                        <div class="pf-header-badge-chip" onclick="openProfileBadgeModal(${idx}, false)" title="Inspect ${b.name}">
-                            <img src="${b.image || 'badge1.jpg'}" alt="${b.name}" class="pf-header-badge-img">
-                            <span>${b.name.replace(" Badge", "")}</span>
+                        <div class="pf-header-badge-chip" onclick="openProfileBadgeModal(${idx}, false)" title="Inspect ${escapePfHtml(b.name)}">
+                            <img src="${escapePfHtml(sanitizePfImg(b.image))}" alt="${escapePfHtml(b.name)}" class="pf-header-badge-img">
+                            <span>${escapePfHtml((b.name || "Badge").replace(" Badge", ""))}</span>
                         </div>
                     `).join("")}
                     ${allBadges.length > 4 ? `<span class="pf-header-badge-count">+${allBadges.length - 4} more</span>` : ""}
@@ -828,20 +887,24 @@ async function renderEarnedBadges(user, userData) {
         const dateStr = b.earnedAt ? new Date(b.earnedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Recently";
         const tier = b.medalTier || (b.rank === 1 ? "gold" : b.rank === 2 ? "silver" : b.rank === 3 ? "bronze" : "default");
         const tierRibbon = tier === "gold" ? "1st Place Gold" : tier === "silver" ? "2nd Place Silver" : tier === "bronze" ? "3rd Place Bronze" : "";
+        const safeBadgeName = escapePfHtml(b.name || "Achievement Badge");
+        const safeBadgeQuiz = b.quizName ? `Event: ${escapePfHtml(b.quizName)}` : (b.score !== undefined ? `Score: ${Number(b.score)}` : "");
+        const safeBadgeId = escapePfHtml(b.id || b.quizId || "");
+        const safeImg = escapePfHtml(sanitizePfImg(b.image));
         return `
             <div class="pf-badge-card tier-${tier}">
                 ${tierRibbon ? `<span class="pf-medal-ribbon ribbon-${tier}">${tierRibbon}</span>` : ""}
                 <div class="pf-badge-glow" onclick="openProfileBadgeModal(${idx}, false)" title="Click to inspect 3D medal">
-                    <img src="${b.image || 'badge1.jpg'}" alt="${b.name}" class="pf-badge-img">
+                    <img src="${safeImg}" alt="${safeBadgeName}" class="pf-badge-img">
                 </div>
-                <div class="pf-badge-name">${b.name || "Achievement Badge"}</div>
-                <div class="pf-badge-quiz">${b.quizName ? `Event: ${b.quizName}` : (b.score !== undefined ? `Score: ${b.score}` : "")}</div>
-                <div class="pf-badge-status-pill">${b.upgraded ? "Upgraded" : "Unlocked"} · ${dateStr}</div>
+                <div class="pf-badge-name">${safeBadgeName}</div>
+                <div class="pf-badge-quiz">${safeBadgeQuiz}</div>
+                <div class="pf-badge-status-pill">${b.upgraded ? "Upgraded" : "Unlocked"} · ${escapePfHtml(dateStr)}</div>
                 <button type="button" class="pf-badge-unified-btn ${b.upgraded ? "is-upgraded" : ""}" onclick="openProfileBadgeModal(${idx}, true)">
                     <span>${b.upgraded ? "Claimed & Upgraded (Replay)" : "Claim & View Medal"}</span>
                 </button>
                 <div class="pf-badge-card-actions">
-                    <button type="button" class="pf-badge-change-img-btn" onclick="promptUpdateProfileBadge('${b.id || b.quizId}')">Change Real Badge</button>
+                    <button type="button" class="pf-badge-change-img-btn" onclick="promptUpdateProfileBadge('${safeBadgeId}')">Change Real Badge</button>
                 </div>
             </div>
         `;

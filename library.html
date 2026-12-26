@@ -358,7 +358,7 @@
                             </div>
                             <div class="form-group">
                                 <label for="inputLibSemester">Semester</label>
-                                <select id="inputLibSemester">
+                                <select id="inputLibSemester" data-rise-semesters="all">
                                     <option value="all">All Semesters</option>
                                     <option value="1">Semester 1</option>
                                     <option value="2">Semester 2</option>
@@ -406,7 +406,7 @@
                         <label>Live Visible Thumbnail Preview</label>
                         <div class="sv-live-thumb-card">
                             <div class="sv-thumb-wrap is-preview">
-                                <img id="libThumbPreviewImg" src="" alt="Video thumbnail preview">
+                                <img id="libThumbPreviewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Video thumbnail preview">
                                 <span class="sv-play-badge">▶</span>
                                 <span class="sv-thumb-corner" id="libPreviewCorner">Video</span>
                             </div>
@@ -473,7 +473,7 @@
                 <div class="sv-player-actions">
                     <button type="button" class="sv-act-btn" id="btnLibPlayerWatched">✓ Mark Watched</button>
                     <button type="button" class="sv-act-btn" id="btnLibPlayerShare">🔗 Copy Link</button>
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="sv-act-btn is-watch-ext" id="btnLibPlayerExternal">Open Original Link ↗</a>
+                    <a rel="noopener noreferrer" target="_blank" class="sv-act-btn is-watch-ext hidden" id="btnLibPlayerExternal">Open Original Link ↗</a>
                     <button type="button" class="sv-act-btn is-danger" id="btnLibPlayerRemove">🗑 Remove from Library</button>
                 </div>
             </div>

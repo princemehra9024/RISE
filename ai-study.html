@@ -12,10 +12,18 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
     <link rel="stylesheet" href="base.css">
     <link rel="stylesheet" href="ai-study.css">
+    <link rel="stylesheet" href="footer.css">
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-<div class="ai-app">
+<div class="dash-wrap">
+    <div class="rise-sidebar-backdrop" id="riseSidebarBackdrop"></div>
+    <aside class="sidebar"></aside>
+    <nav class="mobile-bottom-nav"></nav>
+
+    <div class="dash-main ai-dash-main">
+        <div class="rise-topbar"></div>
+        <div class="ai-app">
 
     <div class="ai-sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -200,11 +208,16 @@
         </div>
     </main>
 </div>
+    </div>
+</div>
+
+<footer class="rise-footer dash-footer"></footer>
 
 <!-- Highlight.js & Markdown (Existing AI Logic Untouched) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
 <script type="module" src="ai-study.js"></script>
-    <script src="hero-images.js" defer></script>
+<script defer src="rise-ui.js"></script>
+<script src="hero-images.js" defer></script>
 </body>
 </html>

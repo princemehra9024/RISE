@@ -419,7 +419,16 @@ if (typeof document !== 'undefined') {
       }
 
       const extBtn = document.getElementById('btnLibPlayerExternal');
-      if (extBtn) extBtn.href = safeUrl(item.url) || '#';
+      if (extBtn) {
+        const cleanExt = safeUrl(item.url);
+        if (cleanExt) {
+          extBtn.href = cleanExt;
+          extBtn.classList.remove('hidden');
+        } else {
+          extBtn.removeAttribute('href');
+          extBtn.classList.add('hidden');
+        }
+      }
 
       document.getElementById('libPlayerPlaylistSelect').onchange = (e) => {
         item.playlist = e.target.value || DEFAULT_PLAYLIST;

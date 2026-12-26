@@ -162,15 +162,14 @@
                 </div>
             </header>
 
-            <!-- ===== COMPACT CLOUD SYNC PILL (shown only if Firestore rules block /labs) ===== -->
-            <div class="lab-cloud-alert hidden" id="cloudRulesBanner">
+            <!-- ===== COMPACT CLOUD SYNC NOTICE (friendly error + retry, never exposes rules) ===== -->
+            <div class="lab-cloud-alert hidden" id="cloudRulesBanner" role="status" aria-live="polite">
                 <div class="lca-left">
-                    <strong>☁️ Peer Cloud Sync Needs Firestore Rules:</strong>
-                    <span>Other students can't view newly created labs until <code>/labs</code> rules are published in Firebase.</span>
+                    <strong>☁️ Offline Mode Active:</strong>
+                    <span id="labsSyncNoticeText">Couldn't sync shared labs with the server right now. Your labs and scores are saved safely on this device.</span>
                 </div>
                 <div class="lca-actions">
-                    <button type="button" class="lca-btn" id="btnCopyLabsRules">Copy Rules</button>
-                    <a href="https://console.firebase.google.com/project/student-dashboard-514ce/firestore/rules" target="_blank" rel="noopener noreferrer" class="lca-link">Firebase Rules ↗</a>
+                    <button type="button" class="lca-btn" id="btnRetryLabsSync">Retry Sync</button>
                     <button type="button" class="lca-close" id="btnDismissCloudBanner" aria-label="Dismiss">&times;</button>
                 </div>
             </div>
@@ -573,7 +572,7 @@
                         </div>
                         <div class="form-group">
                             <label for="reqStudentSem">Semester</label>
-                            <select id="reqStudentSem" required>
+                            <select id="reqStudentSem" data-rise-semesters="short" required>
                                 <option value="1">Sem 1</option>
                                 <option value="2">Sem 2</option>
                                 <option value="3">Sem 3</option>

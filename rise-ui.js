@@ -2,6 +2,36 @@
    RISE-UI.JS — Unified Navigation Shell, Lucide Icons, Search & Notifications
    ========================================================================== */
 (function () {
+  const RISE_COURSES = ['IMCA', 'MCA', 'BCA', 'B.Sc IT', 'B.Tech CSE'];
+  const RISE_SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8];
+
+  window.RISE_CONFIG = {
+    COURSES: RISE_COURSES.slice(),
+    SEMESTERS: RISE_SEMESTERS.slice()
+  };
+
+  const PAGE_META = {
+    'index.html':            { current: 'Campus Dashboard', placeholder: 'Search modules, papers, planner, events...' },
+    'study.html':            { section: 'Academics', sectionUrl: 'study.html', current: 'Study Hub' },
+    'topics.html':           { section: 'Academics', sectionUrl: 'study.html', current: 'Syllabus Tracker' },
+    'old-papers.html':       { section: 'Academics', sectionUrl: 'study.html', current: 'Old Papers' },
+    'upload-paper.html':     { section: 'Academics', sectionUrl: 'old-papers.html', current: 'Upload Paper' },
+    'academics.html':        { section: 'Academics', sectionUrl: 'study.html', current: 'Assignments & Exams' },
+    'labs.html':             { section: 'Academics', sectionUrl: 'study.html', current: 'Lab Practicals' },
+    'library.html':          { section: 'Academics', sectionUrl: 'study.html', current: 'Video Library' },
+    'timetable.html':        { section: 'Academics', sectionUrl: 'study.html', current: 'Class Timetable' },
+    'events.html':           { section: 'Campus', sectionUrl: 'index.html#create-post', current: 'Events & Quizzes' },
+    'leaderboard.html':      { section: 'Campus', sectionUrl: 'index.html#create-post', current: 'Leaderboard' },
+    'suggestions.html':      { section: 'Campus', sectionUrl: 'index.html#create-post', current: 'Community Videos' },
+    'productivity.html':     { section: 'Productivity', sectionUrl: 'productivity.html', current: 'Productivity & Planner' },
+    'work.html':             { section: 'Productivity', sectionUrl: 'productivity.html', current: 'Projects' },
+    'wellness.html':         { current: 'My Wellness' },
+    'ai-study.html':         { section: 'AI Tools', sectionUrl: 'ai-study.html', current: 'Astra AI' },
+    'profile.html':          { section: 'Account', sectionUrl: 'profile.html', current: 'Profile & Settings' },
+    'add-back-subject.html': { section: 'Profile', sectionUrl: 'profile.html', current: 'Add Back Subject' },
+    'analytics.html':        { section: 'Account', sectionUrl: 'profile.html', current: 'Analytics & Settings' }
+  };
+
   const NAV_SECTIONS = [
     {
       id: 'home',
@@ -36,8 +66,8 @@
       id: 'productivity',
       title: 'PRODUCTIVITY',
       items: [
-        { label: 'Productivity & Planner', url: 'productivity.html', match: ['productivity.html'], icon: 'Timer' },
-        { label: 'Projects', url: 'work.html', match: ['work.html'], icon: 'FolderKanban' }
+        { label: 'Productivity & Planner', url: 'productivity.html', match: ['productivity.html'], hashMatch: ['', '#overview', '#scheduler', '#tasks', '#timer', '#goals'], icon: 'Timer' },
+        { label: 'Projects', url: 'productivity.html#projects', match: ['productivity.html', 'work.html'], hashMatch: ['#projects'], icon: 'FolderKanban' }
       ]
     },
     {
@@ -85,7 +115,7 @@
     { title: 'Lab Practicals', sub: 'Create & solve coding labs', url: 'labs.html', keys: 'lab practicals coding open selective submit score' },
     { title: 'Video Library', sub: 'All saved study videos & playlists', url: 'library.html', keys: 'library saved videos bookmarks watch later notes' },
     { title: 'Productivity & Planner', sub: 'Focus timer, tasks, scheduler & goals', url: 'productivity.html', keys: 'productivity planner timer tasks scheduler goals habits' },
-    { title: 'Projects', sub: 'Classic task board & project tracker', url: 'work.html', keys: 'projects work todo' },
+    { title: 'Projects', sub: 'Project cards & deliverables tracker', url: 'productivity.html#projects', keys: 'projects work todo deliverables' },
     { title: 'Wellness Overview', sub: 'Hydration, activity, sleep & mood', url: 'wellness.html', keys: 'wellness water hydration activity sleep mood' },
     { title: 'Astra AI', sub: 'Context-aware AI study assistant', url: 'ai-study.html', keys: 'astra ai assistant study buddy help' },
     { title: 'Profile', sub: 'Identity, backlogs & achievements', url: 'profile.html', keys: 'profile account badges report' },
@@ -126,6 +156,42 @@
   }
 
   function renderUnifiedSidebar(iconSvg) {
+    const aside = document.querySelector('.sidebar');
+    if (aside) {
+      if (!aside.querySelector('.sidebar-brand')) {
+        aside.innerHTML = `
+          <div class="sidebar-brand">
+            <a href="index.html" class="sb-brand-link">
+              <span class="sb-logo-mark"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+              <div class="sb-brand-text">
+                <div class="sb-brand-row"><span class="sb-rise">RISE</span></div>
+                <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
+              </div>
+            </a>
+            <button type="button" class="sb-collapse-btn" id="sidebarCollapseBtn" aria-label="Toggle sidebar">${iconSvg('ChevronLeft', 16)}</button>
+          </div>
+          <nav class="sidebar-nav" aria-label="Main navigation"></nav>
+          <div class="sb-user-footer">
+            <a href="profile.html" class="sb-user-link">
+              <div class="sb-user-avatar" id="sbUserAvatar">RS</div>
+              <div class="sb-user-meta">
+                <div class="sb-user-name" id="sbUserName">RISE Scholar</div>
+                <div class="sb-user-role" id="sbUserRole">Campus Student</div>
+              </div>
+            </a>
+          </div>
+        `;
+      } else {
+        const brandCopy = aside.querySelector('.sb-brand-text');
+        if (brandCopy) {
+          brandCopy.innerHTML = `
+            <div class="sb-brand-row"><span class="sb-rise">RISE</span></div>
+            <span class="sb-tagline">LEARN. CONNECT. GROW.</span>
+          `;
+        }
+      }
+    }
+
     const nav = document.querySelector('.sidebar .sidebar-nav');
     if (!nav) return;
 
@@ -258,6 +324,209 @@
     } else if (currentPage === 'index.html' && currentHash === '#create-post') {
       setTimeout(() => document.getElementById('tabCommunityFeed')?.click(), 120);
     }
+  }
+
+  function hydrateCourseAndSemesterSelects() {
+    document.querySelectorAll('select[data-rise-courses]').forEach((sel) => {
+      const mode = sel.getAttribute('data-rise-courses') || 'plain';
+      const prev = sel.value;
+      const opts = [];
+      if (mode === 'all') {
+        opts.push('<option value="all">All Courses</option>');
+      } else if (mode === 'placeholder') {
+        opts.push('<option value="">Select course</option>');
+      }
+      RISE_COURSES.forEach((c) => {
+        const label = mode === 'prefixed' ? `Course: ${c}` : c;
+        opts.push(`<option value="${escapeHtml(c)}">${escapeHtml(label)}</option>`);
+      });
+      sel.innerHTML = opts.join('');
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      } else if (mode === 'placeholder' || mode === 'all') {
+        sel.value = mode === 'all' ? 'all' : '';
+      } else if (RISE_COURSES.includes('IMCA')) {
+        sel.value = 'IMCA';
+      }
+    });
+
+    document.querySelectorAll('select[data-rise-semesters]').forEach((sel) => {
+      const mode = sel.getAttribute('data-rise-semesters') || 'plain';
+      const prev = sel.value;
+      const opts = [];
+      if (mode === 'all') {
+        opts.push('<option value="all">All Semesters (1–8)</option>');
+      } else if (mode === 'all-empty') {
+        opts.push('<option value="">All Semesters (1–8)</option>');
+      } else if (mode === 'placeholder') {
+        opts.push('<option value="" disabled selected>Select Semester</option>');
+      }
+      RISE_SEMESTERS.forEach((s) => {
+        const label = mode === 'short' ? `Sem ${s}` : `Semester ${s}`;
+        opts.push(`<option value="${s}">${label}</option>`);
+      });
+      sel.innerHTML = opts.join('');
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      } else if (mode === 'all') {
+        sel.value = 'all';
+      } else if (mode === 'all-empty' || mode === 'placeholder') {
+        sel.value = '';
+      }
+    });
+  }
+
+  function renderUnifiedTopbar(iconSvg) {
+    const topbar = document.querySelector('.rise-topbar');
+    if (!topbar) return;
+    const currentPage = getActiveFilename();
+    const meta = PAGE_META[currentPage] || { current: 'Campus' };
+    const prevName = document.getElementById('topbarUserName')?.textContent || 'Student';
+    const existingThemeBtn = document.getElementById('btnThemeToggle');
+
+    const sectionCrumb = meta.section
+      ? `<a href="${escapeHtml(meta.sectionUrl || 'index.html')}" class="rise-breadcrumb-brand">${escapeHtml(meta.section)}</a><span class="rise-breadcrumb-sep">/</span>`
+      : '';
+
+    topbar.innerHTML = `
+      <div class="rise-topbar-left">
+        <button type="button" class="rise-mobile-menu-btn" id="riseMobileMenuBtn" aria-label="Open menu">
+          ${iconSvg('Menu', 20)}
+        </button>
+        <a href="index.html" class="rise-topbar-mobile-logo" aria-label="RISE Home">
+          <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+        </a>
+        <nav class="rise-breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html" class="rise-breadcrumb-brand">RISE</a>
+          <span class="rise-breadcrumb-sep">/</span>
+          ${sectionCrumb}
+          <span class="rise-breadcrumb-current">${escapeHtml(meta.current)}</span>
+        </nav>
+      </div>
+
+      <div class="rise-search-wrap">
+        <span class="rise-search-icon">${iconSvg('Search', 16)}</span>
+        <input type="search" id="riseSearchInput" class="rise-search-input" placeholder="${escapeHtml(meta.placeholder || 'Search modules, papers, planner, events...')}" autocomplete="off">
+        <div id="riseSearchResults" class="rise-search-results"></div>
+      </div>
+
+      <div class="rise-topbar-right">
+        <button type="button" class="rise-avatar-btn" id="riseUserMenuBtn" aria-label="Student menu">
+          <span class="rise-avatar-circle" id="topbarUserAvatar">RS</span>
+          <span class="rise-avatar-name" id="topbarUserName">${escapeHtml(prevName)}</span>
+        </button>
+        <div id="riseUserMenu" class="rise-dropdown">
+          <div class="rise-dropdown-header"><span class="rise-dropdown-title">Student Account</span></div>
+          <a href="profile.html" class="rise-dropdown-link">My Profile</a>
+          <a href="study.html" class="rise-dropdown-link">Study Hub</a>
+          <a href="productivity.html" class="rise-dropdown-link">Productivity &amp; Planner</a>
+          <a href="analytics.html#preferences" class="rise-dropdown-link">Settings</a>
+          <button type="button" id="signOutBtn" class="rise-dropdown-link">Sign Out</button>
+        </div>
+      </div>
+    `;
+
+    const rightBox = topbar.querySelector('.rise-topbar-right');
+    if (existingThemeBtn && rightBox) {
+      rightBox.prepend(existingThemeBtn);
+    }
+
+    const signOutEl = document.getElementById('signOutBtn');
+    if (signOutEl) {
+      signOutEl.addEventListener('click', async () => {
+        try {
+          localStorage.removeItem('rise_is_logged_in');
+          localStorage.removeItem('rise_cached_profile');
+          document.documentElement.classList.remove('rise-authed');
+          const { auth } = await import('./firebase-config.js');
+          const { signOut } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+          await signOut(auth);
+        } catch {}
+        window.location.href = 'index.html';
+      });
+    }
+  }
+
+  function renderUnifiedFooter() {
+    let footer = document.querySelector('footer.rise-footer');
+    if (!footer) {
+      const targetParent = document.querySelector('.dash-wrap')?.parentElement || document.body;
+      const dashWrap = document.querySelector('.dash-wrap');
+      if (targetParent && dashWrap) {
+        footer = document.createElement('footer');
+        footer.className = 'rise-footer dash-footer';
+        dashWrap.insertAdjacentElement('afterend', footer);
+      }
+    }
+    if (!footer) return;
+
+    const currentYear = new Date().getFullYear();
+    footer.innerHTML = `
+      <div class="rf-blob rf-blob-1"></div>
+      <div class="rf-blob rf-blob-2"></div>
+      <div class="rf-blob rf-blob-3"></div>
+      <div class="rf-acronym-strip">
+        <div class="rf-acronym-item"><span class="rf-acr-letter">R</span><span class="rf-acr-word">Review</span></div>
+        <div class="rf-acronym-item"><span class="rf-acr-letter">I</span><span class="rf-acr-word">Improve</span></div>
+        <div class="rf-acronym-item"><span class="rf-acr-letter">S</span><span class="rf-acr-word">Study</span></div>
+        <div class="rf-acronym-item"><span class="rf-acr-letter">E</span><span class="rf-acr-word">Excel</span></div>
+      </div>
+      <div class="rf-acronym-rule"></div>
+      <div class="rise-footer-inner">
+        <div class="rf-brand-col">
+          <div class="rf-logo">
+            <span class="rise-brand-badge"><img src="assets/rise-logo-r.png" alt="RISE" class="rise-logo-symbol-img"></span>
+            <span class="rf-logo-rise">RISE</span>
+          </div>
+          <p class="rf-tagline">LEARN. CONNECT. GROW.</p>
+          <p class="rf-sub-desc">A student-first platform built to track progress, access resources and achieve academic excellence.</p>
+          <div class="rf-powered"><span class="rf-powered-dot"></span><span class="rf-powered-label">Powered by</span><span class="rf-powered-name">Educant</span></div>
+          <p class="rf-copyright">&copy; ${currentYear} RISE Platform &middot; All rights reserved</p>
+        </div>
+        <div class="rf-links-col">
+          <span class="rf-col-heading">Academics</span>
+          <a href="study.html">Study Hub</a>
+          <a href="topics.html">Syllabus Tracker</a>
+          <a href="old-papers.html">Old Papers</a>
+          <a href="academics.html">Assignments &amp; Exams</a>
+        </div>
+        <div class="rf-links-col">
+          <span class="rf-col-heading">Campus &amp; Tools</span>
+          <a href="index.html">Campus Dashboard</a>
+          <a href="events.html">Events &amp; Quizzes</a>
+          <a href="labs.html">Lab Practicals</a>
+          <a href="suggestions.html">Community Videos</a>
+          <a href="productivity.html">Productivity &amp; Planner</a>
+        </div>
+        <div class="rf-credits-col">
+          <span class="rf-made-label">Crafted for Campus</span>
+          <p class="rf-made-love">Built with <strong>&#10022;</strong> for students across every semester</p>
+          <div class="rf-credits-grid">
+            <div class="rf-credit-item is-founder"><span class="rf-credit-av">P</span><div class="rf-credit-info"><span class="rf-credit-name">Priyanshu</span><span class="rf-credit-role">Founder</span></div></div>
+            <div class="rf-credit-item"><span class="rf-credit-av">P</span><div class="rf-credit-info"><span class="rf-credit-name">Prince Mehra</span><span class="rf-credit-role">Lead Developer</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="rf-bottom-bar">
+        <div class="rf-bottom-left">
+          <span class="rf-bottom-copy">&copy; ${currentYear} RISE &nbsp;&middot;&nbsp; Review &middot; Improve &middot; Study &middot; Excel</span>
+          <div class="rf-bottom-pills">
+            <span class="rf-bottom-pill">Semesters 1&ndash;8</span>
+            <span class="rf-bottom-pill">Open Platform</span>
+            <span class="rf-bottom-pill">Student First</span>
+          </div>
+        </div>
+        <div class="rf-bottom-right">
+          <a href="https://executiveplans.antideploy.com/" target="_blank" rel="noopener noreferrer" class="ep-card">
+            <div class="ep-noise"></div>
+            <div class="ep-logo"><span class="ep-logo-mark">EP</span><span class="ep-logo-text">EXECUTIVE <strong>PLANS</strong></span><div class="ep-ornament"><div class="ep-line-l"></div><div class="ep-diamond"></div><div class="ep-line-r"></div></div></div>
+            <div class="ep-content"><h3>CRAFTED WITH <span class="ep-accent">PURPOSE.</span></h3><p class="ep-sub">Designed &amp; Developed by Executive Plans</p><div class="ep-divider"></div><p class="ep-desc">We build modern digital experiences<br>that help businesses grow.</p></div>
+            <div class="ep-bottom"><span class="ep-explore">EXPLORE OUR WORK <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></span><span class="ep-domain">executiveplans.antideploy.com</span></div>
+            <div class="ep-shine"></div>
+          </a>
+        </div>
+      </div>
+    `;
   }
 
   function populateChromeIcons(iconSvg) {
@@ -441,9 +710,14 @@
       import('./rise-data.js')
     ]);
 
+    hydrateCourseAndSemesterSelects();
+    renderUnifiedTopbar(iconSvg);
     renderUnifiedSidebar(iconSvg);
     populateChromeIcons(iconSvg);
     renderUnifiedMobileNav(iconSvg);
+    renderUnifiedFooter();
+    window.RISE_UI = window.RISE_UI || {};
+    window.RISE_UI.hydrateCourseAndSemesterSelects = hydrateCourseAndSemesterSelects;
     window.addEventListener('hashchange', () => renderUnifiedSidebar(iconSvg));
     initNotificationCenter(dataMod, iconSvg).catch(err => console.warn('Notif init note:', err));
 
@@ -558,13 +832,28 @@
       if (sbRole) sbRole.textContent = roleText;
       if (topName) topName.textContent = rawName;
 
-      const photoSrc = (pfAvatarImg && pfAvatarImg.getAttribute('src'))
-        || (creatorAvatarImg && creatorAvatarImg.getAttribute('src'))
+      const isPlaceholderPixel = (s) => !s || s.startsWith('data:image/gif;base64,R0lGODlh');
+      const rawPfSrc = pfAvatarImg && pfAvatarImg.getAttribute('src');
+      const rawCrSrc = creatorAvatarImg && creatorAvatarImg.getAttribute('src');
+      const photoSrc = (!isPlaceholderPixel(rawPfSrc) ? rawPfSrc : '')
+        || (!isPlaceholderPixel(rawCrSrc) ? rawCrSrc : '')
         || (cachedProf && cachedProf.photoURL)
         || '';
-      if (photoSrc) {
-        if (sbAvatar) sbAvatar.innerHTML = `<img src="${photoSrc}" alt="${escapeHtml(rawName)}" onerror="this.parentElement.textContent='${initials}'">`;
-        if (topAvatar) topAvatar.innerHTML = `<img src="${photoSrc}" alt="${escapeHtml(rawName)}" onerror="this.parentElement.textContent='${initials}'">`;
+      const safePhotoSrc = /^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,|[a-z0-9._/-]+\.(png|jpe?g|webp|gif|svg)$)/i.test(String(photoSrc || '').trim())
+        ? String(photoSrc).trim()
+        : '';
+      const setSafeAvatarImg = (el) => {
+        if (!el) return;
+        el.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = safePhotoSrc;
+        img.alt = rawName;
+        img.addEventListener('error', () => { el.textContent = initials; });
+        el.appendChild(img);
+      };
+      if (safePhotoSrc) {
+        setSafeAvatarImg(sbAvatar);
+        setSafeAvatarImg(topAvatar);
       } else {
         if (sbAvatar && !sbAvatar.querySelector('img')) sbAvatar.textContent = initials;
         if (topAvatar && !topAvatar.querySelector('img')) topAvatar.textContent = initials;

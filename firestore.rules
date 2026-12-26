@@ -2,103 +2,132 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── Users Collection ────────────────────────────────────────────
-    // Any signed-in user can read all profiles (needed for leaderboard)
-    // Users can only write their own document
-    match /users/{userId} {
-      allow get:    if request.auth != null;
-      allow list:   if request.auth != null;
-      allow create: if request.auth != null && request.auth.uid == userId;
-      allow update: if request.auth != null && request.auth.uid == userId;
-      allow delete: if request.auth != null && request.auth.uid == userId;
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    // Subcollections under a user document
-    // Private wellness/productivity/preferences data in users/{userId}/private/* is strictly owner-only
+    function isLabCreator(labId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/labs/$(labId))
+        && get(/databases/$(database)/documents/labs/$(labId)).data.creatorUid == request.auth.uid;
+    }
+
+    function userMatchesSem(semId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && ('sem_' + string(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.profile.semester)) == semId;
+    }
+
+    // ── Users Collection ────────────────────────────────────────────
+    // Signed-in users can read profiles (leaderboard & peer rankings)
+    // Only the account owner can create, update, or delete their document
+    match /users/{userId} {
+      allow read:   if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() && request.auth.uid == userId;
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Private wellness, productivity, notifications & preferences under users/{userId}/private/*
     match /users/{userId}/{subcol}/{document=**} {
-      allow read:  if request.auth != null && (subcol != 'private' || request.auth.uid == userId);
-      allow write: if request.auth != null && request.auth.uid == userId;
+      allow read:  if isSignedIn() && (subcol != 'private' || request.auth.uid == userId);
+      allow write: if isSignedIn() && request.auth.uid == userId;
     }
 
     // ── Papers Collection ────────────────────────────────────────────
-    // Anyone (even unauthenticated) can read/list papers
-    // Only signed-in users can upload a paper
-    // Only the uploader can delete their own paper
     match /papers/{paperId} {
       allow read:   if true;
-      allow create: if request.auth != null
+      allow create: if isSignedIn()
                     && request.resource.data.uploadedBy == request.auth.uid
                     && request.resource.data.keys().hasAll(['course','semester','subject','year','type','url','uploadedBy','uploaderName','uploadedAt'])
                     && request.resource.data.url is string
                     && request.resource.data.url.size() > 0;
-      allow update: if request.auth != null && resource.data.uploadedBy == request.auth.uid;
-      allow delete: if request.auth != null && resource.data.uploadedBy == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.uploadedBy == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.uploadedBy == request.auth.uid;
     }
 
-    // ── Quizzes Collection ────────────────────────────────────────────
+    // ── Quizzes Collection ───────────────────────────────────────────
     match /quizzes/{quizId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if request.auth != null;
-      
-      // Participants subcollection (quiz results)
+      allow read:   if true;
+      allow create: if isSignedIn() && request.resource.data.creatorUid == request.auth.uid;
+      allow update: if isSignedIn() && (
+        resource.data.creatorUid == request.auth.uid
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantCount'])
+      );
+      allow delete: if isSignedIn() && resource.data.creatorUid == request.auth.uid;
+
       match /participants/{participantId} {
-        allow read: if true;
-        allow create: if true;
+        allow read:   if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
       }
     }
 
     // ── Posts Collection (Community Feed) ────────────────────────────
     match /posts/{postId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
+      allow read:   if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        resource.data.authorId == request.auth.uid
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'likedBy', 'comments'])
+      );
+      allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
 
-    // ── Semester Group Chats (Only Same Semester Access) ───────────
-    match /semester_chats/{semId}/{document=**} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
-      allow delete: if true;
+    // ── Semester Group Chats (Same Semester Access Only) ─────────────
+    match /semester_chats/{semId}/messages/{msgId} {
+      allow read:   if userMatchesSem(semId);
+      allow create: if userMatchesSem(semId) && request.resource.data.senderId == request.auth.uid;
+      allow update, delete: if userMatchesSem(semId) && resource.data.senderId == request.auth.uid;
     }
 
-    // ── Online Lab Practicals (Creator -> Peer Collaboration) ──────
+    // ── Online Lab Practicals ────────────────────────────────────────
     match /labs/{labId} {
       allow read:   if true;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
-      allow delete: if request.auth != null && resource.data.creatorUid == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.creatorUid == request.auth.uid;
+      allow update: if isSignedIn() && (
+        resource.data.creatorUid == request.auth.uid
+        || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approvedUids'])
+          && request.resource.data.approvedUids.hasAll(resource.data.get('approvedUids', []))
+          && request.resource.data.approvedUids.hasOnly(resource.data.get('approvedUids', []).concat([request.auth.uid]))
+        )
+      );
+      allow delete: if isSignedIn() && resource.data.creatorUid == request.auth.uid;
 
-      // Selective lab access requests (student writes own, creator approves/rejects)
+      // Selective lab access requests (student writes/reads own; creator reads/approves/rejects)
       match /requests/{reqUid} {
-        allow read:  if true;
-        allow write: if request.auth != null;
+        allow read, update, delete: if isSignedIn() && (request.auth.uid == reqUid || isLabCreator(labId));
+        allow create: if isSignedIn() && request.auth.uid == reqUid;
       }
 
       // Online practical submissions & creator grading
       match /submissions/{subUid} {
-        allow read:  if true;
-        allow write: if request.auth != null;
+        allow read:   if isSignedIn();
+        allow create: if isSignedIn() && request.auth.uid == subUid;
+        allow update, delete: if isSignedIn() && (request.auth.uid == subUid || isLabCreator(labId));
       }
     }
 
-    // ── Community Suggested Videos (RISE / Tech / Semester Rows) ─────
+    // ── Community Suggested Videos & Shareable Playlists ─────────────
     match /suggested_videos/{videoId} {
       allow read:   if true;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
-      allow delete: if request.auth != null && resource.data.creatorUid == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.creatorUid == request.auth.uid;
+      allow update: if isSignedIn() && (
+        resource.data.creatorUid == request.auth.uid
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'likesCount'])
+      );
+      allow delete: if isSignedIn() && resource.data.creatorUid == request.auth.uid;
     }
 
-    // ── Shareable Community Video Playlists ────────────────────────
     match /suggested_playlists/{playlistId} {
       allow read:   if true;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
-      allow delete: if request.auth != null && resource.data.creatorUid == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.creatorUid == request.auth.uid;
+      allow update: if isSignedIn() && (
+        resource.data.creatorUid == request.auth.uid
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'likesCount'])
+      );
+      allow delete: if isSignedIn() && resource.data.creatorUid == request.auth.uid;
     }
 
   }

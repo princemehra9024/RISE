@@ -679,18 +679,28 @@ async function init() {
     tabsAndFormsBound = true;
   }
 
-  const [root, acad] = await Promise.all([
-    loadUserRootDoc(),
-    loadBucket('academics')
-  ]);
+  try {
+    const [root, acad] = await Promise.race([
+      Promise.all([loadUserRootDoc(), loadBucket('academics')]),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 7500))
+    ]);
 
-  currentAcad = acad;
-  currentSylStats = computeSyllabusStats(root.profile, root.progress);
-  populateSubjectSelects();
-  updateSummaryCounts();
-  renderAssignments();
-  renderExams();
-  renderExamReadinessAndTools();
+    currentAcad = acad;
+    currentSylStats = computeSyllabusStats(root.profile, root.progress);
+    populateSubjectSelects();
+    updateSummaryCounts();
+    renderAssignments();
+    renderExams();
+    renderExamReadinessAndTools();
+  } catch (err) {
+    console.warn('Academics load timeout/error:', err);
+    ['assignmentsList', 'examsList', 'examReadinessGrid'].forEach((id) => {
+      const box = document.getElementById(id);
+      if (box && /Loading/i.test(box.textContent || '')) {
+        box.innerHTML = `<div class="acad-empty">Unable to load right now. <button type="button" class="acad-btn-sm" onclick="window.location.reload()">Retry</button></div>`;
+      }
+    });
+  }
 }
 
 onAuthStateChanged(auth, () => {

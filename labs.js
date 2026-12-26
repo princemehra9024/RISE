@@ -35,24 +35,6 @@ const STORAGE_KEYS = {
   THEME: 'rise_labs_theme'
 };
 
-const LABS_FIRESTORE_RULES_SNIPPET = `    // ── Online Lab Practicals (Creator -> Peer Collaboration) ──────
-    match /labs/{labId} {
-      allow read:   if true;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null;
-      allow delete: if request.auth != null && resource.data.creatorUid == request.auth.uid;
-
-      match /requests/{reqUid} {
-        allow read:  if true;
-        allow write: if request.auth != null;
-      }
-
-      match /submissions/{subUid} {
-        allow read:  if true;
-        allow write: if request.auth != null;
-      }
-    }`;
-
 const DEMO_QUIZ_STARTER = {
   html: `<div class="quiz-box" data-max-marks="20">
   <div class="quiz-head">
@@ -588,14 +570,18 @@ document.addEventListener('DOMContentLoaded', () => {
     applyTheme(next);
   });
 
-  // ===== CLOUD RULES BANNER =====
+  // ===== FRIENDLY CLOUD SYNC NOTICE =====
   let cloudBannerDismissed = false;
   function showCloudRulesNoticeIfNeeded(err) {
     if (cloudBannerDismissed) return;
-    const code = err?.code || '';
-    if (code === 'permission-denied' || String(err?.message || '').toLowerCase().includes('permission')) {
-      cloudRulesBanner?.classList.remove('hidden');
+    if (!err) return;
+    const msgEl = document.getElementById('labsSyncNoticeText');
+    if (msgEl) {
+      msgEl.textContent = currentUser
+        ? "Couldn't sync shared labs with the server right now. Your labs and scores are saved safely on this device."
+        : 'Sign in with your campus account to sync labs across devices — working in local device mode for now.';
     }
+    cloudRulesBanner?.classList.remove('hidden');
   }
 
   document.getElementById('btnDismissCloudBanner')?.addEventListener('click', () => {
@@ -603,12 +589,23 @@ document.addEventListener('DOMContentLoaded', () => {
     cloudRulesBanner?.classList.add('hidden');
   });
 
-  document.getElementById('btnCopyLabsRules')?.addEventListener('click', async () => {
+  document.getElementById('btnRetryLabsSync')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btnRetryLabsSync');
+    if (btn) { btn.disabled = true; btn.textContent = 'Retrying...'; }
     try {
-      await navigator.clipboard.writeText(LABS_FIRESTORE_RULES_SNIPPET);
-      showToast('✓ Copied /labs rules! Paste inside Firebase Firestore Rules & Publish.');
-    } catch {
-      window.prompt('Copy these /labs rules into firestore.rules:', LABS_FIRESTORE_RULES_SNIPPET);
+      const snap = await getDocs(query(collection(db, 'labs'), orderBy('createdAt', 'desc')));
+      remoteLabsLoaded = true;
+      remoteLabs = [];
+      snap.forEach(d => remoteLabs.push({ id: d.id, ...d.data() }));
+      cloudRulesBanner?.classList.add('hidden');
+      mergeAllLabs();
+      await preloadLabCounts(allLabs);
+      showToast('✓ Cloud sync restored!');
+    } catch (err) {
+      showCloudRulesNoticeIfNeeded(err);
+      showToast('Still unable to reach cloud sync — keeping local device copy.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Retry Sync'; }
     }
   });
 
@@ -1173,8 +1170,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('formRequestLabAccess')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const submitBtn = form?.querySelector('button[type="submit"]');
+    if (submitBtn && submitBtn.disabled) return;
     const lab = allLabs.find(l => l.id === activeRequestLabId);
     if (!lab) return;
+    if (submitBtn) submitBtn.disabled = true;
+    try {
     const uid = activeUid();
     const name = document.getElementById('reqStudentName').value.trim();
     const rollNumber = document.getElementById('reqStudentRoll').value.trim();
@@ -1207,6 +1209,9 @@ document.addEventListener('DOMContentLoaded', () => {
       openWorkspaceModal(lab.id, 'live');
     } else {
       showToast('✓ Join request sent to creator!');
+    }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 
@@ -1703,6 +1708,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const btn = document.getElementById('btnSubmitLabOnline');
+    if (btn && btn.disabled) return;
     if (btn) { btn.disabled = true; btn.textContent = 'Saving HTML Lab...'; }
 
     if (!subsByLab[lab.id]) subsByLab[lab.id] = {};
@@ -1714,9 +1720,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (resolvedStatus === 'graded') await syncPendingStudentPoints([lab]);
     } catch (err) {
       showCloudRulesNoticeIfNeeded(err);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Submit Practical Online ✦'; }
     }
-
-    if (btn) { btn.disabled = false; btn.textContent = 'Submit Practical Online ✦'; }
     updateWorkspaceStatusBanner(lab, submissionObj);
     renderLabs();
     showToast(hasAutoMarks
@@ -2211,20 +2217,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ===== FIRESTORE LIVE SYNC =====
   async function preloadLabCounts(labList) {
+    const uid = activeUid();
     await Promise.all(labList.map(async (lab) => {
       try {
-        const subSnap = await getDocs(collection(db, 'labs', lab.id, 'submissions'));
-        if (!subSnap.empty) {
-          if (!subsByLab[lab.id]) subsByLab[lab.id] = {};
-          subSnap.forEach(d => { subsByLab[lab.id][d.id] = { uid: d.id, ...d.data() }; });
-        }
-        const reqSnap = await getDocs(collection(db, 'labs', lab.id, 'requests'));
-        if (!reqSnap.empty) {
-          if (!reqsByLab[lab.id]) reqsByLab[lab.id] = {};
-          reqSnap.forEach(d => { reqsByLab[lab.id][d.id] = { uid: d.id, ...d.data() }; });
+        if (currentUser) {
+          const subSnap = await getDocs(collection(db, 'labs', lab.id, 'submissions'));
+          if (!subSnap.empty) {
+            if (!subsByLab[lab.id]) subsByLab[lab.id] = {};
+            subSnap.forEach(d => { subsByLab[lab.id][d.id] = { uid: d.id, ...d.data() }; });
+          }
+          if (isLabCreator(lab)) {
+            const reqSnap = await getDocs(collection(db, 'labs', lab.id, 'requests'));
+            if (!reqSnap.empty) {
+              if (!reqsByLab[lab.id]) reqsByLab[lab.id] = {};
+              reqSnap.forEach(d => { reqsByLab[lab.id][d.id] = { uid: d.id, ...d.data() }; });
+            }
+          } else {
+            const myReqSnap = await getDoc(doc(db, 'labs', lab.id, 'requests', uid));
+            if (myReqSnap.exists()) {
+              if (!reqsByLab[lab.id]) reqsByLab[lab.id] = {};
+              reqsByLab[lab.id][uid] = { uid, ...myReqSnap.data() };
+            }
+          }
         }
       } catch (err) {
-        showCloudRulesNoticeIfNeeded(err);
+        console.warn('Cloud count sync note:', err?.code || err?.message || err);
       }
     }));
     writeJsonStore(STORAGE_KEYS.SUBS, subsByLab);
@@ -2236,6 +2253,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function subscribeToLabSubcollections(labId) {
     if (unsubActiveSubs) { unsubActiveSubs(); unsubActiveSubs = null; }
     if (unsubActiveReqs) { unsubActiveReqs(); unsubActiveReqs = null; }
+    if (!currentUser) return;
+    const labObj = allLabs.find(l => l.id === labId);
+    const uid = activeUid();
     try {
       unsubActiveSubs = onSnapshot(collection(db, 'labs', labId, 'submissions'), (snap) => {
         if (!subsByLab[labId]) subsByLab[labId] = {};
@@ -2248,9 +2268,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }, () => {});
 
-      unsubActiveReqs = onSnapshot(collection(db, 'labs', labId, 'requests'), (snap) => {
+      const reqRef = (labObj && isLabCreator(labObj))
+        ? collection(db, 'labs', labId, 'requests')
+        : doc(db, 'labs', labId, 'requests', uid);
+
+      unsubActiveReqs = onSnapshot(reqRef, (snap) => {
         if (!reqsByLab[labId]) reqsByLab[labId] = {};
-        snap.forEach(d => { reqsByLab[labId][d.id] = { uid: d.id, ...d.data() }; });
+        if (typeof snap.forEach === 'function') {
+          snap.forEach(d => { reqsByLab[labId][d.id] = { uid: d.id, ...d.data() }; });
+        } else if (snap.exists && snap.exists()) {
+          reqsByLab[labId][uid] = { uid, ...snap.data() };
+        }
         writeJsonStore(STORAGE_KEYS.REQS, reqsByLab);
         renderLabs();
         if (activeGradingLabId === labId && labGradingOverlay?.classList.contains('active')) {
@@ -2263,9 +2291,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   mergeAllLabs();
 
+  let labsSnapshotTimer = setTimeout(() => {
+    if (!remoteLabsLoaded) {
+      remoteLabsLoaded = true;
+      mergeAllLabs();
+      showCloudRulesNoticeIfNeeded(new Error('timeout'));
+    }
+  }, 5500);
+
   try {
     const qLabs = query(collection(db, 'labs'), orderBy('createdAt', 'desc'));
     onSnapshot(qLabs, (snap) => {
+      clearTimeout(labsSnapshotTimer);
       remoteLabsLoaded = true;
       remoteLabs = [];
       snap.forEach(d => remoteLabs.push({ id: d.id, ...d.data() }));
@@ -2273,12 +2310,14 @@ document.addEventListener('DOMContentLoaded', () => {
       mergeAllLabs();
       preloadLabCounts(allLabs);
     }, (err) => {
+      clearTimeout(labsSnapshotTimer);
       console.warn('Firestore labs fallback:', err);
       remoteLabsLoaded = true;
       showCloudRulesNoticeIfNeeded(err);
       mergeAllLabs();
     });
   } catch {
+    clearTimeout(labsSnapshotTimer);
     remoteLabsLoaded = true;
     mergeAllLabs();
   }

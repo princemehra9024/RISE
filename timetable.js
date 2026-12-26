@@ -428,10 +428,10 @@ async function handleFile(file) {
   } catch (err) {
     console.warn('Timetable OCR note:', err.message);
     if (aiStatusBanner) {
-      aiStatusBanner.textContent = err.message || 'AI image extraction requires server-side GEMINI_API_KEY configuration. You can add and edit classes manually anytime using the form above.';
+      aiStatusBanner.textContent = err.message || 'Automatic timetable scanning is currently unavailable. Please enter your classes manually using the form above.';
       aiStatusBanner.classList.add('visible');
     }
-    showToast('AI extraction service unavailable — use manual class editor above');
+    showToast('Automatic scan unavailable — use manual class editor above');
   } finally {
     uploadProgress.classList.remove('active');
   }
@@ -464,9 +464,9 @@ async function callServerGeminiOCR(base64Image, mimeType) {
   if (!response.ok) {
     const errBody = await response.json().catch(() => ({}));
     if (response.status === 503 || response.status === 404) {
-      throw new Error(errBody.error || 'Server-side AI OCR endpoint is not configured in this environment. Set GEMINI_API_KEY on Vercel (see docs/DEPLOYMENT.md), or enter classes manually above.');
+      throw new Error(errBody.error || 'Automatic timetable scanning is currently unavailable. Please enter your classes manually using the form above.');
     }
-    throw new Error(errBody.error || 'Could not extract timetable from image.');
+    throw new Error(errBody.error || 'Could not extract timetable from image. Please try a clearer photo or enter classes manually.');
   }
 
   const data = await response.json();

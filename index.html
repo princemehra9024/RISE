@@ -105,14 +105,18 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="inputBranch">Course</label>
-                        <select id="inputBranch" required>
+                        <select id="inputBranch" data-rise-courses required>
                             <option value="IMCA" selected>IMCA</option>
+                            <option value="MCA">MCA</option>
+                            <option value="BCA">BCA</option>
+                            <option value="B.Sc IT">B.Sc IT</option>
+                            <option value="B.Tech CSE">B.Tech CSE</option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label for="inputSemester">Semester</label>
-                        <select id="inputSemester" required>
+                        <select id="inputSemester" data-rise-semesters="placeholder" required>
                             <option value="" disabled selected>Select sem</option>
                             <option value="1">Semester 1</option>
                             <option value="2">Semester 2</option>
@@ -439,7 +443,7 @@
                 <section class="pw-quick-section" aria-label="Quick Access">
                     <div class="pw-section-head">
                         <h2>Quick Access</h2>
-                        <a href="analytics.html" class="pw-view-all-link">View All →</a>
+                        <button type="button" class="pw-view-all-link" id="btnExpandQuickAccess" aria-expanded="false" aria-controls="pwQuickMoreGrid" style="background:none;border:none;cursor:pointer;">View All →</button>
                     </div>
                     <div class="pw-quick-grid">
                         <a href="study.html" class="pw-qa-card">
@@ -476,6 +480,40 @@
                                 <strong>Astra AI</strong>
                                 <span>Study assistant</span>
                             </div>
+                        </a>
+                    </div>
+                    <div class="pw-quick-grid hidden" id="pwQuickMoreGrid" style="margin-top:12px;">
+                        <a href="topics.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="BookOpen" data-eco-size="20"></span>
+                            <div class="pw-qa-copy"><strong>Syllabus Tracker</strong><span>Topic progress</span></div>
+                        </a>
+                        <a href="academics.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="ClipboardCheck" data-eco-size="20"></span>
+                            <div class="pw-qa-copy"><strong>Assignments &amp; Exams</strong><span>Deadlines &amp; prep</span></div>
+                        </a>
+                        <a href="timetable.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="CalendarCheck" data-eco-size="20"></span>
+                            <div class="pw-qa-copy"><strong>Class Timetable</strong><span>Weekly slots</span></div>
+                        </a>
+                        <a href="events.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="Trophy" data-eco-size="20"></span>
+                            <div class="pw-qa-copy"><strong>Events &amp; Quizzes</strong><span>Challenges &amp; badges</span></div>
+                        </a>
+                        <a href="suggestions.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="PlaySquare" data-eco-size="20"></span>
+                            <div class="pw-qa-copy"><strong>Community Videos</strong><span>Lectures &amp; playlists</span></div>
+                        </a>
+                        <a href="library.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="BookmarkCheck" data-eco-size="20"></span>
+                            <div class="pw-qa-copy"><strong>Video Library</strong><span>Saved bookmarks</span></div>
+                        </a>
+                        <a href="wellness.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="HeartPulse" data-eco-size="20"></span>
+                            <div class="pw-qa-copy"><strong>My Wellness</strong><span>Hydration &amp; sleep</span></div>
+                        </a>
+                        <a href="analytics.html" class="pw-qa-card">
+                            <span class="pw-qa-ico" data-eco-icon="ChartNoAxesCombined" data-eco-size="20"></span>
+                            <div class="pw-qa-copy"><strong>Analytics</strong><span>Insights &amp; settings</span></div>
                         </a>
                     </div>
                 </section>
@@ -696,7 +734,7 @@
                             <!-- Image Attachment Preview -->
                             <div id="imagePreviewContainer" class="image-preview-container hidden">
                                 <div class="image-preview-wrapper">
-                                    <img id="imagePreviewImg" src="" alt="Selected image">
+                                    <img id="imagePreviewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Selected image">
                                     <button type="button" id="removeImageBtn" class="remove-image-btn"
                                         title="Remove image">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -778,7 +816,7 @@
                             <div class="chat-messages" id="chatMessagesContainer"></div>
 
                             <div id="chatImagePreviewBar" class="chat-image-preview-bar hidden">
-                                <img id="chatImagePreviewThumb" class="chat-image-preview-thumb" src=""
+                                <img id="chatImagePreviewThumb" class="chat-image-preview-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
                                     alt="Attached photo">
                                 <span style="font-size: 0.75rem; color: #5546D8; font-weight: 700;">Photo ready
                                     to send</span>
@@ -1144,7 +1182,7 @@
                     <line x1="6" y1="6" x2="18" y2="18"></line>
                 </svg>
             </button>
-            <img id="imageLightboxImg" src="" alt="Full view">
+            <img id="imageLightboxImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Full view">
         </div>
     </div>
 

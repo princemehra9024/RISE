@@ -187,7 +187,7 @@
                         </button>
                     </div>
                     <span class="tt-filter-label">Semester</span>
-                    <select class="tt-filter-select" id="filterSemester">
+                    <select class="tt-filter-select" id="filterSemester" data-rise-semesters="all-empty">
                         <option value="">All Semesters</option>
                         <option value="1">Semester 1</option>
                         <option value="2">Semester 2</option>
@@ -243,7 +243,7 @@
                         </div>
                         <div>
                             <label class="tt-field-lbl" for="ttSemInput">Sem</label>
-                            <select id="ttSemInput" class="tt-select">
+                            <select id="ttSemInput" class="tt-select" data-rise-semesters="short">
                                 <option value="1">Sem 1</option>
                                 <option value="2">Sem 2</option>
                                 <option value="3">Sem 3</option>
@@ -278,7 +278,7 @@
                     <h2 class="tt-upload-title">Drop Master Timetable Image Here</h2>
                     <p class="tt-upload-sub">Our AI will read the image and generate a structured weekly schedule for your selected semester.</p>
                     <div class="tt-upload-inputs">
-                        <select class="tt-sem-select" id="uploadSemester">
+                        <select class="tt-sem-select" id="uploadSemester" data-rise-semesters="placeholder">
                             <option value="" disabled selected>Select Semester</option>
                             <option value="1">Semester 1</option>
                             <option value="2">Semester 2</option>
@@ -312,6 +312,8 @@
             </section>
         </main>
     </div>
+
+    <footer class="rise-footer dash-footer"></footer>
 
     <div class="tt-toast" id="toast">
         <span class="tt-toast-text" id="toastText">Timetable saved!</span>

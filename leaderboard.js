@@ -47,10 +47,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         localStorage.setItem("rise_is_logged_in", "1");
         currentUid = user.uid;
+        await loadLeaderboardData();
+    });
 
+    async function loadLeaderboardData() {
+        leaderboardList.innerHTML = `<div style="text-align: center; padding: 24px; color: #594333;">Loading leaderboard...</div>`;
         try {
             const q = query(collection(db, "users"));
-            const querySnapshot = await getDocs(q);
+            const querySnapshot = await Promise.race([
+                getDocs(q),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000))
+            ]);
 
             const loaded = [];
             querySnapshot.forEach((docSnap) => {
@@ -82,9 +89,16 @@ document.addEventListener('DOMContentLoaded', () => {
             renderSortedView();
         } catch (error) {
             console.error("Error fetching leaderboard: ", error);
-            leaderboardList.innerHTML = `<div style="text-align:center; padding: 24px; color: #B42318;">Failed to load leaderboard. Please refresh the page.</div>`;
+            podiumContainer.innerHTML = '';
+            leaderboardList.innerHTML = `
+                <div style="text-align:center; padding: 28px 18px; color: #B42318;">
+                    <p style="margin:0 0 12px; font-weight:700;">Unable to load campus rankings right now.</p>
+                    <button type="button" id="btnRetryLeaderboard" style="padding:9px 20px; border-radius:999px; border:none; background:#5546D8; color:#FFFFFF; font-weight:800; cursor:pointer;">Retry</button>
+                </div>
+            `;
+            document.getElementById('btnRetryLeaderboard')?.addEventListener('click', loadLeaderboardData);
         }
-    });
+    }
 
     function renderSortedView() {
         const sorted = [...rawUsers].sort((a, b) => {

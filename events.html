@@ -409,13 +409,21 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="inputQuizSemester">Target Semester</label>
+                    <label for="inputQuizCourse">Target Course &amp; Semester</label>
+                    <select id="inputQuizCourse" data-rise-courses="all" style="margin-bottom:10px;">
+                        <option value="all" selected>All Courses</option>
+                        <option value="IMCA">IMCA</option>
+                        <option value="MCA">MCA</option>
+                        <option value="BCA">BCA</option>
+                        <option value="B.Sc IT">B.Sc IT</option>
+                        <option value="B.Tech CSE">B.Tech CSE</option>
+                    </select>
                     <div class="semester-toggle-wrap">
                         <div class="semester-toggle" id="semesterToggle">
                             <button type="button" class="sem-toggle-btn active" data-mode="all">All Semesters</button>
                             <button type="button" class="sem-toggle-btn" data-mode="specific">Specific Semester</button>
                         </div>
-                        <select id="inputQuizSemester" class="sem-select-hidden" style="display: none;">
+                        <select id="inputQuizSemester" class="sem-select-hidden" data-rise-semesters="all" style="display: none;">
                             <option value="all" selected>All Semesters</option>
                             <option value="1">Semester 1</option>
                             <option value="2">Semester 2</option>
@@ -442,7 +450,7 @@
                         <div class="pp-card pp-gold" id="ppCardGold">
                             <span class="pp-rank-pill">1st Prize</span>
                             <div class="pp-img-wrap">
-                                <img id="ppPreviewGold" src="" alt="Gold Medal">
+                                <img id="ppPreviewGold" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Gold Medal">
                             </div>
                             <strong>Gold Medal</strong>
                             <button type="button" class="pp-upload-btn" onclick="document.getElementById('inputGoldBadge').click()">Upload Custom</button>
@@ -451,7 +459,7 @@
                         <div class="pp-card pp-silver" id="ppCardSilver">
                             <span class="pp-rank-pill">2nd Prize</span>
                             <div class="pp-img-wrap">
-                                <img id="ppPreviewSilver" src="" alt="Silver Medal">
+                                <img id="ppPreviewSilver" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Silver Medal">
                             </div>
                             <strong>Silver Medal</strong>
                             <button type="button" class="pp-upload-btn" onclick="document.getElementById('inputSilverBadge').click()">Upload Custom</button>
@@ -460,7 +468,7 @@
                         <div class="pp-card pp-bronze" id="ppCardBronze">
                             <span class="pp-rank-pill">3rd Prize</span>
                             <div class="pp-img-wrap">
-                                <img id="ppPreviewBronze" src="" alt="Bronze Medal">
+                                <img id="ppPreviewBronze" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Bronze Medal">
                             </div>
                             <strong>Bronze Medal</strong>
                             <button type="button" class="pp-upload-btn" onclick="document.getElementById('inputBronzeBadge').click()">Upload Custom</button>
@@ -512,12 +520,26 @@
                     <input type="text" id="joinName" placeholder="Enter your full name" required>
                 </div>
                 <div class="form-group">
+                    <label for="joinCourse">Course</label>
+                    <select id="joinCourse" data-rise-courses required>
+                        <option value="IMCA" selected>IMCA</option>
+                        <option value="MCA">MCA</option>
+                        <option value="BCA">BCA</option>
+                        <option value="B.Sc IT">B.Sc IT</option>
+                        <option value="B.Tech CSE">B.Tech CSE</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="joinSem">Semester</label>
-                    <select id="joinSem" required>
-                        <option value="1">1st Semester</option>
-                        <option value="2">2nd Semester</option>
-                        <option value="3">3rd Semester</option>
-                        <option value="4">4th Semester</option>
+                    <select id="joinSem" data-rise-semesters required>
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                        <option value="3">Semester 3</option>
+                        <option value="4">Semester 4</option>
+                        <option value="5">Semester 5</option>
+                        <option value="6">Semester 6</option>
+                        <option value="7">Semester 7</option>
+                        <option value="8">Semester 8</option>
                     </select>
                 </div>
                 <button type="submit" class="btn-submit-event">Start Quiz 🚀</button>

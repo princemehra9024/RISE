@@ -5,6 +5,23 @@ import { collection, addDoc, onSnapshot, query, orderBy, doc, setDoc, updateDoc,
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 document.addEventListener('DOMContentLoaded', () => {
+    function escapeEventHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    function sanitizeEventImg(url) {
+        const raw = String(url || '').trim();
+        if (!raw) return '';
+        if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,|data:image\/svg\+xml;utf8,|[a-z0-9._/-]+\.(png|jpe?g|webp|gif|svg)$)/i.test(raw)) {
+            return raw;
+        }
+        return '';
+    }
+
+    let isPublishingEvent = false;
+
     // MODALS
     const orgModal = document.getElementById('eventModalOverlay');
     const joinModal = document.getElementById('joinQuizModalOverlay');
@@ -32,6 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let allQuizzes = [];
     let currentUser = null;
     let joinName = '';
+    let joinCourse = 'IMCA';
+    let joinSemester = '1';
     let currentActivityFilter = 'all';
     let currentOrganizeBadgeBase64 = null;
     let podiumBadgesState = { gold: null, silver: null, bronze: null };
@@ -190,6 +209,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('.modal-close').forEach(btn => {
         btn.addEventListener('click', closeAllModals);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && (orgModal.classList.contains('active') || joinModal.classList.contains('active'))) {
+            closeAllModals();
+        }
     });
 
     // --- 2. ORGANIZE QUIZ (CREATE) ---
@@ -386,10 +411,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     formAddEvent.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (isPublishingEvent) return;
+        const submitEventBtn = formAddEvent.querySelector('.btn-submit-event');
+        if (submitEventBtn && submitEventBtn.disabled) return;
         const eventName = document.getElementById('inputEventName').value.trim();
         const eventDesc = document.getElementById('inputEventDesc').value.trim();
         const orgName = document.getElementById('inputOrgName').value.trim();
         const quizSemester = document.getElementById('inputQuizSemester').value;
+        const quizCourse = document.getElementById('inputQuizCourse')?.value || 'all';
         const eventType = document.getElementById('inputEventType')?.value || 'college_sem';
         const specialCategory = document.getElementById('inputSpecialCategory')?.value || '🏆 Hackathon';
         const eventDate = document.getElementById('inputEventDate')?.value.trim() || '';
@@ -419,6 +448,18 @@ document.addEventListener('DOMContentLoaded', () => {
             badgeImageBase64 = badgePreviewImg.src;
         }
 
+        if (!currentUser) {
+            alert('Please sign in first on the Campus Dashboard to publish a quiz or event.');
+            return;
+        }
+
+        isPublishingEvent = true;
+        const origEventBtnText = submitEventBtn ? submitEventBtn.textContent : '';
+        if (submitEventBtn) {
+            submitEventBtn.disabled = true;
+            submitEventBtn.textContent = 'Publishing...';
+        }
+
         const newQuiz = {
             name: eventName,
             desc: eventDesc,
@@ -427,6 +468,8 @@ document.addEventListener('DOMContentLoaded', () => {
             eventDate: eventType === 'special_event' ? eventDate : null,
             questions: questions,
             organizer: orgName,
+            creatorUid: currentUser.uid,
+            course: quizCourse,
             semester: quizSemester,
             badgeMode: document.getElementById("inputBadgeMode")?.value || "podium",
             podiumBadges: (document.getElementById("inputBadgeMode")?.value || "podium") === "podium" ? { ...podiumBadgesState } : null,
@@ -445,9 +488,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 id: Date.now().toString(),
                 author: orgName,
                 time: "Just now",
-                content: `🚀 I just published a new quiz: **${eventName}**!<br><br>${eventDesc}<br><br><a href="events.html" style="color:var(--primary-color); font-weight:600; text-decoration:none;">Join the quiz now ✦</a>`,
+                content: `I just published a new quiz: ${eventName}\n\n${eventDesc}\n\nOpen Events & Quizzes: ${window.location.origin}/events.html`,
                 likes: 0,
-                comments: 0,
+                comments: [],
                 isLiked: false,
                 isFollowing: false,
                 initials: orgName.charAt(0).toUpperCase(),
@@ -495,6 +538,12 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error("Error adding document: ", error);
             alert("Failed to publish quiz.");
+        } finally {
+            isPublishingEvent = false;
+            if (submitEventBtn) {
+                submitEventBtn.disabled = false;
+                if (origEventBtnText) submitEventBtn.textContent = origEventBtnText;
+            }
         }
     });
 
@@ -543,28 +592,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Custom Quizzes
         displayList.forEach(evt => {
-            let orgInitials = evt.organizer ? evt.organizer.charAt(0).toUpperCase() : 'S';
-            let orgName = evt.organizer || 'Student';
+            const rawOrg = evt.organizer || 'Student';
+            const orgInitials = escapeEventHtml(rawOrg.charAt(0).toUpperCase() || 'S');
+            const orgName = escapeEventHtml(rawOrg);
             
-            // Count participants
-            const participantCount = evt.participantCount || 0;
+            const participantCount = Number(evt.participantCount || 0);
             
-            // Semester badge
             const semVal = evt.semester || 'all';
             const semBadge = semVal !== 'all' 
-                ? `<span class="ec-sem-badge">Sem ${semVal}</span>` 
+                ? `<span class="ec-sem-badge">Sem ${escapeEventHtml(semVal)}</span>` 
                 : `<span class="ec-sem-badge ec-sem-all">All Sem</span>`;
             
             const isSpecial = (evt.eventType === 'special_event');
             const typeBadge = isSpecial 
-                ? `<span class="ec-badge ec-badge-special">${evt.specialCategory || 'SPECIAL EVENT'}</span>`
+                ? `<span class="ec-badge ec-badge-special">${escapeEventHtml(evt.specialCategory || 'SPECIAL EVENT')}</span>`
                 : `<span class="ec-badge ec-badge-sem">Sem Quiz</span>`;
 
             const statusPill = `<span class="ec-status-pill ${isSpecial ? 'ec-status-live' : 'ec-status-open'}">${isSpecial ? 'Event Live' : 'Open Quiz'}</span>`;
 
             const datePill = (isSpecial && evt.eventDate) 
-                ? `<div class="ec-date-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>${evt.eventDate}</span></div>`
+                ? `<div class="ec-date-row"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>${escapeEventHtml(evt.eventDate)}</span></div>`
                 : '';
+
+            const safeBadgeImg = sanitizeEventImg(evt.badgeImage);
+            const safeEvtId = escapeEventHtml(evt.id);
 
             const cardHTML = `
                 <div class="event-card ${isSpecial ? 'special-event-card' : ''}">
@@ -578,19 +629,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                     ${datePill}
                     ${evt.badgeMode === "podium" ? `<div class="ec-podium-strip">1st Gold · 2nd Silver · 3rd Bronze Prizes</div>` : ""}
-                    ${evt.badgeImage ? `
+                    ${safeBadgeImg ? `
                         <div class="ec-badge-preview-banner">
-                            <img src="${evt.badgeImage}" class="ec-card-badge-img" alt="Badge Reward">
+                            <img src="${escapeEventHtml(safeBadgeImg)}" class="ec-card-badge-img" alt="Badge Reward">
                             <span class="ec-badge-reward-pill">Event Merit Badge</span>
                         </div>
                     ` : `
-                        <div class="ec-badge-preview-banner ec-badge-add-banner" onclick="promptUploadBadgeForQuiz('${evt.id}', event)" title="Click to upload the badge image for this quiz">
+                        <div class="ec-badge-preview-banner ec-badge-add-banner" onclick="promptUploadBadgeForQuiz('${safeEvtId}', event)" title="Click to upload the badge image for this quiz">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5546D8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                             <span class="ec-badge-reward-pill">+ Add Badge Image</span>
                         </div>
                     `}
-                    <h3 class="ec-title">${evt.name}</h3>
-                    <p class="ec-desc">${evt.desc}</p>
+                    <h3 class="ec-title">${escapeEventHtml(evt.name || 'Campus Event')}</h3>
+                    <p class="ec-desc">${escapeEventHtml(evt.desc || '')}</p>
                     <div class="ec-footer">
                         <div class="ec-org">
                             <div class="ec-org-av">${orgInitials}</div>
@@ -598,7 +649,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div style="display: flex; align-items: center; gap: 10px;">
                             ${participantCount > 0 ? `<span class="participant-count-badge">${participantCount} played</span>` : ''}
-                            <button class="ec-action-btn join-btn" data-id="${evt.id}">Join / View</button>
+                            <button class="ec-action-btn join-btn" data-id="${safeEvtId}">Join / View</button>
                         </div>
                     </div>
                 </div>
@@ -632,6 +683,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 if (currentQuiz) {
                     document.getElementById('joinQuizTitle').innerText = currentQuiz.name;
+                    try {
+                        const cached = JSON.parse(localStorage.getItem('rise_cached_profile') || '{}') || {};
+                        const nameInp = document.getElementById('joinName');
+                        const courseSel = document.getElementById('joinCourse');
+                        const semSel = document.getElementById('joinSem');
+                        if (nameInp && !nameInp.value.trim()) nameInp.value = cached.studentName || localStorage.getItem('studentName') || '';
+                        if (courseSel && (cached.branch || localStorage.getItem('studentBranch'))) {
+                            courseSel.value = cached.branch || localStorage.getItem('studentBranch');
+                        }
+                        if (semSel && (cached.semester || localStorage.getItem('studentSemester'))) {
+                            semSel.value = String(cached.semester || localStorage.getItem('studentSemester'));
+                        }
+                    } catch {}
                     joinModal.classList.add('active');
                     document.body.style.overflow = 'hidden';
                 }
@@ -639,13 +703,25 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    // Initialize with Firebase realtime listener
+    // Initialize with Firebase realtime listener + timeout/retry fallback
+    let eventsLoaded = false;
+    const eventsLoadTimer = setTimeout(() => {
+        if (!eventsLoaded) renderQuizzes(allQuizzes);
+    }, 7000);
+
     const q = query(collection(db, "quizzes"), orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
+        eventsLoaded = true;
+        clearTimeout(eventsLoadTimer);
         allQuizzes = [];
         snapshot.forEach((doc) => {
             allQuizzes.push({ id: doc.id, ...doc.data() });
         });
+        renderQuizzes(allQuizzes);
+    }, (err) => {
+        eventsLoaded = true;
+        clearTimeout(eventsLoadTimer);
+        console.warn("Events Firestore fallback:", err);
         renderQuizzes(allQuizzes);
     });
 
@@ -653,6 +729,8 @@ document.addEventListener('DOMContentLoaded', () => {
     formJoinQuiz.addEventListener('submit', (e) => {
         e.preventDefault();
         joinName = document.getElementById('joinName').value.trim();
+        joinCourse = document.getElementById('joinCourse')?.value || 'IMCA';
+        joinSemester = document.getElementById('joinSem')?.value || '1';
         
         closeAllModals();
         
@@ -681,23 +759,23 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const content = document.getElementById('playQuizContent');
         content.innerHTML = `
-            <h3 style="font-size: 1.35rem; color: #191715; margin-bottom: 22px; line-height: 1.4;">${currentQuestionIndex + 1}. ${q.q}</h3>
+            <h3 style="font-size: 1.35rem; color: #191715; margin-bottom: 22px; line-height: 1.4;">${currentQuestionIndex + 1}. ${escapeEventHtml(q.q)}</h3>
             <div style="display: flex; flex-direction: column; gap: 12px;" id="optionsGroup">
                 <label class="quiz-option" data-val="A">
                     <div class="opt-letter">A</div>
-                    <div class="opt-text">${q.a}</div>
+                    <div class="opt-text">${escapeEventHtml(q.a)}</div>
                 </label>
                 <label class="quiz-option" data-val="B">
                     <div class="opt-letter">B</div>
-                    <div class="opt-text">${q.b}</div>
+                    <div class="opt-text">${escapeEventHtml(q.b)}</div>
                 </label>
                 <label class="quiz-option" data-val="C">
                     <div class="opt-letter">C</div>
-                    <div class="opt-text">${q.c}</div>
+                    <div class="opt-text">${escapeEventHtml(q.c)}</div>
                 </label>
                 <label class="quiz-option" data-val="D">
                     <div class="opt-letter">D</div>
-                    <div class="opt-text">${q.d}</div>
+                    <div class="opt-text">${escapeEventHtml(q.d)}</div>
                 </label>
             </div>
         `;
@@ -768,6 +846,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const participantData = {
                 name: joinName,
+                course: joinCourse,
+                semester: joinSemester,
                 score: score,
                 totalQuestions: totalQuestions,
                 points: pointsEarned,
@@ -882,9 +962,9 @@ document.addEventListener('DOMContentLoaded', () => {
             scoreboardRows += `
                 <div class="sb-row ${isCurrentUser ? 'sb-row-you' : ''}" style="animation-delay: ${idx * 0.15}s;">
                     <div class="sb-row-rank">${rankDisplay}</div>
-                    <div class="sb-row-avatar" style="background: ${avatarBg};">${initial}</div>
+                    <div class="sb-row-avatar" style="background: ${avatarBg};">${escapeEventHtml(initial)}</div>
                     <div class="sb-row-info">
-                        <span class="sb-row-name">${p.name}${isCurrentUser ? ' <span class="sb-you-badge">YOU</span>' : ''}</span>
+                        <span class="sb-row-name">${escapeEventHtml(p.name)}${isCurrentUser ? ' <span class="sb-you-badge">YOU</span>' : ''}</span>
                     </div>
                     <div class="sb-row-score">
                         <span class="sb-score-value" data-target="${pScore}">${pScore}</span>
@@ -947,11 +1027,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <!-- Interactive Rank Medal Reward Card -->
                 <div class="result-badge-reward-card tier-${medalTier}">
                     <div class="rb-badge-glow-wrap" id="rbInteractiveTrigger" title="Click to open interactive medal">
-                        <img src="${badgeImg}" alt="Reward Medal" class="rb-badge-img">
+                        <img src="${escapeEventHtml(sanitizeEventImg(badgeImg) || createMedalSvgUri(medalTier))}" alt="Reward Medal" class="rb-badge-img">
                     </div>
                     <div class="rb-badge-details">
                         <span class="rb-badge-eyebrow">${tierBannerText}</span>
-                        <h4 class="rb-badge-title">${badgeName}</h4>
+                        <h4 class="rb-badge-title">${escapeEventHtml(badgeName)}</h4>
                         <p class="rb-badge-sub">Score: ${userScore}/${totalQuestions} (${percentage}%) · Rank #${userRank}</p>
                     </div>
                     <button type="button" class="btn-claim-badge ${isAlreadyClaimed ? "claimed" : ""}" id="btnClaimQuizBadge">

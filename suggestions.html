@@ -157,15 +157,14 @@
             <!-- Hidden compat span so statTechVideos stays updated smoothly -->
             <span id="statTechVideos" class="hidden">0</span>
 
-            <!-- ===== CLOUD SYNC NOTICE ===== -->
-            <div class="sv-cloud-alert hidden" id="svCloudRulesBanner">
+            <!-- ===== FRIENDLY CLOUD SYNC NOTICE ===== -->
+            <div class="sv-cloud-alert hidden" id="svCloudRulesBanner" role="status" aria-live="polite">
                 <div class="lca-left">
-                    <strong>☁️ Peer Video &amp; Playlist Sharing Needs Firestore Rules:</strong>
-                    <span>Other students won't see newly uploaded videos or playlists until <code>/suggested_videos</code> and <code>/suggested_playlists</code> rules are published in Firebase.</span>
+                    <strong>☁️ Offline Mode Active:</strong>
+                    <span id="svSyncNoticeText">Couldn't sync community videos with the server right now. Your uploads and saves are stored on this device.</span>
                 </div>
                 <div class="lca-actions">
-                    <button type="button" class="lca-btn" id="btnCopyVideoRules">Copy Rules</button>
-                    <a href="https://console.firebase.google.com/project/student-dashboard-514ce/firestore/rules" target="_blank" rel="noopener noreferrer" class="lca-link">Firebase Rules ↗</a>
+                    <button type="button" class="lca-btn" id="btnRetryVideoSync">Retry Sync</button>
                     <button type="button" class="lca-close" id="btnDismissVideoBanner" aria-label="Dismiss">&times;</button>
                 </div>
             </div>
@@ -346,7 +345,7 @@
                     </div>
                     <div class="sv-row-controls">
                         <div class="sv-sem-filter-control">
-                            <select id="semFilterSelect" aria-label="Choose semester">
+                            <select id="semFilterSelect" data-rise-semesters="all" aria-label="Choose semester">
                                 <option value="all">All Semesters (1–8)</option>
                                 <option value="1">Semester 1</option>
                                 <option value="2">Semester 2</option>
@@ -502,7 +501,7 @@
                             </div>
                             <div class="form-group">
                                 <label for="inputVideoSemester">Semester Tag</label>
-                                <select id="inputVideoSemester">
+                                <select id="inputVideoSemester" data-rise-semesters="all">
                                     <option value="all">All Semesters</option>
                                     <option value="1">Semester 1</option>
                                     <option value="2">Semester 2</option>
@@ -550,7 +549,7 @@
                         <label>Live Visible Thumbnail Preview</label>
                         <div class="sv-live-thumb-card">
                             <div class="sv-thumb-wrap is-preview" id="uploadThumbPreviewBox">
-                                <img id="uploadThumbPreviewImg" src="" alt="Video thumbnail preview">
+                                <img id="uploadThumbPreviewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Video thumbnail preview">
                                 <span class="sv-play-badge">▶</span>
                                 <span class="sv-thumb-corner" id="previewCornerTag">YouTube / Video</span>
                             </div>
@@ -622,7 +621,7 @@
                         <div class="sv-row-2">
                             <div class="form-group">
                                 <label for="inputPlaylistSemester">Target Semester</label>
-                                <select id="inputPlaylistSemester">
+                                <select id="inputPlaylistSemester" data-rise-semesters="all">
                                     <option value="all">All Semesters</option>
                                     <option value="1">Semester 1</option>
                                     <option value="2">Semester 2</option>
@@ -689,7 +688,7 @@
                     <button type="button" class="sv-act-btn" id="btnPlayerLike">👍 Helpful (<span id="playerLikeCount">0</span>)</button>
                     <button type="button" class="sv-act-btn" id="btnPlayerSave">🔖 Save Video</button>
                     <button type="button" class="sv-act-btn" id="btnPlayerShare">🔗 Copy Share Link</button>
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="sv-act-btn is-watch-ext" id="btnPlayerExternal">Open Original Link ↗</a>
+                    <a rel="noopener noreferrer" target="_blank" class="sv-act-btn is-watch-ext hidden" id="btnPlayerExternal">Open Original Link ↗</a>
                     <button type="button" class="sv-act-btn is-danger hidden" id="btnPlayerDelete">🗑 Remove</button>
                 </div>
             </div>

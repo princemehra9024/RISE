@@ -38,9 +38,10 @@ module.exports = async function handler(req, res) {
   }
 
   if (!apiKey) {
+    console.warn('/api/gemini called without GEMINI_API_KEY environment variable configured.');
     return res.status(503).json({
       configured: false,
-      error: 'AI service is not configured yet. Set GEMINI_API_KEY in Vercel Project Environment Variables (never in client code).'
+      error: 'The AI service is temporarily unavailable. Please try again later or enter items manually.'
     });
   }
 
