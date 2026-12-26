@@ -1,7 +1,7 @@
 // wizard.js — Simple 1-Screen HTML Lab Builder, Upload Auto-Fill, CodeMirror & Validation
 
-import { attachDropzoneController } from './upload.js';
-import { extractRawContent, detectLabStructure, detectLanguageMismatch } from './detector.js';
+import { attachDropzoneController } from './upload.js?v=9';
+import { extractRawContent, detectLabStructure, detectLanguageMismatch } from './detector.js?v=9';
 
 export const WIZARD_DRAFT_KEY = 'rise_html_lab_simple_draft_v3';
 

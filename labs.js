@@ -17,14 +17,14 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
-import { attachDropzoneController } from './upload.js';
-import { extractRawContent, detectLabStructure } from './detector.js';
+import { attachDropzoneController } from './upload.js?v=9';
+import { extractRawContent, detectLabStructure } from './detector.js?v=9';
 import {
   DEFAULT_WEB_STARTER,
   formatDeadlineCountdown,
   createCodeMirrorWrapper,
   initCreateWizard
-} from './wizard.js';
+} from './wizard.js?v=9';
 
 const STORAGE_KEYS = {
   LABS: 'rise_labs_cache',
